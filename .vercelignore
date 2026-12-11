@@ -1,0 +1,8 @@
+# Not needed at runtime: Vercel serves public/ and bundles api/ with _lib/.
+tests/
+docs/
+migrations/
+supabase/
+AGENTS.md
+README.md
+.env.example

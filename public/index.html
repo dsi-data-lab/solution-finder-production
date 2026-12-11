@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>顧問智援｜資服產業資料庫</title>
+  <script src="/auth-gate.js"></script>
+  <script src="/solution-name.js"></script>
+  <script src="/status-help.js"></script>
+  <script src="/example-combos.js"></script>
+  <script src="/home-demo.js"></script>
+  <script src="/industry-vertical.js"></script>
+  <script type="module" src="/export-results-panel.mjs"></script>
+  <link rel="stylesheet" href="/solution-name.css">
+  <script src="/company-avatar.js"></script>
+  <script src="/solution-image.js"></script>
+  <script src="/target-scale.js"></script>
+  <script>
+    window.onerror = function(message, source, lineno, colno, error) {
+      document.body.innerHTML = '<div style="padding: 2rem; color: #dc2626; font-family: sans-serif; text-align: center;"><h2>發生錯誤</h2><p>' + message + '</p></div>';
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: 'var(--sf-accent-50)',
+              100: 'var(--sf-accent-100)',
+              200: 'var(--sf-accent-200)',
+              400: 'var(--sf-accent-400)',
+              500: 'var(--sf-accent-500)',
+              600: 'var(--sf-accent-600)',
+              700: 'var(--sf-accent-700)',
+              800: 'var(--sf-accent-800)',
+            },
+            'on-brand': 'var(--sf-on-accent)',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.23.10/babel.min.js"></script>
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    body { font-family: -apple-system, "Microsoft JhengHei", sans-serif; background-color: #ffffff; color: #111827; }
+    #global-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    .global-nav-brand { display: flex; align-items: center; gap: 10px; line-height: 1.25; }
+    .global-nav-logo { width: 36px; height: 36px; flex: 0 0 36px; display: flex; align-items: center; justify-content: center; }
+    .global-nav-kicker { font-size: 10px; color: #6b7280; letter-spacing: 0.1em; }
+    .global-nav-title { font-size: 14px; font-weight: 600; color: #111827; }
+    .global-nav-actions { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 8px; }
+    .global-nav-more { position: relative; }
+    .global-nav-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid var(--sf-accent-200);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--sf-accent-700);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .global-nav-toggle:hover,
+    .global-nav-toggle[aria-expanded="true"] { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .global-nav-toggle::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    .global-nav-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+    .global-nav-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 1;
+      box-sizing: border-box;
+      width: min(176px, calc(100vw - 32px));
+      padding: 6px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    .global-nav-menu[hidden] { display: none; }
+    .global-nav-link {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: var(--sf-accent-700);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .global-nav-link:hover,
+    .global-nav-link[aria-current="page"] { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .global-nav-toggle:focus-visible,
+    .global-nav-link:focus-visible { outline: 2px solid var(--sf-accent-400); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      #global-nav { padding-inline: 16px; }
+    }
+    #global-nav .global-nav-brand { cursor: pointer; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .animate-in { animation: fadeIn 0.3s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .roi-entry { display: none !important; }
+    .home-demo-question { width: fit-content; max-width: 100%; margin-left: auto; border-radius: 20px 20px 4px 20px; padding: 10px 14px; background: var(--sf-chat-user-bg); color: #ffffff; font-size: 14px; font-weight: 700; line-height: 1.5; text-align: left; }
+    .home-demo-first { min-height: 292px; }
+    .home-demo-analysis { min-height: 40px; display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 8px; margin-top: 6px; color: #4B5563; font-size: 11px; line-height: 18px; }
+    .home-demo-answer { min-height: 172px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 16px; background: #ffffff; }
+    .home-demo-source-summary { min-height: 48px; }
+    .home-demo-source-card { min-height: 104px; }
+    @media (min-width: 640px) {
+      .home-demo-analysis { min-height: 28px; font-size: 12px; }
+      .home-demo-answer { padding: 16px 20px; }
+      .home-demo-first { min-height: 268px; }
+    }
+    .badge-violet { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+    .solution-image-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; }
+    .solution-image-detail { max-width: 640px; margin: 0 auto 1rem; }
+    .solution-image-frame img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .solution-image-backdrop { object-fit: cover; filter: blur(14px) brightness(0.85); transform: scale(1.2); }
+    .solution-image-main { object-fit: scale-down; }
+    .solution-image-card { display: contents; }
+    .solution-image-card > .solution-image-frame { order: -1; }
+    @media (min-width: 640px) {
+      .solution-image-card > .solution-image-frame { order: 1; width: 176px; flex: none; align-self: flex-start; }
+      /* Split the price and chevron into flex items only while the image frame exists. */
+      .solution-image-card:not(:empty) + div { display: contents; }
+      .solution-image-card:not(:empty) + div > div { display: flex; flex-direction: column; justify-content: center; min-width: 110px; border-left: 1px solid #f1f5f9; padding-left: 1rem; }
+      .solution-image-card:not(:empty) + div > i { order: 2; align-self: center; margin-top: 0; }
+    }
+    .home-demo-block { padding: 16px; border: 1px solid var(--sf-accent-100); border-radius: 16px; background: color-mix(in srgb, var(--sf-accent-50) 55%, #ffffff); }
+    .home-demo-block-label { margin: 0 0 8px; color: var(--sf-accent-800); font-size: 12px; font-weight: 700; }
+    @media (min-width: 768px) {
+      .home-demo-block { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-sf-nav="deferred"></div>
+  <script type="text/babel">
+    const { useState, useMemo, useEffect, useCallback, useRef } = React;
+    const { createPortal } = ReactDOM;
+
+    const PAGE_SIZE = 20;
+
+    const formatCurrency = (num) => {
+      if (num === null || num === undefined || num === "") return "未提供";
+      return "NT$ " + Number(num).toLocaleString();
+    };
+
+    // 欄位對照 (solutions.js 回傳的 key)
+    // id, s=方案名, c=公司名, cid, p=program_type, ai, d=target_industry,
+    // cat=industry_category, iv=industry_vertical, pr=price, pt=price_tier,
+    // mo=monthly_price, mt=monthly_price_tier, r=region, st=is_startup,
+    // city, desc=description, feat=features_list, tags=tech_tags, scale, slogan, pm=pricing_model
+
+    const REGIONS = ["北部", "中部", "南部", "東部", "其他"];
+    const CATEGORIES = ["銷售管理", "行銷推廣", "生產物流", "協作辦公", "人力資源", "資安合規", "研發創新", "醫療照護"];
+    const CATEGORY_ICON = {
+      "銷售管理": "fa-chart-line",
+      "行銷推廣": "fa-bullhorn",
+      "生產物流": "fa-truck",
+      "協作辦公": "fa-people-group",
+      "資安合規": "fa-shield-halved",
+      "人力資源": "fa-user-tie",
+      "研發創新": "fa-flask-vial",
+      "醫療照護": "fa-kit-medical",
+    };
+    const DEFAULT_CATEGORY_ICON = "fa-folder";
+    const INDUSTRY_VERTICALS = ["旅宿觀光", "製造業", "醫療照護", "建築營造", "文化創意"];
+    const RAINFOREST_SOURCE = "智慧雨林擴散案（廠商官網）";
+    const PROGRAMS = ["臺灣雲市集", "雲市集工業館", "SME AI平台", "新創嚴選網", "商業服務業專區", "政府軟體採購網", "資策會產業調查", RAINFOREST_SOURCE];
+    const RAINFOREST_BADGE_COLORS = "bg-slate-100 text-slate-500 border-slate-200";
+    const POOL_CATEGORY = [
+      "銷售管理", "行銷推廣", "生產物流", "協作辦公",
+      "資安合規", "人力資源", "研發創新",
+    ];
+    const POOL_REGION = ["北北基", "桃竹苗", "中彰投", "雲嘉南", "高屏", "全台灣"];
+    const POOL_SCALE = ["9人以下", "10~20人", "21~50人", "51~100人", "101~200人", "不限規模"];
+    const formatCategoryExample = ({ region, category }) => `搜尋：${region}有哪些${category}相關方案...`;
+    const SENTENCE_TEMPLATES = [
+      ({ region, category, scale }) => `搜尋：我想找${region}的${category}方案，適合${scale}的企業...`,
+      ({ region, category, scale }) => `搜尋：找${scale}企業適用、${region}地區的${category}系統...`,
+      formatCategoryExample,
+    ];
+    const getRandomItem = (items) => items[Math.floor(Math.random() * items.length)];
+    const createRandomSearchSentence = (previousSentence = "", combos = null) => {
+      if (combos?.length === 0) return "";
+      let sentence = previousSentence;
+      for (let attempt = 0; attempt < 8 && sentence === previousSentence; attempt += 1) {
+        const combo = combos ? getRandomItem(combos) : {
+          region: getRandomItem(POOL_REGION),
+          category: getRandomItem(POOL_CATEGORY),
+        };
+        sentence = getRandomItem(SENTENCE_TEMPLATES)({
+          ...combo,
+          scale: getRandomItem(POOL_SCALE),
+        });
+      }
+      return sentence;
+    };
+    const HOME_POPULAR_FILTERS = [
+      { id: "startup-program", label: "新創嚴選", className: "bg-amber-50 text-amber-700 border-amber-100 hover:border-amber-300" },
+      { id: "official-provider", label: "官方認證供應商", className: "bg-teal-50 text-teal-700 border-teal-100 hover:border-teal-300" },
+      { id: "free-trial", label: "提供試用", className: "bg-rose-50 text-rose-700 border-rose-100 hover:border-rose-300" },
+    ];
+
+    const SORT_OPTIONS = [
+      { value: "relevance", label: "相關性" },
+      { value: "price_asc", label: "價格低→高" },
+      { value: "price_desc", label: "價格高→低" },
+      { value: "company_az", label: "公司名 A-Z" },
+      { value: "name_az", label: "方案名 A-Z" },
+    ];
+
+    function ROIModal({ item, onClose }) {
+      const [people, setPeople] = useState(10);
+      const [salary, setSalary] = useState(40000);
+
+      const monthlyFee = Number(item.mo || 0) || 0;
+      const monthlyLabor = people * salary;
+      const requiredEff = monthlyLabor > 0
+        ? ((monthlyFee / monthlyLabor) * 100).toFixed(1)
+        : "0.0";
+      const requiredEffValue = Number(requiredEff);
+      const difficulty =
+        requiredEffValue < 3 ? { label: "非常容易達到", cls: "green" } :
+        requiredEffValue < 8 ? { label: "可達成", cls: "amber" } :
+        { label: "挑戰性較高", cls: "red" };
+
+      const toneClass = difficulty.cls === "green"
+        ? "bg-green-50 border border-green-200"
+        : difficulty.cls === "amber"
+          ? "bg-amber-50 border border-amber-200"
+          : "bg-red-50 border border-red-200";
+      const valueClass = difficulty.cls === "green"
+        ? "text-green-700"
+        : difficulty.cls === "amber"
+          ? "text-amber-700"
+          : "text-red-700";
+      const labelClass = difficulty.cls === "green"
+        ? "text-green-600"
+        : difficulty.cls === "amber"
+          ? "text-amber-600"
+          : "text-red-600";
+
+      return (
+        <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-4"
+          style={{ background: "rgba(0,0,0,0.5)" }}
+          onClick={onClose}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6"
+            onClick={e => e.stopPropagation()}>
+            <div className="flex justify-between items-start mb-5">
+              <div>
+                <h3 className="font-black text-slate-800 text-lg">ROI 試算</h3>
+                <p className={`text-xs text-slate-500 mt-1 ${item.nameMissing || isMissingSolutionName(item.name) ? "sf-name-missing" : ""}`}>{displaySolutionName(item.name)}</p>
+              </div>
+              <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+            </div>
+
+            <div className="bg-brand-50 rounded-xl p-3 mb-5 flex justify-between items-center">
+              <span className="text-sm text-brand-800 font-bold">方案月費</span>
+              <span className="text-lg font-black text-brand-800 font-mono">
+                {monthlyFee > 0 ? `NT$ ${monthlyFee.toLocaleString()}` : "未提供"}
+              </span>
+            </div>
+
+            <div className="space-y-4 mb-5">
+              <div>
+                <label className="text-xs text-slate-500 mb-1 block">影響人數（人）</label>
+                <input type="number" min="1" value={people}
+                  onChange={e => setPeople(Number(e.target.value) || 1)}
+                  className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-400" />
+              </div>
+              <div>
+                <label className="text-xs text-slate-500 mb-1 block">平均人月成本（元）</label>
+                <input type="number" min="1000" step="1000" value={salary}
+                  onChange={e => setSalary(Number(e.target.value) || 1000)}
+                  className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-brand-400" />
+              </div>
+            </div>
+
+            {monthlyFee > 0 ? (
+              <div className={`rounded-xl p-4 text-center ${toneClass}`}>
+                <p className="text-xs text-slate-500 mb-1">只需提升</p>
+                <p className={`text-4xl font-black mb-1 ${valueClass}`}>{requiredEff}%</p>
+                <p className="text-sm font-bold text-slate-600">效率，即可回收月費</p>
+                <p className={`text-xs mt-2 font-bold ${labelClass}`}>{difficulty.label}</p>
+              </div>
+            ) : (
+              <div className="bg-slate-50 rounded-xl p-4 text-center text-sm text-slate-400">
+                此方案未提供月費資訊<br />
+                <span className="text-xs">請聯繫業者詢問報價</span>
+              </div>
+            )}
+
+            <p className="text-[10px] text-slate-300 text-center mt-4">
+              試算僅供顧問初步評估，正式報告仍需以實際導入範圍校正。
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    const contactTelHref = (value) => {
+      const phone = String(value ?? "").replace(/#/g, ",").replace(/[^\d+,]/g, "");
+      return /\d/.test(phone) ? `tel:${phone}` : null;
+    };
+
+    const contactEmailHref = (value) => {
+      const email = String(value ?? "").trim();
+      return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)
+        ? `mailto:${email}` : null;
+    };
+
+    function ContactInfoRow({ label, value, href }) {
+      const text = String(value ?? "").trim();
+      return (
+        <div className="flex flex-col gap-1 py-2 sm:flex-row sm:gap-4">
+          <dt className="text-[13px] text-slate-500 sm:w-[84px] sm:shrink-0">{label}</dt>
+          <dd className={`min-w-0 text-sm ${text ? "text-slate-700" : "text-slate-400"}`} style={{ overflowWrap: "anywhere" }}>
+            {text ? (href ? <a className="text-brand-700 underline hover:text-brand-800" href={href}>{text}</a> : text) : "暫無資訊"}
+          </dd>
+        </div>
+      );
+    }
+
+    function ContactInfoCard({ item, cache, pending }) {
+      const [contactOpen, setContactOpen] = useState(false);
+      const [contactEntry, setContactEntry] = useState({ status: "idle" });
+      const [contactRetry, setContactRetry] = useState(0);
+      const companyId = String(item.cid ?? "").trim();
+
+      useEffect(() => {
+        if (!contactOpen || !companyId) return;
+        let current = true;
+        if (cache.has(companyId)) {
+          setContactEntry({ status: "ready", data: cache.get(companyId) });
+          return;
+        }
+        setContactEntry({ status: "loading" });
+        if (!pending.has(companyId)) {
+          const request = (async () => {
+            try {
+              const response = await fetch(`/api/company-detail?company_id=${encodeURIComponent(companyId)}`);
+              if (!response.ok) {
+                return { status: response.status === 401 ? "auth" : response.status === 429 ? "limited" : "error" };
+              }
+              const data = await response.json();
+              cache.set(companyId, data);
+              return { status: "ready", data };
+            } catch {
+              return { status: "error" };
+            } finally {
+              pending.delete(companyId);
+            }
+          })();
+          pending.set(companyId, request);
+        }
+        pending.get(companyId).then(entry => {
+          if (current) setContactEntry(entry);
+        });
+        return () => { current = false; };
+      }, [contactOpen, companyId, contactRetry, cache, pending]);
+
+      const contacts = Array.isArray(contactEntry.data?.contacts) && contactEntry.data.contacts.length
+        ? contactEntry.data.contacts : [{}];
+      const ready = !companyId || contactEntry.status === "ready";
+      const busy = !ready && ["idle", "loading"].includes(contactEntry.status);
+      const message = contactEntry.status === "auth" ? "登入已過期，請重新整理頁面後再查看。"
+        : contactEntry.status === "limited" ? "查詢過於頻繁，請稍後再試。"
+        : "聯絡資訊暫時無法載入。";
+
+      return (
+        <section className="bg-white rounded-2xl border border-slate-200 shadow-sm mb-4">
+          <button type="button" aria-expanded={contactOpen} aria-controls="contact-info-body"
+            onClick={() => setContactOpen(open => !open)}
+            className="w-full min-h-[60px] flex items-center justify-between gap-3 px-5 py-3.5 text-left rounded-2xl hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400">
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="w-9 h-9 shrink-0 rounded-xl bg-brand-50 text-brand-800 flex items-center justify-center" aria-hidden="true"><i className="fa-regular fa-address-card"></i></span>
+              <span><span className="block text-sm font-bold text-slate-900">聯絡資訊</span><span className="block text-xs text-slate-500 mt-0.5">聯絡人、公司電話、稅籍主業、Email、手機</span></span>
+            </span>
+            <i aria-hidden="true" className={`fa-solid fa-chevron-down shrink-0 text-slate-500 transition-transform motion-reduce:transition-none ${contactOpen ? "rotate-180" : ""}`}></i>
+          </button>
+          <div id="contact-info-body" hidden={!contactOpen} aria-live="polite" aria-busy={busy && contactOpen} className="border-t border-slate-200 px-5 pt-1.5 pb-3.5">
+            {ready ? (
+              <React.Fragment>
+                {contacts.map((contact, index) => (
+                  <dl key={index} className="py-2 border-b border-slate-100 last:border-b-0">
+                    <ContactInfoRow label="聯絡人" value={contact.contact_name ? `${contact.contact_name}${contact.title ? `（${contact.title}）` : ""}` : ""} />
+                    <ContactInfoRow label="公司電話" value={contact.office_phone} href={contactTelHref(contact.office_phone)} />
+                    <ContactInfoRow label="Email" value={contact.email} href={contactEmailHref(contact.email)} />
+                    <ContactInfoRow label="手機" value={contact.mobile} href={contactTelHref(contact.mobile)} />
+                  </dl>
+                ))}
+                <dl className="border-t border-slate-200 mt-1 pt-1"><ContactInfoRow label="稅籍主業" value={item.tax} /></dl>
+              </React.Fragment>
+            ) : busy ? (
+              <div className="flex items-center gap-2.5 py-3.5 text-sm text-slate-500" role="status"><i className="fa-solid fa-spinner animate-spin motion-reduce:animate-none text-brand-700" aria-hidden="true"></i>正在載入聯絡資訊…</div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2.5 py-3.5 text-sm text-slate-500">
+                <span>{message}</span>
+                {contactEntry.status !== "auth" && <button type="button" onClick={() => setContactRetry(value => value + 1)} className="min-h-[44px] px-3 py-1 border border-slate-200 rounded-lg text-brand-700 hover:bg-brand-50 hover:text-brand-800">重試</button>}
+              </div>
+            )}
+            <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">聯絡資料來自廠商於各計畫平台登錄時提供，可能已異動，聯繫前請以廠商官網為準。</p>
+          </div>
+        </section>
+      );
+    }
+
+    const SOURCE_STATUS_BADGE = "rounded-full border border-amber-200 bg-amber-50 text-amber-800 text-xs font-bold py-1";
+    const HELP_BUTTON_CLASS = "inline-flex items-center justify-center w-5 h-5 shrink-0 rounded-full border border-slate-300 text-[11px] text-slate-500 font-bold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600";
+
+    function StatusHelpRow({ className, rowClassName = "", prefix, badge, children, status, label = `${status}說明`, detail }) {
+      const [open, setOpen] = useState(false);
+      const panelId = React.useId();
+
+      return (
+        <div className={className}>
+          <div className={`flex flex-wrap gap-2 ${rowClassName}`}>
+            {prefix}
+            {detail ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {badge}
+                <button type="button" aria-label={label} aria-expanded={open} aria-controls={panelId}
+                  className={HELP_BUTTON_CLASS} onClick={() => setOpen(value => !value)}>?</button>
+              </div>
+            ) : badge}
+            {children}
+          </div>
+          {detail && (
+            <div id={panelId} hidden={!open}
+              className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-700">
+              <strong className="mb-1 block font-bold">{status}</strong>
+              <p>{detail}</p>
+              <a className="mt-1 block font-bold text-indigo-700 underline" href="/sources.html#status-faq">了解狀態判定方式 →</a>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function FloatingHelp({ label, detail }) {
+      const [open, setOpen] = useState(false);
+      const panelId = React.useId();
+      const panelRef = useRef(null);
+
+      React.useLayoutEffect(() => {
+        if (!open) return;
+        const panel = panelRef.current;
+        const keepPanelInViewport = () => {
+          panel.style.transform = "";
+          const { left, right } = panel.getBoundingClientRect();
+          const viewportRight = document.documentElement.clientWidth - 16;
+          const offset = Math.max(16 - left, 0) - Math.max(right - viewportRight, 0);
+          panel.style.transform = `translateX(${offset}px)`;
+        };
+        keepPanelInViewport();
+        window.addEventListener("resize", keepPanelInViewport);
+        return () => window.removeEventListener("resize", keepPanelInViewport);
+      }, [open]);
+
+      return (
+        <div className="relative inline-flex">
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" aria-label={label} aria-expanded={open} aria-controls={panelId}
+              className={HELP_BUTTON_CLASS}
+              onClick={() => setOpen(value => !value)}
+              onKeyDown={event => {
+                if (open && event.key === "Escape") {
+                  event.stopPropagation();
+                  setOpen(false);
+                }
+              }}>?</button>
+          </div>
+          <div ref={panelRef} id={panelId} hidden={!open}
+            className="absolute right-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-lg bg-slate-700 px-3 py-2 text-xs font-medium leading-relaxed text-white shadow-lg">
+            {detail}
+          </div>
+        </div>
+      );
+    }
+
+    function GlobalNav({ onHome, onHomeTab }) {
+      const [open, setOpen] = useState(false);
+      const menuRoot = useRef(null);
+      const toggle = useRef(null);
+
+      useEffect(() => { window.SFAccount?.mountNav?.(); }, []);
+
+      useEffect(() => {
+        if (!open) return;
+
+        function handleOutsideClick(event) {
+          if (!menuRoot.current.contains(event.target)) setOpen(false);
+        }
+
+        function handleEscape(event) {
+          if (event.key !== "Escape") return;
+          setOpen(false);
+          toggle.current.focus();
+        }
+
+        document.addEventListener("click", handleOutsideClick);
+        document.addEventListener("keydown", handleEscape);
+        return () => {
+          document.removeEventListener("click", handleOutsideClick);
+          document.removeEventListener("keydown", handleEscape);
+        };
+      }, [open]);
+
+      const switchHomeTab = tab => event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onHomeTab(tab);
+      };
+
+      return (
+        <nav id="global-nav">
+          <div className="global-nav-brand" onClick={onHome}>
+            <div className="global-nav-logo"><img src="/brand/logo-mark.svg" alt="" width="36" height="36" /></div>
+            <div>
+              <div className="global-nav-title">顧問智援</div>
+              <div className="global-nav-kicker">CONSULTANT + AGENT · 資服產業資料庫</div>
+            </div>
+          </div>
+          <div className="global-nav-bar">
+            <a className="global-nav-bar-link" href="/" onClick={switchHomeTab("solution")}>找方案</a>
+            <a className="global-nav-bar-link" href="/?tab=company" onClick={switchHomeTab("company")}>找公司</a>
+            <a className="global-nav-bar-link" href="/dashboard.html">知識庫</a>
+            <a className="global-nav-bar-link" href="/sources.html">資料來源</a>
+          </div>
+          <div className="global-nav-actions">
+            <a className="global-nav-cta" href="/manufacturing.html">開始 AI 分析</a>
+            <div className="global-nav-more" ref={menuRoot}>
+              <button type="button" className="global-nav-toggle" ref={toggle} aria-label="選單"
+                aria-expanded={open} aria-controls="global-nav-menu" onClick={() => setOpen(value => !value)}>
+                <svg className="global-nav-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+                <span className="global-nav-avatar" data-sf-account-avatar></span>
+              </button>
+              <div id="global-nav-menu" className="global-nav-menu" hidden={!open}>
+                <div className="global-nav-account" data-sf-account-identity></div>
+                <p className="global-nav-section">功能</p>
+                <a className="global-nav-link" href="/">首頁搜尋</a>
+                <a className="global-nav-link" href="/sources.html">資料來源</a>
+                <a className="global-nav-link" href="/dashboard.html">知識庫</a>
+                <a className="global-nav-link" href="/manufacturing.html">AI 方案分析</a>
+                <div className="global-nav-account-actions" data-sf-account-actions></div>
+              </div>
+            </div>
+          </div>
+        </nav>
+      );
+    }
+
+    function App() {
+      const [allData, setAllData] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
+      const [activePage, setActivePage] = useState("home"); // home | list | detail | theme-detail
+      const [homeTab, setHomeTab] = useState(() => new URLSearchParams(window.location.search).get("tab") === "company" ? "company" : "solution");
+      const [selectedCategory, setSelectedCategory] = useState(null);
+      useEffect(() => {
+        window.scrollTo(0, 0);
+      }, [activePage]);
+      const [selectedItem, setSelectedItem] = useState(null);
+      const [query, setQuery] = useState("");
+      const [companyQuery, setCompanyQuery] = useState("");
+      const [companyResult, setCompanyResult] = useState(null);
+      const [companyLoading, setCompanyLoading] = useState(false);
+      const [companyError, setCompanyError] = useState(null);
+      const [showDelisted, setShowDelisted] = useState(false);
+      const companyRequest = useRef(0);
+      const companyRequestPending = useRef(false);
+      const [placeholderText, setPlaceholderText] = useState(() => createRandomSearchSentence());
+      const exampleCombos = useMemo(() => {
+        if (loading) return null;
+        return ExampleCombos.getEligibleExampleCombos(allData, POOL_REGION, POOL_CATEGORY);
+      }, [allData, loading]);
+      const placeholderCombos = useMemo(() => {
+        if (loading) return null;
+        return ExampleCombos.getEligibleExampleCombos(allData, POOL_REGION, POOL_CATEGORY, { keepRegionLabels: true });
+      }, [allData, loading]);
+      const demoCombo = useMemo(() => loading ? null : HomeDemo.pickDemoCombo(allData, exampleCombos), [allData, exampleCombos, loading]);
+      const demoSources = useMemo(() => HomeDemo.summarizeSources(allData), [allData]);
+      const [isSearching, setIsSearching] = useState(false);
+      const [filters, setFilters] = useState({
+        region: [], isAI: null, isStartup: null, isGov: null, pricingModel: null,
+        category: [], maxPrice: null, keyword: null,
+        program: [], industry_vertical: [],
+        industryKeyword: null
+      });
+      const [sortBy, setSortBy] = useState("relevance");
+      const [currentPage, setCurrentPage] = useState(1);
+      const [compareItems, setCompareItems] = useState([]);
+      const [compareNotice, setCompareNotice] = useState("");
+      const [askQuestion, setAskQuestion] = useState("");
+      const [askAnswer, setAskAnswer] = useState("");
+      const [askLoading, setAskLoading] = useState(false);
+      const [askError, setAskError] = useState("");
+      const [roiModal, setROIModal] = useState(null);
+      const [showFilterTip, setShowFilterTip] = useState(false);
+      const [databaseStats, setDatabaseStats] = useState(null);
+      const listTopRef = useRef(null);
+      const companyDetailCache = useRef(new Map());
+      const companyDetailPending = useRef(new Map());
+
+      useEffect(() => {
+        if (query) return undefined;
+        const updatePlaceholder = () => {
+          setPlaceholderText(previous => createRandomSearchSentence(previous, placeholderCombos));
+        };
+        if (placeholderCombos !== null) updatePlaceholder();
+        if (placeholderCombos?.length === 0) return undefined;
+        const intervalId = window.setInterval(updatePlaceholder, 3000);
+        return () => window.clearInterval(intervalId);
+      }, [query, placeholderCombos]);
+
+      const pushHistoryView = (view, extraState = {}) => {
+        const hash = `#${view}`;
+        if (window.location.hash === hash || window.history.state?.view === view) return;
+        window.history.pushState({ view, ...extraState }, "", hash);
+      };
+
+      const goBackInApp = () => {
+        if (activePage !== "home") window.history.back();
+      };
+
+      const resetToHome = () => {
+        setQuery("");
+        setFilters({ region: [], isAI: null, isStartup: null, isGov: null, pricingModel: null, category: [], maxPrice: null, keyword: null, program: [], industry_vertical: [], industryKeyword: null });
+        setSortBy("relevance");
+        setCurrentPage(1);
+        setSelectedItem(null);
+        setSelectedCategory(null);
+        setActivePage("home");
+      };
+
+      useEffect(() => {
+        const hash = window.location.hash;
+        if (hash === "#list" || hash === "#detail" || hash === "#theme-detail" || hash === "#company-search" || hash === "#company") {
+          window.history.replaceState({}, "", window.location.pathname);
+        }
+
+        const handlePopState = (event) => {
+          companyRequest.current += 1;
+          companyRequestPending.current = false;
+          setCompanyLoading(false);
+          setCompanyError(null);
+          if ((event.state?.view === "company-search" || event.state?.view === "company") && event.state.companyResult) {
+            const result = event.state.companyResult;
+            if ((event.state.view === "company" && result.match_type === "exact" && result.company)
+              || (event.state.view === "company-search" && ["partial", "none"].includes(result.match_type))) {
+              setCompanyQuery(event.state.companyQuery || result.query || "");
+              setCompanyResult(result);
+              setShowDelisted(false);
+              setSelectedItem(null);
+              setActivePage(event.state.view);
+              return;
+            }
+          }
+          if (event.state?.view === "detail" && event.state.companySolution) {
+            setSelectedItem(event.state.companySolution);
+            setActivePage("detail");
+            return;
+          }
+          if (event.state?.view === "list") {
+            setSelectedItem(null);
+            setActivePage("list");
+            return;
+          }
+
+          if (event.state?.view === "theme-detail" && event.state.category) {
+            setSelectedItem(null);
+            setSelectedCategory(event.state.category);
+            setActivePage("theme-detail");
+            return;
+          }
+
+          setSelectedItem(null);
+          setQuery("");
+          setActivePage("home");
+        };
+
+        window.addEventListener("popstate", handlePopState);
+        return () => window.removeEventListener("popstate", handlePopState);
+      }, []);
+
+      const handleCompanySearch = async (value = companyQuery) => {
+        if (companyRequestPending.current) return;
+        const input = String(value).trim();
+        setCompanyQuery(String(value));
+        if (!input) {
+          setCompanyError({ message: "請輸入統編或公司名稱", retry: false });
+          return;
+        }
+        const requestId = ++companyRequest.current;
+        companyRequestPending.current = true;
+        setCompanyLoading(true);
+        setCompanyError(null);
+        try {
+          const response = await fetch(`/api/company-search?q=${encodeURIComponent(input)}`);
+          const result = await response.json();
+          if (requestId !== companyRequest.current) return;
+          if (!response.ok) {
+            const message = response.status === 400 ? (result.error || "查詢失敗，請稍後再試。")
+              : response.status === 401 ? "登入已過期，請重新整理頁面後再查詢。"
+              : response.status === 429 ? "查詢過於頻繁，請稍後再試。"
+              : "查詢失敗，請稍後再試。";
+            setCompanyError({ message, retry: ![400, 401, 429].includes(response.status), query: input });
+            return;
+          }
+          if (!["exact", "partial", "none"].includes(result.match_type)
+            || (result.match_type === "exact" && !result.company)) throw new Error("Invalid search response");
+          const view = result.match_type === "exact" ? "company" : "company-search";
+          if (activePage === "detail" && selectedItem) {
+            window.history.replaceState({ ...window.history.state, view: "detail", companySolution: selectedItem }, "", "#detail");
+          }
+          setCompanyResult(result);
+          setShowDelisted(false);
+          setSelectedItem(null);
+          setActivePage(view);
+          const state = { companyQuery: String(value), companyResult: result };
+          pushHistoryView(view, state);
+          // Repeated searches in the same view replace its snapshot; Back restores the preceding view.
+          window.history.replaceState({ view, ...state }, "", `#${view}`);
+          window.scrollTo(0, 0);
+        } catch {
+          if (requestId === companyRequest.current) {
+            setCompanyError({ message: "查詢失敗，請稍後再試。", retry: true, query: input });
+          }
+        } finally {
+          if (requestId === companyRequest.current) {
+            companyRequestPending.current = false;
+            setCompanyLoading(false);
+          }
+        }
+      };
+
+      const renderCompanyError = () => companyError && (
+        <div className="mt-3 text-sm text-red-700" role="alert" id="company-query-error">
+          <p>{companyError.message}</p>
+          {companyError.retry && <button type="button" onClick={() => handleCompanySearch(companyError.query)} disabled={companyLoading}
+            className="mt-2 min-h-[44px] rounded-lg border border-red-200 px-4 font-bold hover:bg-red-50 disabled:opacity-50">重試</button>}
+        </div>
+      );
+
+      const renderCompanySearchForm = (id) => (
+        <form onSubmit={event => { event.preventDefault(); handleCompanySearch(); }} aria-busy={companyLoading}>
+          <label htmlFor={id} className="sr-only">統編或公司名稱</label>
+          <div className="flex gap-2">
+            <input id={id} value={companyQuery} onChange={event => { setCompanyQuery(event.target.value); setCompanyError(null); }}
+              aria-invalid={Boolean(companyError)} aria-describedby={companyError ? "company-query-error" : undefined}
+              placeholder="統編（8 碼）或公司名稱" autoComplete="off"
+              className="min-w-0 flex-1 min-h-[48px] rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100" />
+            <button type="submit" disabled={companyLoading}
+              className="min-h-[48px] shrink-0 rounded-full bg-brand-500 px-5 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-600 disabled:opacity-60 disabled:cursor-not-allowed">
+              {companyLoading && <i aria-hidden="true" className="fa-solid fa-spinner fa-spin mr-2"></i>}
+              {companyLoading ? "查詢中…" : "查詢"}
+            </button>
+          </div>
+          {renderCompanyError()}
+        </form>
+      );
+
+      // 1. 抓資料
+      useEffect(() => {
+        async function fetchAll() {
+          try {
+            const res = await fetch("/api/solutions");
+            if (!res.ok) throw new Error("API error: " + res.status);
+            const data = await res.json();
+            setAllData(data);
+            setLoading(false);
+          } catch (err) {
+            setError(err.message);
+            setLoading(false);
+          }
+        }
+        fetchAll();
+      }, []);
+
+      // 首頁資料庫更新指標；失敗時保留 null，讓畫面靜默隱藏。
+      useEffect(() => {
+        let isCurrent = true;
+
+        async function fetchDatabaseStats() {
+          try {
+            const res = await fetch("/api/stats");
+            if (!res.ok) return;
+            const data = await res.json();
+            const total = Number(data?.total);
+            const newThisMonth = Number(data?.newThisMonth);
+          const companyTotal = data?.companyTotal == null ? null : Number(data.companyTotal);
+            if (!Number.isFinite(total) || !Number.isFinite(newThisMonth)) return;
+            if (isCurrent) setDatabaseStats({ total, newThisMonth, companyTotal: Number.isFinite(companyTotal) ? companyTotal : null });
+          } catch {
+            // The homepage remains usable when the optional stats endpoint is unavailable.
+          }
+        }
+
+        fetchDatabaseStats();
+        return () => {
+          isCurrent = false;
+        };
+      }, []);
+
+      // 2. Claude 語意解析
+      async function callClaude(userQuery) {
+        const res = await fetch("/api/claude", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: userQuery })
+        });
+        if (!res.ok) throw new Error("Claude API 失敗");
+        return await res.json();
+      }
+
+      // 3. Fallback 關鍵字比對
+      const parseQueryFallback = (text) => {
+        let f = { region: [], isAI: null, isStartup: null, isGov: null, pricingModel: null, category: [], maxPrice: null, keyword: null, program: [], industry_vertical: [], industryKeyword: null };
+        if (text.trim() === RAINFOREST_SOURCE) return { ...f, program: [RAINFOREST_SOURCE] };
+        const q = text.toLowerCase();
+        if (q.includes("北部") || q.includes("台北") || q.includes("新北")) f.region = ["北部"];
+        else if (q.includes("中部") || q.includes("台中")) f.region = ["中部"];
+        else if (q.includes("南部") || q.includes("高雄") || q.includes("台南")) f.region = ["南部"];
+        else if (q.includes("東部") || q.includes("花蓮") || q.includes("台東")) f.region = ["東部"];
+        if (/\bai\b/i.test(text) || q.includes("人工智慧") || q.includes("智能") || q.includes("智慧")) f.isAI = true;
+        if (q.includes("新創")) f.isStartup = true;
+        if (q.includes("旅宿") || q.includes("觀光")) f.industry_vertical = ["旅宿觀光"];
+        else if (q.includes("製造")) f.industry_vertical = ["製造業"];
+        else if (q.includes("醫療") || q.includes("照護")) f.industry_vertical = ["醫療照護"];
+        else if (q.includes("建築") || q.includes("營造")) f.industry_vertical = ["建築營造"];
+        else if (q.includes("文創") || q.includes("文化")) f.industry_vertical = ["文化創意"];
+        if (q.includes("餐飲")) f.industryKeyword = "住宿及餐飲業";
+        else if (q.includes("製造")) f.industryKeyword = "製造業";
+        else if (q.includes("零售") || q.includes("電商")) f.industryKeyword = "批發零售業";
+        else if (q.includes("醫療")) f.industryKeyword = "醫療";
+        else if (q.includes("物流")) f.industryKeyword = "運輸及倉儲";
+        else if (q.includes("建築") || q.includes("營造")) f.industryKeyword = "營建工程";
+        else if (q.includes("金融") || q.includes("銀行") || q.includes("保險")) f.industryKeyword = "金融保險";
+        else if (q.includes("教育")) f.industryKeyword = "教育業";
+        else if (q.includes("旅遊") || q.includes("旅宿") || q.includes("住宿")) f.industryKeyword = "旅宿業";
+        CATEGORIES.forEach(cat => { if (q.includes(cat)) f.category = [cat]; });
+        PROGRAMS.forEach(prog => { if (q.includes(prog)) f.program = [prog]; });
+        const priceMatch = q.match(/(\d+)\s*萬/);
+        if (priceMatch) f.maxPrice = parseInt(priceMatch[1]) * 10000;
+        const priceMatch2 = q.match(/(\d+)\s*千/);
+        if (priceMatch2 && !priceMatch) f.maxPrice = parseInt(priceMatch2[1]) * 1000;
+        f.keyword = text.trim();
+        return f;
+      };
+
+      // 4. 搜尋處理（統一走 Claude，失敗才 fallback）
+      const handleSearch = async () => {
+        if (loading || !query.trim()) return;
+        setIsSearching(true);
+        try {
+          const result = await callClaude(query);
+          setFilters({
+            region: result.region ? [result.region] : [],
+            isAI: result.ai != null ? result.ai : null,
+            isStartup: result.startup != null ? result.startup : null,
+            isGov: null,
+            pricingModel: null,
+            category: result.category ? [result.category] : [],
+            maxPrice: result.maxPrice || null,
+            keyword: result.keyword || null,
+            program: result.program ? [result.program] : [],
+            industry_vertical: result.industry_vertical ? [result.industry_vertical] : [],
+            industryKeyword: result.industryKeyword || null,
+          });
+        } catch (err) {
+          setFilters(parseQueryFallback(query));
+        }
+        setIsSearching(false);
+        setActivePage("list");
+        setSelectedItem(null);
+        setCurrentPage(1);
+        setSortBy("relevance");
+        pushHistoryView("list");
+      };
+
+      const handleQuickSearch = ({ text, filterRegion, category }) => {
+        if (loading || !category) return;
+        setQuery(text);
+        setFilters({
+          region: filterRegion ? [filterRegion] : [],
+          isAI: null, isStartup: null, isGov: null, pricingModel: null,
+          category: [category], maxPrice: null, keyword: null,
+          program: [], industry_vertical: [], industryKeyword: null,
+        });
+        setActivePage("list");
+        setSelectedItem(null);
+        setCurrentPage(1);
+        setSortBy("relevance");
+        pushHistoryView("list");
+      };
+
+      const handleCategoryBrowse = (category) => {
+        setFilters(prev => ({ ...prev, category: [category] }));
+        setActivePage("list");
+        setSelectedItem(null);
+        setCurrentPage(1);
+        setSortBy("relevance");
+        pushHistoryView("list");
+      };
+
+      const handlePopularFilter = (filterId) => {
+        const nextFilters = {
+          region: [], isAI: null, isStartup: null, isGov: null, pricingModel: null,
+          category: [], maxPrice: null, keyword: null,
+          program: [], industry_vertical: [], industryKeyword: null
+        };
+
+        if (filterId === "startup-program") nextFilters.program = ["新創嚴選網"];
+        if (filterId === "official-provider") nextFilters.isGov = true;
+        if (filterId === "free-trial") nextFilters.pricingModel = "提供試用";
+
+        setFilters(nextFilters);
+        setQuery("");
+        setActivePage("list");
+        setSelectedItem(null);
+        setCurrentPage(1);
+        setSortBy("relevance");
+        pushHistoryView("list");
+      };
+
+      const openThemeDetail = (category) => {
+        setSelectedCategory(category);
+        setSelectedItem(null);
+        setActivePage("theme-detail");
+        pushHistoryView("theme-detail", { category });
+      };
+
+      // helper: 安全轉小寫字串（防止陣列或非字串欄位）
+      const safeStr = (v) => (typeof v === 'string' ? v : Array.isArray(v) ? v.join(',') : String(v || ''));
+
+      const renderScaleBadges = (value, className) =>
+        window.compressTargetScale(value).labels.map(label => (
+          <span key={label} className={className}>{label}</span>
+        ));
+
+      const getTrustBadges = (item) => (
+        <>
+          {item.gov && <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs px-3 py-1 rounded-full font-bold"><i className="fa-solid fa-circle-check mr-1"></i>官方認證</span>}
+          {item.cdm && <span className="bg-sky-100 text-sky-800 border border-sky-200 text-xs px-3 py-1 rounded-full font-bold"><i className="fa-solid fa-shield-halved mr-1"></i>資安分級</span>}
+          {item.awd && <span className="bg-amber-100 text-amber-800 border border-amber-200 text-xs px-3 py-1 rounded-full font-bold"><i className="fa-solid fa-award mr-1"></i>獲獎肯定</span>}
+          {item.pgc >= 2 && <span className="bg-violet-50 text-violet-700 border border-violet-200 inline-flex items-center gap-1 text-xs px-3 py-1 rounded-full font-bold"><i className="fa-solid fa-building-columns"></i>跨{item.pgc}種計畫</span>}
+        </>
+      );
+
+      const renderTrustVerification = (item) => {
+        const signals = [
+          { label: "官方能量登錄", active: Boolean(item.gov), countable: true, icon: "fa-circle-check" },
+          { label: "資安 CDM 分類", active: Boolean(item.cdm), countable: true, icon: "fa-shield-halved" },
+          { label: "政府獎項", active: Boolean(item.awd), countable: true, icon: "fa-award", detail: item.awdTier || "" },
+          { label: "案例實績佐證", active: Boolean(item.cs), countable: item.cs === true, icon: "fa-briefcase" },
+        ];
+        const countedSignals = signals.filter(signal => signal.countable);
+        const verifiedCount = countedSignals.filter(signal => signal.active).length;
+
+        return (
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-4">
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 className="text-sm font-bold text-slate-700 flex items-center gap-2">
+                  <i className="fa-solid fa-shield-heart text-emerald-600"></i> 信任驗證
+                </h3>
+                <p className="text-xs text-slate-400 mt-1">依公開資料與案例佐證彙整</p>
+              </div>
+              
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {signals.map(signal => (
+                <div key={signal.label} className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm ${signal.active ? "bg-emerald-50 text-emerald-800" : "bg-slate-50 text-slate-400"}`}>
+                  <i className={`fa-solid ${signal.icon} text-xs ${signal.active ? "text-emerald-600" : "text-slate-300"}`}></i>
+                  <span className="font-medium">{signal.label}</span>
+                  {signal.detail && <span className="text-xs text-amber-700 ml-auto">{signal.detail}</span>}
+                  {!signal.active && <span className="text-xs ml-auto">累積中</span>}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      };
+
+      const renderProgramParticipation = (item) => {
+        const programTypes = Array.isArray(item.pgList)
+          ? item.pgList.map(value => String(value || "").trim()).filter(Boolean)
+          : [];
+        if (Number(item.pgc) < 2 || !programTypes.length) return null;
+
+        return (
+          <div className="bg-violet-50/60 rounded-2xl border border-violet-200 shadow-sm p-6 mb-4">
+            <div className="flex items-center gap-2 mb-3">
+              <i className="fa-solid fa-building-columns text-violet-700"></i>
+              <div>
+                <h3 className="text-sm font-bold text-violet-900">跨{item.pgc}種計畫</h3>
+                <p className="text-xs text-violet-700/80 mt-1">依公司名下方案的資料來源計畫彙整</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {programTypes.map(programType => (
+                <span key={programType} className="badge-violet inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold">
+                  {programType}
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      };
+
+      const renderAwardDetails = (item) => {
+        const awards = Array.isArray(item.awdList)
+          ? item.awdList.filter(award => award && (award.name || award.year || award.category))
+          : [];
+        if (!awards.length) return null;
+
+        const formatYear = value => {
+          const year = String(value || '').trim();
+          return year && !year.includes('年') ? `${year}年` : year;
+        };
+        const TIER_COLOR_CLASS = {
+          '國際級': 'text-violet-700 bg-violet-100 border-violet-200',
+          '國家級': 'text-emerald-700 bg-emerald-100 border-emerald-200',
+          '產業級': 'text-slate-600 bg-slate-100 border-slate-200',
+        };
+        const DEFAULT_TIER_COLOR_CLASS = 'text-slate-600 bg-slate-100 border-slate-200';
+
+        return (
+          <div className="bg-amber-50/60 rounded-2xl border border-amber-200 shadow-sm p-6 mb-4">
+            <div className="flex items-center gap-2 mb-3">
+              <i className="fa-solid fa-award text-amber-700"></i>
+              <div>
+                <h3 className="text-sm font-bold text-amber-900">獲獎紀錄</h3>
+                <p className="text-xs text-amber-700/80 mt-1">依公開政府獎項資料彙整</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              {awards.map((award, index) => {
+                const yearText = formatYear(award.year);
+                const categoryText = String(award.category || '').trim();
+                const categoryClass = TIER_COLOR_CLASS[categoryText] || DEFAULT_TIER_COLOR_CLASS;
+                return (
+                  <div key={`${award.name || 'award'}-${index}`} className="rounded-xl border border-amber-100 bg-white px-3 py-2">
+                    <p className="text-sm font-bold text-slate-800">{award.name || "未命名獎項"}</p>
+                    {(yearText || categoryText) && (
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                        {yearText && <span className="text-amber-800">{yearText}</span>}
+                        {categoryText && (
+                          <span className={`inline-flex items-center rounded-full border px-2 py-0.5 font-bold ${categoryClass}`}>
+                            {categoryText}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      };
+
+      const INDUSTRY_KEYWORDS = {
+        "金融": ["法遵", "合規", "金融", "個資法", "金管會", "洗錢", "KYC", "銀行", "保險"],
+        "製造": ["工控", "OT", "工廠", "製造", "產線", "SCADA", "PLC", "機台"],
+        "餐飲": ["POS", "餐飲", "門市", "收銀", "點餐", "外送", "訂位"],
+        "醫療": ["醫療", "病歷", "診所", "醫院", "長照", "健保"],
+        "零售電商": ["電商", "零售", "網購", "購物車", "會員", "門市", "上架"],
+        "物流": ["物流", "倉儲", "配送", "車隊", "運輸"],
+        "教育": ["教育", "教學", "學校", "課程", "補習", "學習"],
+        "旅遊": ["旅遊", "住宿", "訂房", "旅宿", "觀光", "飯店"],
+      };
+
+      const INDUSTRY_ALIASES = [
+        ["金融", ["金融", "銀行", "保險", "證券", "金控"]],
+        ["製造", ["製造", "工廠", "工業", "產線", "智慧製造"]],
+        ["餐飲", ["餐飲", "餐廳", "飲料", "咖啡", "外送"]],
+        ["醫療", ["醫療", "診所", "醫院", "照護", "長照"]],
+        ["零售電商", ["零售", "電商", "網購", "門市", "商店"]],
+        ["物流", ["物流", "倉儲", "配送", "運輸", "車隊"]],
+        ["教育", ["教育", "學校", "教學", "補習", "課程"]],
+        ["旅遊", ["旅遊", "旅宿", "住宿", "觀光", "飯店"]],
+      ];
+
+      const INDUSTRY_VERTICAL_TO_SOFT_KEY = {
+        "旅宿觀光": "旅遊",
+        "製造業": "製造",
+        "醫療照護": "醫療",
+      };
+
+      const detectIndustryKey = useCallback((text, currentFilters) => {
+        const selectedVertical = Array.isArray(currentFilters.industry_vertical)
+          ? currentFilters.industry_vertical.find(iv => INDUSTRY_VERTICAL_TO_SOFT_KEY[iv])
+          : currentFilters.industry_vertical;
+        if (selectedVertical && INDUSTRY_VERTICAL_TO_SOFT_KEY[selectedVertical]) {
+          return INDUSTRY_VERTICAL_TO_SOFT_KEY[selectedVertical];
+        }
+        const source = safeStr(text).toLowerCase();
+        if (!source) return null;
+        for (const [industry, aliases] of INDUSTRY_ALIASES) {
+          if (aliases.some(alias => source.includes(alias.toLowerCase()))) return industry;
+        }
+        return null;
+      }, []);
+
+      const getIndustryScore = useCallback((item, industryKey) => {
+        const terms = INDUSTRY_KEYWORDS[industryKey];
+        if (!terms) return 0;
+        const haystack = [
+          item.desc,
+          item.feat,
+          item.d,
+          item.iv,
+          item.cat,
+          item.tags,
+          item.slogan,
+        ].map(safeStr).join(" ").toLowerCase();
+        return terms.reduce((score, term) => {
+          return score + (haystack.includes(term.toLowerCase()) ? 12 : 0);
+        }, 0);
+      }, []);
+
+      // 5. 計算相關性分數（keyword 命中位置加權）
+      const getRelevanceScore = useCallback((item, kw) => {
+        if (!kw) return 0;
+        const k = kw.toLowerCase();
+        let score = 0;
+        if (safeStr(item.s).toLowerCase().includes(k)) score += 100;
+        if (safeStr(item.c).toLowerCase().includes(k)) score += 80;
+        if (safeStr(item.cat).toLowerCase().includes(k)) score += 70;
+        if (safeStr(item.slogan).toLowerCase().includes(k)) score += 40;
+        if (safeStr(item.desc).toLowerCase().includes(k)) score += 30;
+        if (safeStr(item.feat).toLowerCase().includes(k)) score += 20;
+        if (safeStr(item.tags).toLowerCase().includes(k)) score += 10;
+        return score;
+      }, []);
+
+      // 6. 篩選邏輯（keyword 比對加入 feat, slogan）
+      const filteredResults = useMemo(() => {
+        const industryKey = detectIndustryKey(query || filters.keyword || filters.industry_vertical, filters);
+        let results = allData.filter(item => {
+          if (filters.region.length > 0 && !filters.region.includes(item.r)) return false;
+          if (filters.isAI !== null && item.ai !== filters.isAI) return false;
+          if (filters.isStartup !== null && item.st !== filters.isStartup) return false;
+          if (filters.isGov !== null && item.gov !== filters.isGov) return false;
+          const pricingModels = Array.isArray(item.pm) ? item.pm : item.pm ? [item.pm] : [];
+          if (filters.pricingModel && !pricingModels.includes(filters.pricingModel)) return false;
+          if (filters.category.length > 0 && !(item.cat && filters.category.some(c => item.cat.includes(c)))) return false;
+          if (filters.program.length > 0 && !filters.program.includes(item.p)) return false;
+          if (filters.industry_vertical.length > 0 && !filters.industry_vertical.some(vertical => matchesIndustryVertical(item, vertical))) return false;
+          if (filters.maxPrice && (item.pr === null || Number(item.pr) > Number(filters.maxPrice))) return false;
+          if (filters.keyword) {
+            const kw = filters.keyword.toLowerCase();
+            const matched = safeStr(item.s).toLowerCase().includes(kw)
+              || safeStr(item.c).toLowerCase().includes(kw)
+              || safeStr(item.desc).toLowerCase().includes(kw)
+              || safeStr(item.feat).toLowerCase().includes(kw)
+              || safeStr(item.slogan).toLowerCase().includes(kw)
+              || safeStr(item.cat).toLowerCase().includes(kw)
+              || safeStr(item.tags).toLowerCase().includes(kw);
+            if (!matched) return false;
+          }
+          return true;
+        });
+        // 排序
+        if (sortBy === "relevance" && (filters.keyword || filters.industryKeyword || filters.industry_vertical.length > 0)) {
+          results = results
+            .map((item, index) => {
+              const relevanceScore = filters.keyword ? getRelevanceScore(item, filters.keyword) : 0;
+              const industryScore = industryKey ? getIndustryScore(item, industryKey) : 0;
+              const industryKeywordScore = filters.industryKeyword
+                ? (safeStr(item.d).includes(filters.industryKeyword) ? 50 : 0)
+                : 0;
+              const verticalTargetScore = industryVerticalTargetScore(item, filters.industry_vertical);
+              return { item, index, relevanceScore, industryScore, industryKeywordScore, verticalTargetScore };
+            })
+            .sort((a, b) => {
+              const scoreA = a.relevanceScore + a.industryScore + a.industryKeywordScore + a.verticalTargetScore;
+              const scoreB = b.relevanceScore + b.industryScore + b.industryKeywordScore + b.verticalTargetScore;
+              if (scoreB !== scoreA) return scoreB - scoreA;
+              const missingOrder = Number(isMissingSolutionName(a.item.s)) - Number(isMissingSolutionName(b.item.s));
+              if (missingOrder) return missingOrder;
+              return a.index - b.index;
+            })
+            .map(entry => entry.item);
+        } else if (sortBy === "price_asc") {
+          results.sort((a, b) => (a.pr ?? Infinity) - (b.pr ?? Infinity)
+            || Number(isMissingSolutionName(a.s)) - Number(isMissingSolutionName(b.s)));
+        } else if (sortBy === "price_desc") {
+          results.sort((a, b) => (b.pr ?? -1) - (a.pr ?? -1)
+            || Number(isMissingSolutionName(a.s)) - Number(isMissingSolutionName(b.s)));
+        } else if (sortBy === "company_az") {
+          results.sort((a, b) => (a.c || "").localeCompare(b.c || "", "zh-Hant")
+            || Number(isMissingSolutionName(a.s)) - Number(isMissingSolutionName(b.s)));
+        } else if (sortBy === "name_az") {
+          results.sort((a, b) => Number(isMissingSolutionName(a.s)) - Number(isMissingSolutionName(b.s))
+            || (isMissingSolutionName(a.s) ? 0 : a.s.localeCompare(b.s, "zh-Hant")));
+        }
+
+        return results;
+      }, [filters, allData, sortBy, getRelevanceScore, getIndustryScore, detectIndustryKey, query]);
+
+      // 7. 分頁
+      const totalPages = Math.max(1, Math.ceil(filteredResults.length / PAGE_SIZE));
+      const pagedResults = useMemo(() => {
+        const start = (currentPage - 1) * PAGE_SIZE;
+        return filteredResults.slice(start, start + PAGE_SIZE);
+      }, [filteredResults, currentPage]);
+
+      // 篩選變動時回到第1頁
+      useEffect(() => { setCurrentPage(1); }, [filters, sortBy]);
+
+      useEffect(() => {
+        const handler = (e) => {
+          const wrap = document.getElementById("filter-help-wrap");
+          if (wrap && !wrap.contains(e.target)) setShowFilterTip(false);
+        };
+        document.addEventListener("click", handler);
+        return () => document.removeEventListener("click", handler);
+      }, []);
+
+      const goToPage = (page) => {
+        setCurrentPage(page);
+        if (listTopRef.current) listTopRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
+      const toggleFilter = (key, value) => {
+        const arrayKeys = ["region", "category", "program", "industry_vertical"];
+        if (arrayKeys.includes(key)) {
+          setFilters(prev => {
+            const arr = prev[key] || [];
+            return {
+              ...prev,
+              [key]: arr.includes(value)
+                ? arr.filter(v => v !== value)
+                : [...arr, value]
+            };
+          });
+        } else {
+          setFilters(prev => ({ ...prev, [key]: prev[key] === value ? null : value }));
+        }
+      };
+
+      const clearAll = () => {
+        setFilters({ region: [], isAI: null, isStartup: null, isGov: null, pricingModel: null, category: [], maxPrice: null, keyword: null, program: [], industry_vertical: [], industryKeyword: null });
+        setQuery("");
+        setSortBy("relevance");
+        setCurrentPage(1);
+      };
+
+      const hasActiveFilters = Object.entries(filters).some(([, v]) => {
+        if (Array.isArray(v)) return v.length > 0;
+        return v !== null;
+      });
+
+      const filterSummary = useMemo(() => {
+        const parts = [];
+        if (filters.region.length > 0) parts.push(filters.region.join(" + "));
+        if (filters.category.length > 0) parts.push(filters.category.join(" + "));
+        if (filters.program.length > 0) parts.push(filters.program.join(" + "));
+        if (filters.industry_vertical.length > 0) parts.push(filters.industry_vertical.join(" + "));
+        if (filters.isAI) parts.push("AI方案");
+        if (filters.isStartup) parts.push("新創");
+        if (filters.isGov) parts.push("官方認證供應商");
+        if (filters.pricingModel) parts.push(filters.pricingModel);
+        if (filters.keyword) parts.push(filters.keyword);
+        if (filters.industryKeyword) parts.push(filters.industryKeyword);
+        if (filters.maxPrice) {
+          parts.push(`≤${filters.maxPrice >= 10000 ? (filters.maxPrice / 10000).toFixed(0) + "萬" : filters.maxPrice}`);
+        }
+        if (parts.length === 0) return "";
+        return parts.join(" · ");
+      }, [filters]);
+
+      const renderStars = (score) => {
+        const value = Number(score);
+        if (!Number.isFinite(value)) {
+          return (
+            <span className="inline-flex items-center gap-1 whitespace-nowrap" title="評分建置中">
+              <span className="text-xs text-slate-300 tracking-tight">☆☆☆☆☆</span>
+            </span>
+          );
+        }
+        const bounded = Math.max(0, Math.min(5, value));
+        const full = Math.floor(bounded);
+        const half = bounded - full >= 0.5 ? 1 : 0;
+        const empty = Math.max(0, 5 - full - half);
+        return (
+          <span className="inline-flex items-center gap-1 whitespace-nowrap" title={`綜合評分 ${bounded.toFixed(1)}`}>
+            <span className="text-xs text-amber-500 tracking-tight">
+              {"★".repeat(full)}{half ? "⯨" : ""}
+            </span>
+            <span className="text-xs text-slate-300 tracking-tight">{"★".repeat(empty)}</span>
+            <span className="text-[11px] text-slate-400">{bounded.toFixed(1)}</span>
+          </span>
+        );
+      };
+
+      const toComparePayload = (item) => ({
+        id: item.id,
+        s: item.s,
+        c: item.c,
+        pr: item.pr,
+        pt: item.pt,
+        ai: item.ai,
+        cat: item.cat,
+        r: item.r,
+        city: item.city,
+        feat: item.feat,
+        tags: item.tags,
+        p: item.p,
+        desc: item.desc,
+        mo: item.mo,
+        so: item.so,
+      });
+
+      const isCompareSelected = (item) => compareItems.some(selected => selected.id === item.id);
+
+      const toggleCompareItem = (item, checked) => {
+        setCompareNotice("");
+        if (checked) {
+          if (compareItems.length >= 4) {
+            setCompareNotice("最多只能選擇 4 個方案進行比較");
+            return;
+          }
+          if (!isCompareSelected(item)) {
+            setCompareItems(prev => [...prev, toComparePayload(item)]);
+          }
+        } else {
+          setCompareItems(prev => prev.filter(selected => selected.id !== item.id));
+        }
+      };
+
+      const clearCompareItems = () => {
+        setCompareItems([]);
+        setCompareNotice("");
+      };
+
+      const startCompare = () => {
+        if (compareItems.length < 2) {
+          setCompareNotice("請至少選擇 2 個方案");
+          return;
+        }
+        sessionStorage.setItem("compareItems", JSON.stringify(compareItems));
+        window.location.href = "/compare.html";
+      };
+
+      const openROIModal = (item) => {
+        const name = Object.prototype.hasOwnProperty.call(item, "s") ? item.s : item.name;
+        setROIModal({
+          name: displaySolutionName(name),
+          nameMissing: isMissingSolutionName(name),
+          mo: item.mo || item.monthlyPrice || 0,
+        });
+      };
+
+      const closeROIModal = () => setROIModal(null);
+
+      const startRoiEstimate = () => {
+        if (compareItems.length === 0) return;
+        openROIModal(compareItems[0]);
+      };
+
+      const handleAsk = async () => {
+        if (!askQuestion.trim()) return;
+        const question = askQuestion;
+        setAskLoading(true);
+        setAskQuestion("");
+        setAskError("");
+        setAskAnswer("");
+        try {
+          const payload = {
+            question,
+            solutions: filteredResults.slice(0, 50).map(item => ({ ...item, s: displaySolutionName(item.s) })),
+            searchQuery: query || filters.keyword || '',
+          };
+          const res = await fetch("/api/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setAskError(data.error || "發生錯誤");
+          } else {
+            setAskAnswer(data.answer);
+          }
+        } catch (err) {
+          setAskError(err.message || "發生錯誤");
+        } finally {
+          setAskLoading(false);
+        }
+      };
+
+      // ===== ERROR =====
+      if (error) return (
+        <div className="flex flex-col items-center justify-center min-h-screen bg-[#f8fafc]">
+          <i className="fa-solid fa-triangle-exclamation text-6xl text-red-500 mb-6"></i>
+          <div className="text-2xl font-bold text-slate-800 mb-2">載入失敗</div>
+          <div className="text-slate-500 bg-red-50 px-4 py-2 rounded-lg border border-red-100">{error}</div>
+          <button onClick={() => window.location.reload()} className="mt-6 text-emerald-600 hover:underline font-bold">重新整理頁面</button>
+        </div>
+      );
+
+      // ===== HOME PAGE =====
+      const handleHomeTabKeyDown = event => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const nextTab = event.key === "Home" ? "solution" : event.key === "End" ? "company"
+          : homeTab === "solution" ? "company" : "solution";
+        setHomeTab(nextTab);
+        document.getElementById(`home-tab-${nextTab}`).focus();
+      };
+
+      const homeDemo = demoCombo ?? { region: "中部", filterRegion: "中部", category: "生產物流", resultCount: null, examples: [], source: "" };
+      const demoQuestion = `${homeDemo.region}有哪些${homeDemo.category}相關方案？`;
+      const openHomeCompany = () => {
+        setHomeTab("company");
+        window.requestAnimationFrame(() => {
+          window.scrollTo(0, 0);
+          document.getElementById("company-home-query")?.focus({ preventScroll: true });
+        });
+      };
+
+      const goHomeTab = tab => {
+        resetToHome();
+        if (tab === "company") {
+          openHomeCompany();
+          return;
+        }
+        setHomeTab("solution");
+        window.scrollTo(0, 0);
+      };
+
+      const renderHome = () => (
+        <div className="min-h-screen bg-white text-slate-900">
+          <section className="bg-[var(--sf-hero-bg)] px-4 py-7 sm:px-6 md:py-14" aria-labelledby="home-title">
+            <div className="mx-auto max-w-6xl">
+              <p className="mb-3 inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-[var(--sf-hero-kicker)]"><span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[var(--sf-hero-kicker)]" aria-hidden="true"></span>CONSULTANT + AGENT・顧問智援</p>
+              <h1 id="home-title" className="max-w-4xl text-balance text-[32px] font-bold leading-[1.16] tracking-[-0.02em] text-[var(--sf-hero-title)] md:text-[54px]">
+                <span className="inline-block whitespace-nowrap">政府計畫收錄</span><wbr /><span className="inline-block whitespace-nowrap">數位轉型方案與廠商，</span><wbr /><span className="inline-block whitespace-nowrap">一處查齊</span>
+              </h1>
+              <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] font-medium tracking-[0.08em] text-[var(--sf-hero-lead)] md:text-[17px]">
+                <span>多源彙整</span><span className="opacity-40" aria-hidden="true">｜</span><span>來源可溯</span><span className="opacity-40" aria-hidden="true">｜</span><span>定期查核</span>
+              </p>
+              <div className="mt-7 max-w-3xl rounded-3xl bg-white p-3 text-left shadow-[0_24px_60px_rgba(0,0,0,0.16)] sm:p-5">
+                <div role="tablist" aria-label="搜尋方式" onKeyDown={handleHomeTabKeyDown}
+                  className="mb-3 flex gap-1 border-b border-slate-200 pb-3">
+                  {[["solution", "找方案"], ["company", "找公司"]].map(([id, label]) => (
+                    <button key={id} id={`home-tab-${id}`} type="button" role="tab"
+                      aria-controls={`home-panel-${id}`} aria-selected={homeTab === id} tabIndex={homeTab === id ? 0 : -1}
+                      onClick={() => setHomeTab(id)}
+                      className={`rounded-full px-4 py-2.5 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400 ${homeTab === id ? "bg-brand-50 text-brand-800" : "bg-transparent text-[#4B5563] hover:bg-slate-50"}`}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-1">
+                  <div id="home-panel-solution" role="tabpanel" aria-labelledby="home-tab-solution" aria-hidden={homeTab !== "solution"}
+                    className="col-start-1 row-start-1 min-w-0" style={{ visibility: homeTab === "solution" ? "visible" : "hidden" }}>
+                    <div className="flex gap-2">
+                      <label htmlFor="solution-home-query" className="sr-only">需求描述</label>
+                      <input id="solution-home-query"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                        placeholder={placeholderText}
+                        className="min-w-0 flex-1 min-h-[48px] bg-white border border-slate-300 rounded-xl px-3 py-3 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100 text-slate-800 placeholder:text-slate-400 text-sm font-medium"
+                      />
+                      <button onClick={handleSearch} disabled={loading || isSearching}
+                        className="bg-brand-500 hover:bg-brand-600 disabled:opacity-60 disabled:cursor-not-allowed text-on-brand min-h-[48px] shrink-0 px-5 py-3 rounded-full font-bold text-sm transition-all active:scale-95 whitespace-nowrap flex items-center justify-center gap-2">
+                        {isSearching ? <i className="fa-solid fa-spinner fa-spin"></i> : <i className="fa-solid fa-wand-magic-sparkles"></i>}
+                        {loading ? "資料載入中..." : isSearching ? "解析中..." : "AI 搜尋"}
+                      </button>
+                    </div>
+                  </div>
+                  <div id="home-panel-company" role="tabpanel" aria-labelledby="home-tab-company" aria-hidden={homeTab !== "company"}
+                    className="col-start-1 row-start-1 min-w-0" style={{ visibility: homeTab === "company" ? "visible" : "hidden" }}>
+                    {renderCompanySearchForm("company-home-query")}
+                  </div>
+                </div>
+                <div role="status" aria-hidden={!loading} style={{ visibility: loading ? "visible" : "hidden" }}
+                  className="mt-2 flex items-center gap-2 text-xs text-brand-700">
+                  <i className="fa-solid fa-circle-notch animate-spin" aria-hidden="true"></i>
+                  正在讀取方案資料...
+                </div>
+              </div>
+              <div className="mt-4">
+                <a id="home-demo-capsule" href="/sources.html" className="inline-block rounded-full bg-brand-50 px-3 py-2 text-xs font-medium leading-5 text-brand-800 hover:underline">
+                  {loading || error ? "—" : allData.length.toLocaleString()} 筆方案・{loading || error ? "—" : databaseStats?.companyTotal?.toLocaleString() ?? "—"} 家廠商・來源狀態定期查核 →
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <section className="bg-white px-4 pb-6 pt-9 sm:px-6 md:pt-14" aria-labelledby="home-demo-title">
+            <div className="mx-auto max-w-5xl">
+              <div className="mb-5">
+                <p className="mb-1.5 text-[13px] font-bold text-brand-700">問答示範</p>
+                <h2 id="home-demo-title" className="text-[22px] font-bold tracking-[-0.01em] text-slate-900 md:text-[30px]">用一句話問，系統幫你拆成篩選條件</h2>
+              </div>
+              <div className="text-left" aria-label="首頁對話示範">
+                <section id="home-demo-first" className="home-demo-first home-demo-block" aria-label="地區與類別示範"
+                  aria-hidden={!loading && !demoCombo} style={{ visibility: loading || demoCombo ? "visible" : "hidden" }}>
+                  <p className="home-demo-block-label">問答 1</p>
+                  <p className="home-demo-question">{demoQuestion}</p>
+                  <div className="home-demo-analysis font-mono">
+                    <span>AI 解析</span>
+                    {homeDemo.filterRegion !== null && <span className="rounded bg-violet-50 px-1.5 text-violet-800">區域：{homeDemo.region} ✓</span>}
+                    <span className="rounded bg-brand-50 px-1.5 text-brand-800">類別：{homeDemo.category} ✓</span>
+                    <span>1 點（示意）</span>
+                  </div>
+                  <div className="mt-2 flex items-start gap-2">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white" aria-hidden="true">
+                      <img src="/brand/logo-mark.svg" alt="" width="24" height="24" />
+                    </span>
+                    <div id="home-demo-answer" className="home-demo-answer min-w-0 flex-1 text-sm leading-5 text-slate-800">
+                      <p>
+                        {homeDemo.filterRegion !== null ? `公司位於${homeDemo.region}、類別為${homeDemo.category}` : `類別為${homeDemo.category}`}的方案共 <strong id="home-demo-result-count" className="tabular-nums">{loading ? "—" : homeDemo.resultCount?.toLocaleString() ?? "—"}</strong> 筆。
+                        {loading ? "例如 —、—。" : homeDemo.examples.length > 0 ? `例如 ${homeDemo.examples.join("、")}。` : ""}
+                      </p>
+                      <p className="mt-2 text-xs leading-5 text-slate-600">資料來源：{loading ? "—" : homeDemo.source || "—"}等政府計畫平台</p>
+                      <button id="home-demo-try" type="button" disabled={loading || !demoCombo}
+                        onClick={() => handleQuickSearch({ text: demoQuestion, filterRegion: homeDemo.filterRegion, category: homeDemo.category })}
+                        className="mt-2 min-h-[36px] rounded-full border border-brand-200 px-4 py-1.5 text-xs font-bold text-brand-800 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400">試試這題 →</button>
+                    </div>
+                  </div>
+                </section>
+                <section className="mt-6 home-demo-block" aria-label="收錄來源示範">
+                  <p className="home-demo-block-label">問答 2</p>
+                  <p className="home-demo-question">收錄了哪些計畫的資料？</p>
+                  <p className="home-demo-source-summary mt-3 text-sm leading-6 text-slate-800">
+                    {!loading && demoSources.sourceCount === 0 ? "目前沒有可顯示的來源" : <>目前收錄 {loading ? "—" : demoSources.sourceCount.toLocaleString()} 個來源，前台可查詢的方案共 {loading ? "—" : allData.length.toLocaleString()} 筆。先看幾個：</>}
+                  </p>
+                  <div id="home-demo-sources" className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4"
+                    aria-hidden={!loading && demoSources.sourceCount === 0} style={{ visibility: loading || demoSources.sourceCount > 0 ? "visible" : "hidden" }}>
+                    {Array.from({ length: 7 }, (_, index) => {
+                      const source = demoSources.top[index];
+                      return <div key={index} className="home-demo-source-card rounded-xl border border-slate-200 bg-white p-3"
+                        aria-hidden={!loading && !source} style={{ visibility: loading || source ? "visible" : "hidden" }}>
+                        <p className="min-h-[40px] text-xs leading-5 text-slate-600">{loading ? "—" : source?.name}</p>
+                        <p className="mt-1 text-xl font-bold leading-7 tabular-nums text-slate-900">{loading ? "—" : source?.count.toLocaleString()}</p>
+                      </div>;
+                    })}
+                    <a href="/sources.html" className="home-demo-source-card flex items-center justify-center rounded-xl border border-dashed border-brand-200 px-3 text-sm font-bold text-brand-800 hover:bg-brand-50">看全部來源 →</a>
+                  </div>
+                </section>
+                <section className="mt-6 home-demo-block" aria-label="找公司示範">
+                  <p className="home-demo-block-label">問答 3</p>
+                  <p className="home-demo-question">想查某一家公司的方案呢？</p>
+                  <p className="mt-3 text-sm leading-6 text-slate-800">切到「找公司」，輸入 8 碼統編或公司名稱，就能看到這家公司在各計畫收錄的方案與目前狀態。</p>
+                  <button type="button" onClick={openHomeCompany} className="mt-3 min-h-[44px] rounded-full border border-brand-200 bg-white px-5 py-2 text-sm font-bold text-brand-800 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400">前往找公司 →</button>
+                </section>
+                <p className="mt-6 text-center text-xs leading-5 text-slate-600">示範內容依目前資料即時計算・「點」為計量示意，尚未實作</p>
+              </div>
+            </div>
+          </section>
+
+          <section className="border-b border-slate-200 bg-white px-4 sm:px-6" aria-label="資料庫規模">
+            <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 py-5 sm:flex-row">
+              <dl className="grid w-full max-w-xl grid-cols-3 divide-x divide-slate-200 text-center">
+                <div className="flex flex-col-reverse gap-1 px-1">
+                  <dt className="text-xs font-medium text-slate-600 sm:text-sm">可查詢方案</dt>
+                  <dd id="home-queryable-count" className="text-xl font-black tabular-nums text-slate-900 sm:text-2xl">{loading || error ? "—" : allData.length.toLocaleString()}</dd>
+                </div>
+                <div className="flex flex-col-reverse gap-1 px-1">
+                  <dt className="text-xs font-medium text-slate-600 sm:text-sm">提供廠商</dt>
+                  <dd className="text-xl font-black tabular-nums text-slate-900 sm:text-2xl">{databaseStats?.companyTotal?.toLocaleString() ?? "—"}</dd>
+                </div>
+                <div className="flex flex-col-reverse gap-1 px-1">
+                  <dt className="text-xs font-medium text-slate-600 sm:text-sm">本月新增方案</dt>
+                  <dd className="text-xl font-black tabular-nums text-slate-900 sm:text-2xl">{databaseStats?.newThisMonth?.toLocaleString() ?? "—"}</dd>
+                </div>
+              </dl>
+              <a className="shrink-0 text-sm font-semibold text-brand-700 hover:underline" href="/sources.html">資料來源與狀態判定方式 →</a>
+            </div>
+          </section>
+
+          <div className="mx-auto max-w-5xl px-4 pb-12 sm:px-6">
+            <div className="mt-7 text-center">
+              <p className="text-xs font-bold text-slate-400 mb-3">熱門篩選</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {HOME_POPULAR_FILTERS.map(filter => (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    onClick={() => handlePopularFilter(filter.id)}
+                    className={`rounded-full border px-4 py-2 text-xs font-bold transition-colors ${filter.className}`}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <section className="mt-10 text-left">
+              <div className="flex items-end justify-between gap-4 mb-4">
+                <div>
+                  <p className="text-xs font-bold text-slate-400 mb-1">主題區導覽</p>
+                  <h2 className="text-xl font-black text-slate-800">依主題區瀏覽</h2>
+                </div>
+                <span className="text-xs text-slate-400">8 個主題區</span>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {CATEGORIES.filter(category => category !== "暫無法分類").map(category => {
+                  const solutionCount = allData.filter(item => item.cat === category).length;
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      onClick={() => openThemeDetail(category)}
+                      className="group min-h-36 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md"
+                    >
+                      <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-800">
+                        <i className={`fa-solid ${CATEGORY_ICON[category] || DEFAULT_CATEGORY_ICON}`}></i>
+                      </span>
+                      <span className="block text-[10px] font-bold tracking-wide text-brand-700">主題區</span>
+                      <span className="mt-1 block text-sm font-black text-slate-800">{category}</span>
+                      <span className="mt-2 block text-xs text-slate-500">{solutionCount.toLocaleString()} 個方案</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
+        </div>
+      );
+
+      const renderThemeDetail = () => {
+        const category = selectedCategory;
+        if (!category) return renderHome();
+
+        const categoryItems = allData.filter(item => item.cat === category);
+        const companyIds = new Set(categoryItems.map(item => item.cid).filter(Boolean));
+        const cdmCompanyIds = new Set(categoryItems.filter(item => item.cdm).map(item => item.cid).filter(Boolean));
+        const govCompanyIds = new Set(categoryItems.filter(item => item.gov).map(item => item.cid).filter(Boolean));
+        const sourceCounts = categoryItems.reduce((counts, item) => {
+          const source = item.p || "未標示來源";
+          counts[source] = (counts[source] || 0) + 1;
+          return counts;
+        }, {});
+        const sortedSources = Object.entries(sourceCounts).sort(([, left], [, right]) => right - left);
+        const leadingSources = sortedSources.slice(0, 4);
+        const otherCount = sortedSources.slice(4).reduce((sum, [, count]) => sum + count, 0);
+        const sourceDistribution = otherCount ? [...leadingSources, ["其他", otherCount]] : leadingSources;
+        const stats = [
+          { label: "收錄方案數", value: categoryItems.length, tone: "bg-slate-50 border-slate-200 text-slate-800" },
+          { label: "供應商家數", value: companyIds.size, tone: "bg-slate-50 border-slate-200 text-slate-800" },
+          { label: "CDM分類家數", value: cdmCompanyIds.size, tone: "bg-teal-50 border-teal-200 text-teal-800" },
+          { label: "官方登錄家數", value: govCompanyIds.size, tone: "bg-emerald-50 border-emerald-200 text-emerald-800" },
+        ];
+
+        return (
+          <div className="mx-auto w-full max-w-4xl px-4 py-8 pb-20 animate-in">
+            <button onClick={resetToHome} className="mb-6 flex items-center gap-2 text-sm font-bold text-slate-500 transition hover:text-brand-700">
+              <i className="fa-solid fa-arrow-left"></i> 回到首頁
+            </button>
+
+            <section className="border-b border-slate-200 pb-8">
+              <div className="flex items-center gap-4">
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-100 text-2xl text-brand-800">
+                  <i className={`fa-solid ${CATEGORY_ICON[category] || DEFAULT_CATEGORY_ICON}`}></i>
+                </span>
+                <div>
+                  <span className="text-xs font-bold tracking-wide text-brand-700">主題區</span>
+                  <h1 className="mt-1 text-3xl font-black text-slate-900">{category}</h1>
+                </div>
+              </div>
+              <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-600">
+                收錄 {categoryItems.length.toLocaleString()} 個方案，來自 {companyIds.size.toLocaleString()} 家供應商。
+                {cdmCompanyIds.size > 0 && <> 其中 {cdmCompanyIds.size.toLocaleString()} 家已通過官方 CDM 資安能力分類。</>}
+                {govCompanyIds.size > 0 && <> {govCompanyIds.size.toLocaleString()} 家具備官方能量登錄認證。</>}
+              </p>
+            </section>
+
+            <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+              {stats.map(stat => (
+                <div key={stat.label} className={`rounded-xl border p-4 ${stat.tone}`}>
+                  <p className="text-xs font-bold opacity-75">{stat.label}</p>
+                  <p className="mt-2 text-2xl font-black">{stat.value.toLocaleString()}</p>
+                </div>
+              ))}
+            </section>
+
+            <section className="mt-8">
+              <div className="mb-4">
+                <p className="text-xs font-bold text-slate-400">資料來源分布</p>
+                <h2 className="mt-1 text-xl font-black text-slate-800">主要收錄計畫</h2>
+              </div>
+              <div className="space-y-3">
+                {sourceDistribution.map(([source, count]) => {
+                  const percentage = categoryItems.length ? Math.round((count / categoryItems.length) * 100) : 0;
+                  return (
+                    <div key={source}>
+                      <div className="mb-1 flex items-center justify-between gap-4 text-xs">
+                        <span className="font-bold text-slate-600">{source}</span>
+                        <span className="shrink-0 text-slate-400">{count.toLocaleString()} 個方案 · {percentage}%</span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-full rounded-full bg-teal-500" style={{ width: `${percentage}%` }}></div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className="mt-10 border-t border-slate-200 pt-8">
+              <button
+                type="button"
+                onClick={() => handleCategoryBrowse(category)}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 py-4 text-sm font-black text-on-brand transition hover:bg-brand-600 sm:w-auto"
+              >
+                瀏覽「{category}」全部 {categoryItems.length.toLocaleString()} 個方案
+                <i className="fa-solid fa-arrow-right"></i>
+              </button>
+            </section>
+          </div>
+        );
+      };
+      // ===== PAGINATION COMPONENT =====
+      const renderPagination = () => {
+        if (totalPages <= 1) return null;
+        const startItem = (currentPage - 1) * PAGE_SIZE + 1;
+        const endItem = Math.min(currentPage * PAGE_SIZE, filteredResults.length);
+
+        // 最多顯示 7 個頁碼按鈕
+        let pages = [];
+        if (totalPages <= 7) {
+          pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+        } else {
+          pages = [1];
+          if (currentPage > 3) pages.push("...");
+          for (let i = Math.max(2, currentPage - 1); i <= Math.min(totalPages - 1, currentPage + 1); i++) {
+            pages.push(i);
+          }
+          if (currentPage < totalPages - 2) pages.push("...");
+          pages.push(totalPages);
+        }
+
+        return (
+          <div className="flex flex-col items-center gap-3 mt-8">
+            <p className="text-xs text-slate-400">
+              顯示第 <span className="font-bold text-slate-600">{startItem}-{endItem}</span> 筆，共 <span className="font-bold text-slate-600">{filteredResults.length}</span> 筆
+            </p>
+            <div className="flex items-center gap-1">
+              <button onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1}
+                className="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                <i className="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              {pages.map((p, i) =>
+                p === "..." ? (
+                  <span key={`dot-${i}`} className="w-9 h-9 flex items-center justify-center text-slate-400 text-sm">…</span>
+                ) : (
+                  <button key={p} onClick={() => goToPage(p)}
+                    className={`w-9 h-9 flex items-center justify-center rounded-lg text-sm font-bold transition-colors ${
+                      currentPage === p
+                        ? "bg-brand-500 text-on-brand shadow-sm"
+                        : "border border-slate-200 text-slate-600 hover:bg-slate-50"
+                    }`}>
+                    {p}
+                  </button>
+                )
+              )}
+              <button onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages}
+                className="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                <i className="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+        );
+      };
+
+      // ===== LIST PAGE =====
+      const renderList = () => (
+        <div className="max-w-4xl mx-auto px-4 py-8 pb-36 animate-in" ref={listTopRef}>
+          {/* Header */}
+          <button onClick={() => setActivePage("home")} className="flex items-center gap-2 text-sm text-slate-500 hover:text-brand-700 mb-6 transition-colors">
+            <i className="fa-solid fa-arrow-left"></i> 回到首頁
+          </button>
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-slate-800">搜尋結果</h2>
+            <p className="text-sm text-slate-500">AI 語意解析 + 手動篩選</p>
+          </div>
+
+          {/* Search bar */}
+          <div className="bg-white p-2 rounded-2xl shadow-sm border border-slate-200 flex items-center mb-4 focus-within:shadow-md focus-within:border-brand-400">
+            <i className="fa-solid fa-magnifying-glass text-slate-400 ml-4 mr-2"></i>
+            <input type="text" value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+              placeholder="進一步描述您的需求..."
+              className="flex-1 py-3 px-2 outline-none text-slate-700 bg-transparent"
+            />
+            <button onClick={handleSearch} disabled={loading || isSearching}
+              className="bg-brand-500 hover:bg-brand-600 disabled:opacity-60 disabled:cursor-not-allowed text-on-brand px-6 py-3 rounded-xl font-bold transition-colors flex items-center gap-2">
+              {isSearching ? <i className="fa-solid fa-spinner fa-spin"></i> : <i className="fa-solid fa-sparkles"></i>}
+              {loading ? "資料載入中..." : isSearching ? "解析中..." : "重新搜尋"}
+            </button>
+          </div>
+          {loading && (
+            <div className="flex items-center gap-2 text-xs text-slate-400 mt-2 mb-4">
+              <i className="fa-solid fa-circle-notch animate-spin"></i>
+              正在讀取方案資料...
+            </div>
+          )}
+
+          {/* Filters */}
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-6">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-sm font-bold text-slate-700 flex items-center gap-2">
+                <i className="fa-solid fa-sliders text-slate-400"></i> 篩選條件
+                <div className="relative" id="filter-help-wrap">
+                  <button
+                    onClick={() => setShowFilterTip(prev => !prev)}
+                    className="w-4 h-4 rounded-full border border-slate-300 bg-slate-50 text-slate-400 text-[10px] flex items-center justify-center hover:bg-slate-100 transition-colors"
+                    aria-label="篩選說明">
+                    ?
+                  </button>
+                  {showFilterTip && (
+                    <div className="absolute left-0 top-6 w-56 bg-white border border-slate-200 rounded-lg p-3 z-50 shadow-sm text-xs text-slate-500 leading-relaxed">
+                      <div className="mb-2">
+                        <span className="text-brand-700 font-bold">同類條件多選 = OR</span><br/>
+                        例：北部＋中部 → 顯示兩地區方案
+                      </div>
+                      <div>
+                        <span className="text-blue-700 font-bold">不同類條件 = AND</span><br/>
+                        例：北部＋AI方案 → 只顯示北部的AI方案
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </h3>
+              {hasActiveFilters && (
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={clearAll}
+                    className="px-3 py-1.5 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg font-bold shadow-sm hover:bg-red-100 hover:border-red-300 transition-colors"
+                  >
+                    清除全部
+                  </button>
+                  <FloatingHelp label="清除全部說明" detail="會清空關鍵字、已勾選的篩選條件、排序方式，並回到第一頁" />
+                </div>
+              )}
+            </div>
+            <div className="space-y-3">
+              {/* Region */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-slate-400 w-12 shrink-0">區域</span>
+                {REGIONS.map(r => (
+                  <button key={r} onClick={() => toggleFilter("region", r)}
+                    className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.region.includes(r) ? "bg-blue-100 border-blue-300 text-blue-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                    {r}
+                  </button>
+                ))}
+              </div>
+              {/* Trait */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-slate-400 w-12 shrink-0">特質</span>
+                <button onClick={() => toggleFilter("isAI", true)}
+                  className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.isAI === true ? "bg-yellow-100 border-yellow-300 text-yellow-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                  <i className="fa-solid fa-bolt mr-1"></i>AI 方案
+                </button>
+                <button onClick={() => toggleFilter("isStartup", true)}
+                  className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.isStartup === true ? "bg-green-100 border-green-300 text-green-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                  <i className="fa-solid fa-seedling mr-1"></i>新創
+                </button>
+              </div>
+              {/* Program */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-slate-400 w-12 shrink-0">來源</span>
+                {PROGRAMS.map(p => (
+                  <React.Fragment key={p}>
+                  <button onClick={() => toggleFilter("program", p)}
+                    className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.program.includes(p) ? "bg-amber-100 border-amber-300 text-amber-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                    {p}
+                  </button>
+                  {p === "資策會產業調查" && (
+                    <FloatingHelp label="資策會產業調查來源說明" detail="源自資策會產業調查專案，非政府計畫審核名單；收錄不代表推薦或認證。" />
+                  )}
+                  </React.Fragment>
+                ))}
+              </div>
+              {/* Industry Vertical */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-slate-400 w-12 shrink-0">領域</span>
+                {INDUSTRY_VERTICALS.map(iv => (
+                  <button key={iv} onClick={() => toggleFilter("industry_vertical", iv)}
+                    className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.industry_vertical.includes(iv) ? "bg-pink-100 border-pink-300 text-pink-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                    {iv}
+                  </button>
+                ))}
+              </div>
+              {/* Category */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-slate-400 w-12 shrink-0">類別</span>
+                {CATEGORIES.map(c => (
+                  <button key={c} onClick={() => toggleFilter("category", c)}
+                    className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.category.includes(c) ? "bg-purple-100 border-purple-300 text-purple-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                    {c}
+                  </button>
+                ))}
+              </div>
+              {/* Active filter chips */}
+              {hasActiveFilters && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-slate-400 w-12 shrink-0">套用</span>
+                  {filters.region.map(r => (
+                    <span key={r} className="px-3 py-1 text-xs rounded-full border bg-blue-100 border-blue-300 text-blue-800 font-bold flex items-center gap-1">
+                      區域：{r}
+                      <i className="fa-solid fa-xmark cursor-pointer ml-1" onClick={() => toggleFilter("region", r)}></i>
+                    </span>
+                  ))}
+                  {filters.isAI === true && (
+                    <span className="px-3 py-1 text-xs rounded-full border bg-yellow-100 border-yellow-300 text-yellow-800 font-bold flex items-center gap-1">
+                      AI 方案
+                      <i className="fa-solid fa-xmark cursor-pointer ml-1" onClick={() => toggleFilter("isAI", true)}></i>
+                    </span>
+                  )}
+                  {filters.isStartup === true && (
+                    <span className="px-3 py-1 text-xs rounded-full border bg-green-100 border-green-300 text-green-800 font-bold flex items-center gap-1">
+                      新創
+                      <i className="fa-solid fa-xmark cursor-pointer ml-1" onClick={() => toggleFilter("isStartup", true)}></i>
+                    </span>
+                  )}
+                  {filters.category.map(c => (
+                    <span key={c} className="px-3 py-1 text-xs rounded-full border bg-purple-100 border-purple-300 text-purple-800 font-bold flex items-center gap-1">
+                      類別：{c}
+                      <i className="fa-solid fa-xmark cursor-pointer ml-1" onClick={() => toggleFilter("category", c)}></i>
+                    </span>
+                  ))}
+                  {filters.program.map(p => (
+                    <span key={p} className="px-3 py-1 text-xs rounded-full border bg-amber-100 border-amber-300 text-amber-800 font-bold flex items-center gap-1">
+                      來源：{p}
+                      <i className="fa-solid fa-xmark cursor-pointer ml-1" onClick={() => toggleFilter("program", p)}></i>
+                    </span>
+                  ))}
+                  {filters.industry_vertical.map(iv => (
+                    <span key={iv} className="px-3 py-1 text-xs rounded-full border bg-pink-100 border-pink-300 text-pink-800 font-bold flex items-center gap-1">
+                      領域：{iv}
+                      <i className="fa-solid fa-xmark cursor-pointer ml-1" onClick={() => toggleFilter("industry_vertical", iv)}></i>
+                    </span>
+                  ))}
+                  {filters.isGov === true && (
+                    <span className="px-3 py-1 text-xs rounded-full border bg-teal-100 border-teal-300 text-teal-800 font-bold flex items-center gap-1">
+                      官方認證供應商
+                      <i className="fa-solid fa-xmark cursor-pointer ml-1" onClick={() => toggleFilter("isGov", true)}></i>
+                    </span>
+                  )}
+                  {filters.pricingModel && (
+                    <span className="px-3 py-1 text-xs rounded-full border bg-rose-100 border-rose-300 text-rose-800 font-bold flex items-center gap-1">
+                      {filters.pricingModel}
+                      <i className="fa-solid fa-xmark cursor-pointer ml-1" onClick={() => toggleFilter("pricingModel", filters.pricingModel)}></i>
+                    </span>
+                  )}
+                  {filters.keyword && (
+                    <span className="px-3 py-1 text-xs rounded-full border bg-slate-100 border-slate-300 text-slate-700 font-bold flex items-center gap-1">
+                      關鍵字：{filters.keyword}
+                      <i className="fa-solid fa-xmark cursor-pointer ml-1" onClick={() => toggleFilter("keyword", filters.keyword)}></i>
+                    </span>
+                  )}
+                  {filters.industryKeyword && (
+                    <span className="px-3 py-1 text-xs rounded-full border bg-orange-100 border-orange-300 text-orange-800 font-bold flex items-center gap-1">
+                      產業：{filters.industryKeyword}
+                      <i className="fa-solid fa-xmark cursor-pointer ml-1" onClick={() => toggleFilter("industryKeyword", filters.industryKeyword)}></i>
+                    </span>
+                  )}
+                  {filters.maxPrice && (
+                    <span className="px-3 py-1 text-xs rounded-full border bg-rose-100 border-rose-300 text-rose-800 font-bold flex items-center gap-1">
+                      ≤ {filters.maxPrice >= 10000 ? (filters.maxPrice/10000).toFixed(0) + "萬" : filters.maxPrice.toLocaleString()}
+                      <i className="fa-solid fa-xmark cursor-pointer ml-1" onClick={() => toggleFilter("maxPrice", filters.maxPrice)}></i>
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {!loading && allData.length > 0 && filteredResults.length > 0 && (
+            <div className="mt-8 mb-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <div className="mb-4">
+                <h3 className="text-sm font-black text-slate-800 flex items-center gap-2">
+                  <i className="fa-solid fa-comments text-brand-700"></i> 詢問 AI
+                </h3>
+                <p className="text-xs text-slate-400 mt-1">針對目前 {filteredResults.length} 筆搜尋結果提問</p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <input
+                  value={askQuestion}
+                  onChange={(e) => setAskQuestion(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && !askLoading && handleAsk()}
+                  placeholder="例如：這些方案中哪個最適合中小企業？"
+                  className="flex-1 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 outline-none focus:border-brand-400"
+                />
+                <button onClick={handleAsk} disabled={askLoading || !askQuestion.trim()}
+                  className="bg-brand-500 hover:bg-brand-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-on-brand px-6 py-3 rounded-xl text-sm font-black transition-colors flex items-center justify-center gap-2">
+                  {askLoading && <i className="fa-solid fa-circle-notch fa-spin"></i>}
+                  {askLoading ? "分析中..." : "送出"}
+                </button>
+              </div>
+              {askError && <p className="text-xs text-red-500 mt-3">{askError}</p>}
+              {askAnswer && (
+                <div className="mt-4 bg-white rounded-2xl border border-brand-200 shadow-md p-5">
+                  <div className="flex items-center justify-between gap-3 mb-3">
+                    <span className="bg-brand-50 text-brand-800 border border-brand-200 text-xs px-3 py-1 rounded-full font-black">AI 分析</span>
+                  </div>
+                  <div className="text-sm text-slate-700 leading-relaxed prose prose-sm max-w-none"
+                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(marked.parse(askAnswer)) }} />
+                  <p className="text-xs text-slate-400 text-right mt-4">根據 {Math.min(filteredResults.length, 50)} 筆方案分析</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Result count + sort */}
+          <div className="mb-4 flex justify-between items-center px-1">
+            <h3 className="text-sm font-bold text-slate-700 flex items-center gap-2 flex-wrap">
+              搜尋結果
+              <span className="text-xs text-slate-400 bg-slate-200 px-2 py-0.5 rounded-md font-mono">{filteredResults.length} 筆</span>
+              {filteredResults.length > 0 && (
+                <button type="button" data-sf-export-trigger
+                  disabled={!window.SFExport}
+                  onClick={() => window.SFExport?.open({ results: filteredResults, filters, sortBy })}
+                  className="text-xs font-normal rounded-lg border border-brand-200 px-3 py-1.5 text-brand-700 hover:bg-brand-50 hover:text-brand-800 disabled:opacity-50 disabled:cursor-not-allowed">
+                  {window.SFExport ? "輸出查詢結果" : "輸出功能載入中"}
+                </button>
+              )}
+              {filterSummary && (
+                <span className="text-xs text-slate-400 font-normal">{filterSummary}</span>
+              )}
+            </h3>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-slate-400"><i className="fa-solid fa-arrow-down-wide-short mr-1"></i>排序</span>
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}
+                className="text-xs border border-slate-200 rounded-lg px-2 py-1.5 bg-white text-slate-600 outline-none focus:border-brand-400 cursor-pointer">
+                {SORT_OPTIONS.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Results list (paginated) */}
+          <div className="space-y-3">
+            {loading ? null : pagedResults.length > 0 ? pagedResults.map((item) => {
+              const checked = isCompareSelected(item);
+              const disabled = !checked && compareItems.length >= 4;
+              const solutionName = displaySolutionName(item.s);
+              const solutionImage = window.renderSolutionImage?.({
+                imageUrl: item.img, solutionName, variant: 'card',
+              });
+              return (
+              <div key={item.id || item.s}
+                onClick={() => {
+                  setSelectedItem(item);
+                  setActivePage("detail");
+                  pushHistoryView("detail");
+                }}
+                className={`bg-white rounded-2xl border shadow-sm overflow-hidden hover:border-brand-200 hover:shadow-md transition-all cursor-pointer animate-in ${checked ? "border-brand-400 ring-2 ring-brand-200" : "border-slate-200"}`}>
+                <div className="p-5 sm:p-6 flex flex-col sm:flex-row justify-between gap-4">
+                  <label onClick={(e) => e.stopPropagation()}
+                    className={`flex items-center justify-center w-9 h-9 rounded-xl border shrink-0 cursor-pointer transition-colors ${checked ? "bg-brand-50 border-brand-400 text-brand-800" : "bg-white border-slate-200 text-slate-400 hover:border-brand-200"} ${disabled ? "opacity-40 cursor-not-allowed" : ""}`}
+                    title="加入比較">
+                    <input type="checkbox" checked={checked}
+                      onChange={(e) => toggleCompareItem(item, e.target.checked)}
+                      className="sr-only" />
+                    <i className={`fa-solid ${checked ? "fa-check" : "fa-plus"} text-sm`}></i>
+                  </label>
+                  <div
+                    className="shrink-0"
+                    dangerouslySetInnerHTML={{ __html: window.renderCompanyAvatar(item.c, item.logo) }}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap gap-2 mb-2">
+                      {item.ai && <span className="bg-yellow-100 text-yellow-800 border border-yellow-200 text-[10px] px-2 py-0.5 rounded font-bold"><i className="fa-solid fa-bolt mr-1"></i>AI方案</span>}
+                      {item.st && <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] px-2 py-0.5 rounded font-bold">新創嚴選</span>}
+                      {item.iv && <span className="bg-purple-100 text-purple-800 border border-purple-200 text-[10px] px-2 py-0.5 rounded font-bold">{item.iv}</span>}
+                      {item.r && <span className="bg-slate-100 text-slate-600 border border-slate-200 text-[10px] px-2 py-0.5 rounded"><i className="fa-solid fa-location-dot mr-1"></i>{item.r}</span>}
+                      {item.tax && <span title="財政部營業（稅籍）登記的第 1 個行業代號，由營業人自行申報、不常更新；僅供參考，非品質評分" className="bg-slate-50 text-slate-600 border border-slate-200 text-[10px] px-2 py-0.5 rounded"><i className="fa-solid fa-file-invoice mr-1"></i>稅籍主業：{item.tax}</span>}
+                      {item.itr === 1 && <span title="稅籍登記的第 1 個行業代號屬資訊服務業（62／63）" className="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] px-2 py-0.5 rounded font-bold"><i className="fa-solid fa-desktop mr-1"></i>資訊服務為主要登記項目</span>}
+                      {renderScaleBadges(item.scale, "bg-sky-50 text-sky-700 border border-sky-200 text-[10px] px-2 py-0.5 rounded")}
+                      {getTrustBadges(item)}
+                      {item.p === RAINFOREST_SOURCE && <span className={`${RAINFOREST_BADGE_COLORS} border text-[10px] px-2 py-0.5 rounded`}>{item.p}</span>}
+                    </div>
+                    <div className="flex items-start justify-between gap-3 mb-1">
+                      <h2 className={`text-lg font-bold text-slate-900 truncate ${isMissingSolutionName(item.s) ? "sf-name-missing" : ""}`}>{solutionName}</h2>
+                      <div className="shrink-0">{renderStars(item.so)}</div>
+                    </div>
+                    <p className="text-sm text-slate-500 font-medium truncate">{item.c}</p>
+                    {item.cat && (
+                      <div className="flex items-center gap-2 mt-2 overflow-x-auto no-scrollbar">
+                        {item.cat.split(",").map((c, i) => (
+                          <span key={i} className="bg-slate-50 border border-slate-100 px-2 py-0.5 rounded text-[10px] text-slate-500 whitespace-nowrap">{c.trim()}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {solutionImage && <div className="solution-image-card" dangerouslySetInnerHTML={{ __html: solutionImage }} />}
+                  <div className="flex flex-row sm:flex-col justify-between sm:justify-center items-center sm:items-end border-t sm:border-t-0 border-slate-100 pt-3 sm:pt-0 sm:pl-4 sm:border-l sm:min-w-[110px]">
+                    <div className="text-left sm:text-right">
+                      <p className="text-[10px] text-slate-400 mb-0.5">方案費用</p>
+                      <p className="text-base font-bold text-brand-700 font-mono">{formatCurrency(item.pr)}</p>
+                      {item.mo && <p className="text-[10px] text-slate-400 mt-0.5">{formatCurrency(item.mo)}/月</p>}
+                      <button
+                        onClick={(e) => { e.stopPropagation(); openROIModal(item); }}
+                        className="roi-entry mt-2 text-xs text-brand-700 hover:text-brand-800 font-bold flex items-center gap-1 transition-colors sm:ml-auto">
+                        <i className="fa-solid fa-calculator"></i> 試算 ROI
+                      </button>
+                    </div>
+                    <i className="fa-solid fa-chevron-right text-slate-300 mt-0 sm:mt-4"></i>
+                  </div>
+                </div>
+              </div>
+            )}) : (
+              <div className="py-16 text-center bg-white rounded-2xl border border-slate-200">
+                <i className="fa-solid fa-robot text-4xl text-slate-300 mb-3"></i>
+                <p className="text-slate-500 font-bold">找不到符合條件的方案</p>
+                <p className="text-slate-400 text-sm mt-1">請嘗試減少過濾條件，或更換關鍵字</p>
+              </div>
+            )}
+          </div>
+
+          {/* Pagination */}
+          {renderPagination()}
+
+          {compareItems.length > 0 && createPortal(
+            <div className="fixed bottom-0 left-0 right-0 z-[1100] bg-white/95 backdrop-blur border-t border-brand-200 shadow-2xl px-6 pt-4 pb-6 flex flex-col sm:flex-row sm:items-center justify-center gap-4">
+              <div className="text-center sm:text-left">
+                <p className="text-sm font-black text-slate-800">已選 {compareItems.length} 個方案</p>
+                {compareNotice && <p className="text-xs text-red-500 mt-1">{compareNotice}</p>}
+              </div>
+              <div className="flex flex-wrap justify-center gap-2">
+                <button onClick={clearCompareItems}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-bold hover:bg-slate-50 transition-colors">
+                  清除
+                </button>
+                <button onClick={startCompare} disabled={compareItems.length < 2}
+                  className="px-5 py-2 rounded-xl bg-brand-500 disabled:bg-slate-300 disabled:cursor-not-allowed text-on-brand text-sm font-black shadow-sm hover:bg-brand-600 transition-colors">
+                  比較
+                </button>
+                <button onClick={startRoiEstimate}
+                  className="roi-entry px-5 py-2 rounded-xl bg-brand-500 text-on-brand text-sm font-black shadow-sm hover:bg-brand-600 transition-colors">
+                  試算 ROI ↗
+                </button>
+              </div>
+            </div>,
+            document.body
+          )}
+
+          <div className="mt-10 text-center text-xs text-slate-400 font-bold">
+            共 <span className="text-slate-500">{allData.length.toLocaleString()}</span> 個方案
+          </div>
+        </div>
+      );
+
+      const renderCompanyCandidates = () => {
+        if (!companyResult) return null;
+        const result = companyResult;
+        const isPartial = result.match_type === "partial";
+        const candidates = isPartial ? result.candidates || [] : result.near || [];
+        return (
+          <div className="max-w-4xl mx-auto px-4 py-8 animate-in">
+            <button type="button" onClick={goBackInApp} className="min-h-[44px] mb-4 text-sm font-bold text-slate-600 hover:text-brand-700">
+              <i aria-hidden="true" className="fa-solid fa-arrow-left mr-2"></i>返回
+            </button>
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 mb-5" aria-label="再次查詢公司">
+              <h1 className="text-xl font-black text-slate-900 mb-4">公司查詢</h1>
+              {renderCompanySearchForm("company-results-query")}
+            </section>
+            <section aria-live="polite" aria-atomic="true">
+              {isPartial ? (
+                <p className="rounded-xl bg-brand-50 p-4 text-sm leading-relaxed text-brand-800 mb-4">
+                  找到 {result.result_count} 家名稱相近的公司，請確認是哪一家（建議改用統編查詢）。
+                </p>
+              ) : (
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 mb-5">
+                  <h2 className="text-lg font-bold text-amber-950 break-words">資服產業資料庫未收錄「{result.query}」</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-amber-900">這只代表本資料庫沒有這家公司的方案，不代表公司不存在，也不代表它沒在任何計畫平台上架過。</p>
+                </div>
+              )}
+              {!isPartial && candidates.length > 0 && <h2 className="text-sm font-bold text-slate-600 mb-3">名稱開頭相同，但可能是不同公司</h2>}
+              {candidates.length > 0 && <ul className="overflow-hidden rounded-2xl border border-slate-200 divide-y divide-slate-100 bg-white">
+                {candidates.map(candidate => (
+                  <li key={candidate.company_id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5">
+                    <div className="min-w-0">
+                      <h2 className="font-bold text-slate-900 break-words">{candidate.company_name}</h2>
+                      <p className="mt-1 text-sm text-slate-500"><span className="font-mono">{candidate.company_id}</span>{candidate.city && ` · ${candidate.city}`}</p>
+                      {isPartial && <p className="mt-2 text-sm text-slate-600">收錄 {candidate.solution_count} 筆方案（其中 {candidate.active_solution_count} 筆仍在架）</p>}
+                    </div>
+                    <button type="button" onClick={() => handleCompanySearch(candidate.company_id)} disabled={companyLoading}
+                      aria-label={`${isPartial ? "是這家" : "看看這家"}：${candidate.company_name}`}
+                      className="min-h-[44px] shrink-0 rounded-xl border border-brand-200 bg-brand-50 px-5 py-3 text-sm font-bold text-brand-800 hover:bg-brand-100 disabled:opacity-50">
+                      {companyLoading ? "查詢中…" : isPartial ? "是這家" : "看看這家"}
+                    </button>
+                  </li>
+                ))}
+              </ul>}
+            </section>
+          </div>
+        );
+      };
+
+      const openCompanySolution = (item) => {
+        setSelectedItem(item);
+        setActivePage("detail");
+        pushHistoryView("detail", { companySolution: item });
+      };
+
+        // 與 public/export-results-core.mjs statusLabel 對照表一致，修改時兩處同步。
+        // 兩處一致性由 tests/status-label-parity.test.mjs 檢查
+        function statusLabel(rs) {
+          if (rs == null || rs === '') return '';
+          const text = String(rs);
+          if (text.startsWith('已下架')) return '已下架';
+          if (text.startsWith('疑似') && text.includes('平台停止服務')) return '來源平台停止服務';
+          if (text.startsWith('疑似')) return '來源未列出・待確認';
+          if (text === '正常') return '正常';
+          return text;
+        }
+
+      const renderCompany = () => {
+        if (!companyResult?.company) return null;
+        const { company, solutions = [], summary = {} } = companyResult;
+        const awards = company.awards || [];
+        const groups = new Map();
+        for (const solution of solutions) {
+          const source = solution.program_type || "未標示";
+          if (!groups.has(source)) groups.set(source, []);
+          groups.get(source).push(solution);
+        }
+        const activeCount = rows => rows.filter(row => row.status !== "delisted").length;
+        const statusCount = (rows, status) => rows.filter(row => row.status === status).length;
+        const orderedGroups = Array.from(groups).sort((a, b) =>
+          statusCount(b[1], "normal") - statusCount(a[1], "normal") ||
+          statusCount(b[1], "suspected") - statusCount(a[1], "suspected"));
+        const statusOrder = { normal: 0, suspected: 1, delisted: 2 };
+        const platformCount = orderedGroups.filter(([, rows]) => activeCount(rows) > 0).length;
+        const listedTotal = (summary.total || 0) - (summary.delisted || 0);
+        const allDelisted = solutions.length > 0 && listedTotal === 0;
+        const badgeClass = "rounded-full border px-3 py-1 text-xs";
+        return (
+          <div className="max-w-4xl mx-auto px-4 py-8 animate-in">
+            <button type="button" onClick={goBackInApp} className="min-h-[44px] mb-4 text-sm font-bold text-slate-600 hover:text-brand-700">
+              <i aria-hidden="true" className="fa-solid fa-arrow-left mr-2"></i>返回
+            </button>
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 md:p-7 mb-5" aria-label="公司檔案">
+              <div className="flex items-start gap-4">
+                <div className="shrink-0" aria-hidden="true" dangerouslySetInnerHTML={{ __html: window.renderCompanyAvatar(company.company_name, company.logo_url) }} />
+                <div className="min-w-0">
+                  <p className="text-xs font-bold tracking-widest text-brand-700 mb-2">公司檔案</p>
+                  <h1 className="text-2xl md:text-3xl font-black leading-snug text-slate-900 break-words">{company.company_name}</h1>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <span className={`${badgeClass} bg-slate-50 border-slate-200 text-slate-600 font-mono`}>{company.company_id}</span>
+                    {(company.region || company.city) && <span className={`${badgeClass} bg-slate-100 border-slate-200 text-slate-600`}>{[company.region, company.city].filter(Boolean).join(" · ")}</span>}
+                    {company.tax_primary_name && <span className={`${badgeClass} bg-slate-50 border-slate-200 text-slate-600`}>稅籍主業：{company.tax_primary_name}</span>}
+                    {company.it_code_rank === 1 && <span className={`${badgeClass} bg-indigo-50 border-indigo-200 text-indigo-700 font-bold`}>資訊服務為主要登記項目</span>}
+                    {company.is_startup && <span className={`${badgeClass} bg-emerald-50 border-emerald-200 text-emerald-800 font-bold`}>新創</span>}
+                    {company.gov_registered && <span className={`${badgeClass} bg-emerald-50 border-emerald-200 text-emerald-800`}>政府能量登錄</span>}
+                    {company.cdm_classified && <span className={`${badgeClass} bg-blue-50 border-blue-200 text-blue-800`}>資安分類</span>}
+                    {awards.length > 0 && <span className={`${badgeClass} bg-amber-50 border-amber-200 text-amber-800`}>獲獎</span>}
+                  </div>
+                </div>
+              </div>
+              <dl className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3" aria-label="方案統計">
+                {[["收錄方案", listedTotal], ["正常", summary.normal || 0], ["來源停服／待確認", summary.suspected || 0], ["來源平台數", platformCount]].map(([label, count]) => (
+                  <div key={label} className="min-w-0 rounded-xl border border-slate-200 p-3 md:p-4">
+                    <dt className="text-xs text-slate-500">{label}</dt><dd className="mt-1 text-2xl font-black font-mono text-slate-800">{count}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+            <div className="mb-5">
+              <ContactInfoCard key={company.company_id} item={{ cid: company.company_id, tax: company.tax_primary_name }} cache={companyDetailCache.current} pending={companyDetailPending.current} />
+            </div>
+            {renderCompanyError()}
+            {allDelisted && <p role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">此公司收錄的方案皆已下架。</p>}
+            <section className="mb-5" aria-label="公司方案">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h2 className="text-lg font-black text-slate-800">方案與來源</h2>
+                {summary.delisted > 0 && <label className="flex min-h-[44px] items-center gap-2 text-sm text-slate-600 cursor-pointer">
+                  <input type="checkbox" checked={showDelisted} onChange={event => setShowDelisted(event.target.checked)} className="h-4 w-4 accent-brand-700" />
+                  顯示已下架方案（{summary.delisted}）
+                </label>}
+              </div>
+              {solutions.length === 0 && <p className="text-sm text-slate-500">目前沒有收錄方案。</p>}
+              <div className="space-y-4" aria-live="polite">
+                {orderedGroups.map(([source, rows]) => {
+                  const visible = rows.filter(row => showDelisted || row.status !== "delisted")
+                    .sort((a, b) => statusOrder[a.status] - statusOrder[b.status] ||
+                      Number(isMissingSolutionName(a.name)) - Number(isMissingSolutionName(b.name)));
+                  if (!visible.length) return null;
+                  return <section key={source} className="overflow-hidden rounded-2xl border border-slate-200 bg-white" aria-label={source}>
+                    <h3 className="flex justify-between gap-3 bg-slate-50 px-5 py-3 text-sm font-bold text-slate-700"><span>{source}</span><span className="shrink-0">{visible.length} 筆</span></h3>
+                    {rows.some(solution => statusLabel(solution.status_label) === "來源平台停止服務") && <p className="flex items-start gap-2 px-5 pt-3 pb-1 text-sm leading-relaxed text-slate-500">
+                      <i aria-hidden="true" className="fa-solid fa-circle-info mt-1 shrink-0"></i>
+                      <span>此平台已停止服務，以下方案未逐筆確認是否仍提供。</span>
+                    </p>}
+                    <ul className="divide-y divide-slate-100">
+                      {visible.map(solution => {
+                        const item = solution.status !== "delisted" && allData.find(row => row.id === solution.id);
+                        const label = statusLabel(solution.status_label) || "正常";
+                        const reason = delistedReason(solution.status_label);
+                        const pending = label === "來源未列出・待確認";
+                        const statusStyle = solution.status === "delisted" ? "bg-slate-100 text-slate-600" : "bg-emerald-50 text-emerald-800";
+                        const badgeClass = pending ? SOURCE_STATUS_BADGE : `rounded-full py-1 text-xs font-bold ${statusStyle}`;
+                        const badge = label !== "來源平台停止服務" && <span className={`${badgeClass} px-2`}>{label}</span>;
+                        const help = reason?.detail ?? (pending ? sourceStatusHelp(label, solution.program_type) : null);
+                        return <li key={solution.solution_id || solution.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5">
+                          <div className="min-w-0 flex-1">
+                            {item ? <button type="button" onClick={() => openCompanySolution(item)} className={`min-h-[44px] text-left font-bold text-brand-700 underline decoration-brand-200 underline-offset-4 hover:text-brand-800 break-words ${isMissingSolutionName(solution.name) ? "sf-name-missing" : ""}`}>{displaySolutionName(solution.name)}</button>
+                              : <p className={`font-bold text-slate-600 break-words ${isMissingSolutionName(solution.name) ? "sf-name-missing" : ""}`}>{displaySolutionName(solution.name)}</p>}
+                            <StatusHelpRow className="mt-1" rowClassName="items-center" status={label}
+                              label={reason ? "已下架原因說明" : undefined} detail={help}
+                              prefix={<span className="text-xs text-slate-400 font-mono break-all">{solution.solution_id}</span>}
+                              badge={reason?.short ? (
+                                <span className="inline-flex flex-wrap items-center">
+                                  {badge}
+                                  <span className="text-xs text-slate-500">｜{reason.short}</span>
+                                </span>
+                              ) : badge}>
+                              {solution.has_ai && <span className="rounded-full bg-yellow-50 px-2 py-1 text-xs font-bold text-yellow-800">AI</span>}
+                            </StatusHelpRow>
+                          </div>
+                          <div className="shrink-0 text-sm text-slate-600 sm:text-right">
+                            {solution.price != null && <p>{formatCurrency(solution.price)}</p>}
+                            {solution.monthly_price != null && <p className="text-xs text-slate-400">{formatCurrency(solution.monthly_price)}/月</p>}
+                            {!item && <p className="mt-1 text-xs text-slate-400">無詳細頁</p>}
+                          </div>
+                        </li>;
+                      })}
+                    </ul>
+                  </section>;
+                })}
+              </div>
+            </section>
+            {awards.length > 0 && <section className="mb-5 rounded-2xl border border-slate-200 bg-white p-5" aria-label="公司獲獎">
+              <h2 className="text-base font-bold text-slate-800 mb-3">獲獎紀錄</h2>
+              <ul className="space-y-2 text-sm text-slate-600">{awards.map((award, index) => <li key={index}>{award.award_name}{award.award_year && <span className="ml-2 text-slate-400">{award.award_year}</span>}</li>)}</ul>
+            </section>}
+            <p className="mt-6 text-xs leading-relaxed text-slate-500">來源平台停止服務：來源平台已關閉，方案是否仍由廠商提供尚未逐筆確認。來源未列出・待確認：來源平台仍在運作，但這些方案已未再列出，尚未逐筆確認。本資料庫沒有方案的上架年度。</p>
+          </div>
+        );
+      };
+
+      // ===== DETAIL PAGE =====
+      const renderDetail = () => {
+        const item = selectedItem;
+        if (!item) return null;
+
+        const sourceLabel = statusLabel(item.rs);
+        const sourceHelp = sourceStatusHelp(sourceLabel, item.p);
+        const solutionName = displaySolutionName(item.s);
+        const solutionImage = window.renderSolutionImage?.({
+          imageUrl: item.img, solutionName, variant: 'detail',
+        });
+        const descShort = (item.ds || "").trim();
+        const descFull = (item.desc || "").trim();
+        const displayDesc = descShort || (descFull.length > 100 ? `${descFull.slice(0, 100)}…` : descFull);
+
+        // 將 features_list 拆成陣列顯示
+        const featureLines = item.feat
+          ? item.feat.split(/\n|；|;/).map(l => l.trim()).filter(Boolean)
+          : [];
+
+        return (
+          <div className="max-w-3xl mx-auto px-4 py-8 animate-in">
+            {/* Back button */}
+            <button onClick={goBackInApp}
+              className="flex items-center gap-2 text-sm text-slate-500 hover:text-brand-700 mb-6 transition-colors">
+              <i className="fa-solid fa-arrow-left"></i> 返回搜尋結果
+            </button>
+
+            {/* Header card */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-4">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0 flex-1">
+                  <StatusHelpRow key={item.id} className="mb-4" status={sourceLabel} detail={sourceHelp}
+                    badge={sourceHelp && <span className={`${SOURCE_STATUS_BADGE} px-3`}>{sourceLabel}</span>}>
+                    {item.ai && <span className="bg-yellow-100 text-yellow-800 border border-yellow-200 text-xs px-3 py-1 rounded-full font-bold"><i className="fa-solid fa-bolt mr-1"></i>AI方案</span>}
+                    {item.st && <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs px-3 py-1 rounded-full font-bold"><i className="fa-solid fa-seedling mr-1"></i>新創嚴選</span>}
+                    {item.iv && <span className="bg-purple-100 text-purple-800 border border-purple-200 text-xs px-3 py-1 rounded-full font-bold">{item.iv}</span>}
+                    {item.p && <span className={`${item.p === RAINFOREST_SOURCE ? RAINFOREST_BADGE_COLORS : "bg-blue-100 text-blue-800 border-blue-200"} border text-xs px-3 py-1 rounded-full`}>{item.p}</span>}
+                    {item.r && <span className="bg-slate-100 text-slate-600 border border-slate-200 text-xs px-3 py-1 rounded-full"><i className="fa-solid fa-location-dot mr-1"></i>{item.r}{item.city ? ` · ${item.city}` : ""}</span>}
+                    {item.tax && <span title="財政部營業（稅籍）登記的第 1 個行業代號，由營業人自行申報、不常更新；僅供參考，非品質評分" className="bg-slate-50 text-slate-600 border border-slate-200 text-xs px-3 py-1 rounded-full"><i className="fa-solid fa-file-invoice mr-1"></i>稅籍主業：{item.tax}</span>}
+                    {item.itr === 1 && <span title="稅籍登記的第 1 個行業代號屬資訊服務業（62／63）" className="bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs px-3 py-1 rounded-full font-bold"><i className="fa-solid fa-desktop mr-1"></i>資訊服務為主要登記項目</span>}
+                    {renderScaleBadges(item.scale, "bg-sky-50 text-sky-700 border border-sky-200 text-xs px-3 py-1 rounded-full")}
+                    {getTrustBadges(item)}
+                  </StatusHelpRow>
+                  {item.p === "資策會產業調查" && <p className="text-xs text-slate-500 mb-4">本方案源自資策會產業調查專案，未經政府計畫審核程序。</p>}
+                  {item.p === RAINFOREST_SOURCE && <p className="text-xs text-slate-500 mb-4">方案內容為廠商自述，未經平台審核。</p>}
+                  <h1 className={`text-2xl font-black text-slate-900 mb-2 ${isMissingSolutionName(item.s) ? "sf-name-missing" : ""}`}>{solutionName}</h1>
+                  {item.cid ? <button type="button" onClick={() => handleCompanySearch(item.cid)} disabled={companyLoading}
+                    aria-label={`查看 ${item.c} 的公司資料`} className="min-h-[44px] text-base text-slate-600 font-semibold mb-4 underline underline-offset-4 hover:text-brand-700 disabled:opacity-50">{item.c}{companyLoading && <i aria-hidden="true" className="fa-solid fa-spinner fa-spin ml-2"></i>}</button>
+                    : <p className="text-base text-slate-600 font-semibold mb-4">{item.c}</p>}
+                </div>
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center" aria-hidden="true">
+                  <div
+                    className="flex"
+                    style={{ transform: "scale(1.2)" }}
+                    dangerouslySetInnerHTML={{ __html: window.renderCompanyAvatar(item.c, item.logo) }}
+                  />
+                </div>
+              </div>
+              {item.slogan && <p className="text-sm text-brand-800 bg-brand-50 px-4 py-2 rounded-xl border border-brand-200 italic">「{item.slogan}」</p>}
+            </div>
+
+            {solutionImage && <div dangerouslySetInnerHTML={{ __html: solutionImage }} />}
+
+            <ContactInfoCard key={item.id || item.s} item={item} cache={companyDetailCache.current} pending={companyDetailPending.current} />
+
+            {/* Price card */}
+            <div className="grid grid-cols-2 gap-4 mb-4">
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                <p className="text-xs text-slate-400 mb-1">方案總費用</p>
+                <p className="text-2xl font-black text-brand-700 font-mono">{formatCurrency(item.pr)}</p>
+                {item.pt && <p className="text-xs text-slate-400 mt-1">{item.pt}</p>}
+              </div>
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                <p className="text-xs text-slate-400 mb-1">月費</p>
+                <p className="text-2xl font-black text-slate-700 font-mono">{item.mo ? formatCurrency(item.mo) : "—"}</p>
+                {item.mt && <p className="text-xs text-slate-400 mt-1">{item.mt}/月</p>}
+              </div>
+            </div>
+            <button
+              onClick={() => openROIModal(selectedItem)}
+              className="roi-entry mb-6 w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-brand-200 text-brand-700 font-bold text-sm hover:bg-brand-50 hover:text-brand-800 transition-colors">
+              <i className="fa-solid fa-calculator"></i>
+              試算這個方案的 ROI
+            </button>
+
+            {/* Description */}
+            {displayDesc && (
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-4">
+                <h3 className="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+                  <i className="fa-regular fa-file-lines text-slate-400"></i> 方案介紹
+                </h3>
+                <p className="text-slate-600 leading-relaxed text-sm whitespace-pre-line">{displayDesc}</p>
+              </div>
+            )}
+
+            {/* Features list — structured display */}
+            {featureLines.length > 0 && (
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-4">
+                <h3 className="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+                  <i className="fa-solid fa-list-check text-slate-400"></i> 功能清單
+                  <span className="text-[10px] text-slate-400 font-normal bg-slate-100 px-2 py-0.5 rounded-md">{featureLines.length} 項</span>
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+                  {featureLines.map((line, i) => (
+                    <div key={i} className="flex items-start gap-2 text-sm text-slate-600 py-1">
+                      <i className="fa-solid fa-check text-brand-700 text-[10px] mt-1.5 shrink-0"></i>
+                      <span>{line}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Tags & Info */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-4">
+              <h3 className="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+                <i className="fa-solid fa-tags text-slate-400"></i> 方案屬性
+              </h3>
+              <div className="grid grid-cols-2 gap-y-3 text-sm">
+                {item.cat && (
+                  <div>
+                    <p className="text-xs text-slate-400 mb-1">服務類別</p>
+                    <p className="text-slate-700 font-medium">{item.cat}</p>
+                  </div>
+                )}
+                {item.d && (
+                  <div>
+                    <p className="text-xs text-slate-400 mb-1">適用產業</p>
+                    <p className="text-slate-700 font-medium">{item.d}</p>
+                  </div>
+                )}
+                {window.compressTargetScale(item.scale).labels.length > 0 && (
+                  <div>
+                    <p className="text-xs text-slate-400 mb-1">適用規模</p>
+                    <p className="text-slate-700 font-medium">{window.compressTargetScale(item.scale).display}</p>
+                  </div>
+                )}
+                {item.tags && (
+                  <div>
+                    <p className="text-xs text-slate-400 mb-1">技術標籤</p>
+                    <p className="text-slate-700 font-medium">{item.tags}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {renderTrustVerification(item)}
+            {renderProgramParticipation(item)}
+            {renderAwardDetails(item)}
+
+            {/* Solution ID */}
+            <p className="text-xs text-slate-300 text-center">{item.id}</p>
+          </div>
+        );
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          <GlobalNav onHome={resetToHome} onHomeTab={goHomeTab} />
+          <main className="flex-1 overflow-hidden overflow-y-auto custom-scrollbar">
+            {activePage === "home" && renderHome()}
+            {activePage === "list" && renderList()}
+            {activePage === "detail" && renderDetail()}
+            {activePage === "theme-detail" && renderThemeDetail()}
+            {activePage === "company-search" && renderCompanyCandidates()}
+            {activePage === "company" && renderCompany()}
+            {activePage === "detail" && companyError && <div className="max-w-3xl mx-auto px-4 pb-6">{renderCompanyError()}</div>}
+          </main>
+          {roiModal && createPortal(
+            <ROIModal item={roiModal} onClose={closeROIModal} />,
+            document.body
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>

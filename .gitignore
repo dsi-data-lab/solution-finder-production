@@ -1,0 +1,40 @@
+# Credentials: never commit real values. Copy .env.example to .env.local for local work.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+service-account*.json
+
+# Database exports, backups and dashboard source files stay outside version control.
+*.dump
+*.sql.gz
+backup_*.sql
+platform_profiles.csv
+platform_profiles_insert.sql
+dashboard_reference.html
+MIGRATION_NOTES.md
+/*.pdf
+/*.csv
+/*.xlsx
+
+# Tooling and generated files
+node_modules/
+.vercel/
+supabase/.temp/
+supabase/.branches/
+coverage/
+*.log
+*.tap
+*.tap.log
+
+# Working notes, handover evidence and editor/OS files
+/_handover/
+/CODEX_SYNC_*.md
+/SYNC_*.md
+/tree.txt
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

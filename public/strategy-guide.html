@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/auth-gate.js"></script>
+  <meta name="robots" content="noindex, nofollow">
+  <title>產業策略｜顧問智援</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #1a1a18;
+      --muted: #65635d;
+      --line: rgba(0,0,0,0.12);
+      --card: #ffffff;
+      --blue: #185FA5;
+      --green: #0F6E56;
+      --amber: #BA7517;
+      --coral: #D85A30;
+      --blue-soft: #E6F1FB;
+      --green-soft: #E1F5EE;
+      --amber-soft: #FAEEDA;
+      --coral-soft: #FAECE7;
+      --text2: var(--muted);
+      --text3: #888780;
+      --border2: var(--line);
+      --green600: var(--green);
+      --amber600: var(--amber);
+      --coral600: var(--coral);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #ffffff;
+        --text: #1a1a18;
+        --muted: #65635d;
+        --line: rgba(0,0,0,0.12);
+        --card: #ffffff;
+        --blue-soft: #E6F1FB;
+        --green-soft: #E1F5EE;
+        --amber-soft: #FAEEDA;
+        --coral-soft: #FAECE7;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Helvetica Neue", sans-serif;
+      line-height: 1.55;
+    }
+    main, .nav-inner, footer {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    a { color: inherit; }
+    button, textarea {
+      font: inherit;
+    }
+    #global-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    .global-nav-brand { display: flex; align-items: center; gap: 10px; line-height: 1.25; }
+    .global-nav-logo { width: 36px; height: 36px; flex: 0 0 36px; display: flex; align-items: center; justify-content: center; }
+    .global-nav-kicker { font-size: 10px; color: #6b7280; letter-spacing: 0.1em; }
+    .global-nav-title { font-size: 14px; font-weight: 600; color: #111827; }
+    .global-nav-actions { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 8px; }
+    .global-nav-more { position: relative; }
+    .global-nav-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid var(--sf-accent-200);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--sf-accent-700);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .global-nav-toggle:hover,
+    .global-nav-toggle[aria-expanded="true"] { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .global-nav-toggle::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    .global-nav-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+    .global-nav-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 1;
+      box-sizing: border-box;
+      width: min(176px, calc(100vw - 32px));
+      padding: 6px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    .global-nav-menu[hidden] { display: none; }
+    .global-nav-link {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: var(--sf-accent-700);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .global-nav-link:hover,
+    .global-nav-link[aria-current="page"] { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .global-nav-toggle:focus-visible,
+    .global-nav-link:focus-visible { outline: 2px solid var(--sf-accent-400); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      #global-nav { padding-inline: 16px; }
+    }
+    .hero {
+      padding: 56px 0 28px;
+      border-bottom: 0.5px solid var(--line);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .guide-name {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--sf-accent-700);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 28px 0 22px;
+    }
+    .kpi, .card, .panel, .bubble-stage, .company-card, .result-box {
+      background: var(--card);
+      border: 0.5px solid var(--line);
+      border-radius: 12px;
+    }
+    .kpi { padding: 16px; }
+    .kpi-value {
+      display: block;
+      color: var(--blue);
+      font-size: 28px;
+      font-weight: 600;
+    }
+    .kpi-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .quick-links, .chips, .tags, .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn, .chip {
+      appearance: none;
+      cursor: pointer;
+      border: 0.5px solid var(--line);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 11px;
+      text-decoration: none;
+      transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+    }
+    .btn:hover, .chip:hover, .chip.active {
+      border-color: var(--sf-accent-200);
+      color: var(--sf-accent-800);
+      background: var(--sf-accent-50);
+    }
+    .primary {
+      background: var(--sf-accent-500);
+      color: var(--sf-on-accent);
+      border-color: var(--sf-accent-500);
+    }
+    .primary:hover {
+      color: var(--sf-on-accent);
+      background: var(--sf-accent-600);
+    }
+    .anchor-nav {
+      position: sticky;
+      top: 61px;
+      z-index: 10;
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      border-bottom: 0.5px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+    .nav-inner a {
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+    }
+    section { padding: 42px 0; }
+    #gap { scroll-margin-top: 120px; }
+    #competition { scroll-margin-top: 120px; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+    .section-note {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .category-card {
+      padding: 16px;
+      text-align: left;
+    }
+    .category-card.active {
+      border-color: var(--blue);
+    }
+    .icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+    .card-title {
+      margin: 12px 0 4px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .count {
+      color: var(--blue);
+      font-weight: 600;
+    }
+    .desc {
+      margin: 8px 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .bar {
+      height: 6px;
+      overflow: hidden;
+      background: color-mix(in srgb, var(--line) 45%, transparent);
+      border-radius: 6px;
+    }
+    .bar span {
+      display: block;
+      height: 100%;
+      background: var(--blue);
+    }
+    .panel {
+      margin-top: 14px;
+      padding: 18px;
+    }
+    .panel.hidden, .company-card.hidden, .result-box.hidden {
+      display: none;
+    }
+    .panel-grid, .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .metric {
+      border: 0.5px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .metric strong {
+      display: block;
+      color: var(--sf-accent-700);
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .tag, .badge {
+      display: inline-flex;
+      align-items: center;
+      border: 0.5px solid var(--line);
+      border-radius: 6px;
+      padding: 4px 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .shown-count {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .bubble-stage {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      overflow: hidden;
+    }
+    .bubble {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      user-select: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .bubble.selected {
+      transform: scale(1.08);
+    }
+    .bubble.dimmed {
+      opacity: 0.2;
+    }
+    .company-card {
+      margin-top: 14px;
+      padding: 18px;
+    }
+    .company-head {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid;
+      font-weight: 600;
+      flex: 0 0 auto;
+    }
+    .company-head h3 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 500;
+    }
+    .company-meta {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 80px;
+      resize: vertical;
+      border: 0.5px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      padding: 12px;
+    }
+    .result-box {
+      margin-top: 14px;
+      padding: 16px;
+    }
+    .result-content {
+      white-space: pre-wrap;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .detail-block {
+      border-top: 0.5px solid var(--line);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+    .detail-label {
+      display: block;
+      color: var(--sf-accent-700);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .detail-text {
+      margin: 0;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .detail-pitch {
+      margin: 12px 0 0;
+      padding: 12px;
+      border-left: 3px solid var(--sf-accent-400);
+      background: var(--sf-accent-50);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .avg-score-row, .score-ref-card {
+      margin-top: 12px;
+      padding: 12px;
+      border: 0.5px solid var(--line);
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--green-soft) 42%, transparent);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .muted { color: var(--muted); }
+    .stars { color: var(--amber); letter-spacing: 0; white-space: nowrap; }
+    .empty-stars { color: color-mix(in srgb, var(--muted) 32%, transparent); }
+    .score-ref-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 8px 0;
+      border-top: 0.5px solid var(--line);
+      font-size: 13px;
+    }
+    .score-ref-row:first-of-type { border-top: 0; }
+    .market-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .chart-box {
+      border: 0.5px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--card);
+    }
+    .bar-chart {
+      padding: 8px 0;
+      min-height: 280px;
+    }
+    .bar-chart-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+    }
+    .bar-chart-label {
+      width: 110px;
+      color: var(--muted);
+      flex-shrink: 0;
+      font-size: 12px;
+      overflow: hidden;
+      text-align: right;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bar-chart-track {
+      flex: 1;
+      height: 22px;
+      overflow: hidden;
+      background: color-mix(in srgb, var(--line) 46%, transparent);
+      border-radius: 4px;
+    }
+    .bar-chart-fill {
+      height: 100%;
+      min-width: 2px;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+    .bar-chart-value {
+      width: 50px;
+      color: var(--text);
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+    .bar-chart-empty {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 24px 0;
+    }
+    .gap-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .gap-legend span {
+      border: 0.5px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .gap-table-wrap {
+      overflow-x: auto;
+      border: 0.5px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+    }
+    .gap-table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .gap-table th,
+    .gap-table td {
+      padding: 10px 8px;
+      border-bottom: 0.5px solid var(--line);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .gap-table th {
+      color: var(--muted);
+      font-weight: 600;
+      background: color-mix(in srgb, var(--green-soft) 36%, transparent);
+    }
+    .gap-table th:first-child,
+    .gap-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+    }
+    .gap-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    .cell-suf,
+    .cell-mid,
+    .cell-low {
+      display: inline-block;
+      min-width: 40px;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .cell-suf { background: #EAF3DE; color: #3B6D11; }
+    .cell-mid { background: #FAEEDA; color: #854F0B; }
+    .cell-low { background: #FCEBEB; color: #A32D2D; }
+    .gap-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .gap-summary-card {
+      border: 0.5px solid var(--line);
+      border-left-width: 4px;
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--card);
+    }
+    .gap-summary-card.suf { border-left-color: #3B6D11; }
+    .gap-summary-card.mid { border-left-color: #BA7517; }
+    .gap-summary-card.low { border-left-color: #A32D2D; }
+    .gap-summary-card h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .gap-summary-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .competition-card {
+      border: 0.5px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--card);
+    }
+    .competition-chart-wrap {
+      position: relative;
+      height: 460px;
+      min-height: 360px;
+    }
+    .competition-chart-wrap canvas {
+      width: 100%;
+      height: 100%;
+    }
+    .competition-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .competition-legend span {
+      border: 0.5px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: var(--card);
+    }
+    .quality-note {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .error {
+      color: var(--coral);
+      font-size: 13px;
+    }
+    footer {
+      color: var(--muted);
+      font-size: 12px;
+      padding-top: 32px;
+      padding-bottom: 40px;
+      border-top: 0.5px solid var(--line);
+    }
+    @media (max-width: 720px) {
+      .kpis, .panel-grid, .metric-grid, .market-grid, .gap-summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .section-head, .toolbar, .company-head, .hero-top {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .slider-row {
+        grid-template-columns: 1fr;
+      }
+      .nav-inner {
+        overflow-x: auto;
+      }
+      #gap { scroll-margin-top: 170px; }
+      #competition { scroll-margin-top: 170px; }
+      .competition-chart-wrap { height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <nav id="global-nav">
+    <a class="global-nav-brand" href="/" style="text-decoration:none;">
+      <div class="global-nav-logo"><img src="/brand/logo-mark.svg" alt="" width="36" height="36"></div>
+      <div>
+        <div class="global-nav-title">顧問智援</div>
+        <div class="global-nav-kicker">CONSULTANT + AGENT · 資服產業資料庫</div>
+      </div>
+    </a>
+    <div class="global-nav-bar">
+      <a class="global-nav-bar-link" href="/">找方案</a>
+      <a class="global-nav-bar-link" href="/?tab=company">找公司</a>
+      <a class="global-nav-bar-link" href="/dashboard.html">知識庫</a>
+      <a class="global-nav-bar-link" href="/sources.html">資料來源</a>
+    </div>
+    <div class="global-nav-actions">
+      <a class="global-nav-cta" href="/manufacturing.html">開始 AI 分析</a>
+      <div class="global-nav-more">
+        <button type="button" class="global-nav-toggle" aria-label="選單" aria-expanded="false" aria-controls="global-nav-menu">
+          <svg class="global-nav-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+          <span class="global-nav-avatar" data-sf-account-avatar></span>
+        </button>
+        <div id="global-nav-menu" class="global-nav-menu" hidden>
+          <div class="global-nav-account" data-sf-account-identity></div>
+          <p class="global-nav-section">功能</p>
+          <a class="global-nav-link" href="/">首頁搜尋</a>
+          <a class="global-nav-link" href="/sources.html">資料來源</a>
+          <a class="global-nav-link" href="/dashboard.html">知識庫</a>
+          <a class="global-nav-link" href="/manufacturing.html">AI 方案分析</a>
+          <div class="global-nav-account-actions" data-sf-account-actions></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header class="hero" id="top">
+      <p class="eyebrow">iii internal strategy guide</p>
+      <p class="guide-name">策略智庫</p>
+      <h1>產業策略智庫 2026</h1>
+      <p class="subtitle">資服業解決方案全覽 · iii 內部顧問專用</p>
+      <div class="kpis" aria-label="資料庫 KPI">
+        <div class="kpi"><span class="kpi-value" id="kpiSolutions">—</span><span class="kpi-label">方案數</span></div>
+        <div class="kpi"><span class="kpi-value" id="kpiCompanies">—</span><span class="kpi-label">業者數</span></div>
+        <div class="kpi"><span class="kpi-value" id="kpiWeek">—</span><span class="kpi-label">本週新增</span></div>
+      </div>
+      <div class="quick-links">
+        <a class="btn" href="#services">服務分類 ↓</a>
+        <a class="btn" href="#companies">公司圖譜 ↓</a>
+        <a class="btn" href="#competition">競爭態勢 ↓</a>
+      </div>
+    </header>
+  </main>
+
+  <nav class="anchor-nav" aria-label="頁面錨點">
+    <div class="nav-inner">
+      <a href="#top">Overview</a>
+      <a href="#services">服務分類</a>
+      <a href="#companies">公司圖譜</a>
+      <a href="#competition">競爭態勢</a>
+    </div>
+  </nav>
+
+  <main>
+    <section id="services">
+      <div class="section-head">
+        <div>
+          <h2>服務分類</h2>
+          <p class="section-note">以計畫來源理解方案定位與顧問溝通語境。</p>
+        </div>
+      </div>
+      <div class="category-grid" id="categoryGrid"></div>
+      <div class="panel hidden" id="categoryPanel"></div>
+    </section>
+
+    <section id="companies">
+      <div class="section-head">
+        <div>
+          <h2>公司圖譜</h2>
+          <p class="section-note">依業者屬性、方案數與服務標籤觀察供給端樣貌。</p>
+        </div>
+        <span class="shown-count" id="companyCount">載入中</span>
+      </div>
+      <div class="toolbar">
+        <div>
+          <div class="chip-group" id="typeFilters"></div>
+          <div class="chip-group" id="serviceFilters"></div>
+        </div>
+      </div>
+      <div class="bubble-stage" id="bubbleStage" aria-label="公司氣泡圖"></div>
+      <div class="company-card hidden" id="companyCard"></div>
+    </section>
+
+    <section id="competition">
+      <div class="section-head">
+        <div>
+          <h2>競爭態勢</h2>
+          <p class="section-note">以 G2 Grid 風格觀察市場規模、競爭密度與各類別策略位置。</p>
+        </div>
+      </div>
+      <div class="competition-card">
+        <div class="competition-chart-wrap">
+          <canvas id="competitionGrid" aria-label="方案競爭態勢氣泡圖"></canvas>
+        </div>
+        <div class="competition-legend" aria-label="競爭態勢圖例">
+          <span>🔴 主戰場領導者</span>
+          <span>🟡 成長競爭者</span>
+          <span>🟣 利基深耕者</span>
+          <span>🔵 藍海探索者</span>
+        </div>
+        <p class="quality-note">氣泡越大 = 方案數越多｜競爭密度 = 公司數÷方案數。資料來源：Solutions CSV 分析（2026-06-05）。</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    產業策略智庫 2026 · 共用 solution-finder 資料庫與 Vercel API · iii 內部顧問工具
+  </footer>
+
+  <script>
+    const fmt = new Intl.NumberFormat('zh-TW');
+
+    const categories = [
+      { name: '雲市集', icon: '☁️', count: 1078, source: '數位部', desc: '政府補助雲端服務採購，涵蓋 SaaS／IaaS／PaaS', tags: ['政府補助', '雲端服務', '資格審查', '採購型'] },
+      { name: '產業數位化升級', icon: '🚀', count: 329, source: '產業署', desc: '特定產業導入數位工具，補助比例高', tags: ['補助比例高', '產業別限制', '輔導配套', '升級導向'] },
+      { name: '中小企業數位轉型', icon: '🏪', count: 279, source: '中企署', desc: '中小企業入門級數位轉型，門檻較低', tags: ['中小企業', '入門友善', '輔導服務', '低門檻'] },
+      { name: '資策會產業調查', icon: '🔭', count: 133, source: '自有', desc: '深度產業調查與痛點分析，顧問諮詢用', tags: ['深度調查', '顧問工具', '痛點分析', '研究導向'] },
+      { name: '新創嚴選', icon: '⭐', count: 132, source: '自有', desc: '嚴選具創新能量的新創解決方案', tags: ['新創廠商', '創新能量', '快速迭代', '風險較高'] },
+      { name: '商服業AI解決方案', icon: '🤖', count: 117, source: '商業署', desc: '商服業導入 AI，聚焦應用落地', tags: ['AI應用', '商服業', '政府推動', '場景化'] },
+      { name: '政府採購', icon: '📋', count: 100, source: '採購網', desc: '軟體採購網收錄項目，公部門適用', tags: ['公開採購', '公部門適用', '規格公開', '價格透明'] },
+    ];
+
+    const catDetail = {
+      '雲市集': {
+        target: '已具備明確採購需求、希望快速導入雲端服務的中小企業與公協會。',
+        pain: '預算有限、需要合規供應商清單、採購流程希望降低試錯成本。',
+        talk: '先鎖定可立即採購的 SaaS 類型，再依資安、維運、資料匯出條件篩選。',
+        risk: '方案成熟但差異度高，需確認功能邊界、續約費用與資料主權。',
+        pitch: '適合作為「短期可落地」方案池。'
+      },
+      '產業數位化升級': {
+        target: '製造、商業服務、醫療等已有流程痛點、需要產業場景解法的業者。',
+        pain: '流程跨部門、導入成本較高、需要補助或顧問協助降低阻力。',
+        talk: '以痛點場景切入，例如排程、庫存、客服、資安或營運儀表板。',
+        risk: '需確認客戶是否已有資料基礎，否則導入週期會被資料整理拖慢。',
+        pitch: '適合作為「產業專案型」顧問提案來源。'
+      },
+      '中小企業數位轉型': {
+        target: '第一次導入數位工具或只需輕量系統的中小企業。',
+        pain: '缺 IT 人力、需求描述不清、希望低成本測試。',
+        talk: '先用低門檻工具建立資料留存，再逐步擴充整合。',
+        risk: '客戶期待可能過度發散，需明確定義第一階段範圍。',
+        pitch: '適合作為「數位入門」輔導清單。'
+      },
+      '資策會產業調查': {
+        target: '需要先理解產業痛點、再設計解方組合的顧問情境。',
+        pain: '資料分散、需求不明、需要用研究證據支持建議。',
+        talk: '把痛點、利害關係人與可量化效益先拆清楚，再對接方案。',
+        risk: '不一定能直接採購，需轉換成具體導入規格。',
+        pitch: '適合作為「策略盤點與需求診斷」材料。'
+      },
+      '新創嚴選': {
+        target: '願意嘗試新技術、重視差異化與速度的企業。',
+        pain: '想導入 AI、資料應用或創新服務，但擔心供應商成熟度。',
+        talk: '先確認 PoC 成功條件、資料介接、維運能力與資安責任。',
+        risk: '創新度高但交付穩定性需評估，建議從小範圍試點開始。',
+        pitch: '適合作為「高差異化候選方案」來源。'
+      },
+      '商服業AI解決方案': {
+        target: '客服、銷售、行銷、營運等商服流程需要 AI 協助的業者。',
+        pain: '人工作業量大、回覆品質不穩、資料沉澱不足。',
+        talk: '用明確任務切入，例如客服摘要、銷售推薦、文件處理或預測分析。',
+        risk: '需檢查資料品質、模型輸出責任與人機協作流程。',
+        pitch: '適合作為「AI 落地場景」快速比對。'
+      },
+      '政府採購': {
+        target: '需要公開採購資訊、規格與價格參考的公部門或大型組織。',
+        pain: '採購規格難寫、比價基準不足、需要既有標案參照。',
+        talk: '用既有採購項目作為規格參考，再回推市場可供應方案。',
+        risk: '採購資料不等於最新產品能力，需再向供應商確認。',
+        pitch: '適合作為「採購規格與價格校準」資料源。'
+      }
+    };
+
+    const COMPETITION_DATA = [
+      { label: '銷售管理', sol: 651, co: 307, zone: 'leader' },
+      { label: '行銷推廣', sol: 397, co: 178, zone: 'leader' },
+      { label: '生產物流', sol: 258, co: 124, zone: 'leader' },
+      { label: '協作辦公', sol: 157, co: 94, zone: 'leader' },
+      { label: '人力資源', sol: 143, co: 78, zone: 'contender' },
+      { label: '暫無法分類', sol: 172, co: 31, zone: 'niche' },
+      { label: '資安合規', sol: 63, co: 44, zone: 'blue' },
+      { label: '研發創新', sol: 61, co: 48, zone: 'blue' },
+      { label: '醫療照護', sol: 28, co: 20, zone: 'blue' },
+    ];
+
+    const ZONE_COLOR = {
+      leader: { bg: 'rgba(220,38,38,0.18)', bd: '#dc2626' },
+      contender: { bg: 'rgba(245,158,11,0.18)', bd: '#f59e0b' },
+      niche: { bg: 'rgba(124,58,237,0.18)', bd: '#7c3aed' },
+      blue: { bg: 'rgba(37,99,235,0.18)', bd: '#2563eb' },
+    };
+
+    const COMPETITION_X_MID = 150;
+    const COMPETITION_Y_MID = 0.47;
+    const COMPANY_DISPLAY_LIMIT = 200;
+
+    let activeCategory = null;
+    let allCompanies = [];
+    let activeType = 'all';
+    let activeService = null;
+    let selectedCompany = null;
+    let dimTimer = null;
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderStars(score) {
+      const value = Number(score);
+      if (!Number.isFinite(value)) return '<span class="empty-stars">☆☆☆☆☆</span><span class="muted"> 評分建置中</span>';
+      const bounded = Math.max(0, Math.min(5, value));
+      const full = Math.floor(bounded);
+      const half = bounded - full >= 0.5 ? 1 : 0;
+      const empty = Math.max(0, 5 - full - half);
+      return `<span class="stars">${'★'.repeat(full)}${half ? '⯨' : ''}</span><span class="empty-stars">${'★'.repeat(empty)}</span><span class="muted"> ${bounded.toFixed(1)}</span>`;
+    }
+
+    function topEntries(obj, limit = 8) {
+      return Object.entries(obj || {})
+        .filter(([, value]) => Number(value) > 0)
+        .sort((a, b) => Number(b[1]) - Number(a[1]))
+        .slice(0, limit);
+    }
+
+    const quadrantPlugin = {
+      id: 'competitionQuadrants',
+      beforeDraw(chart) {
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea || !scales.x || !scales.y) return;
+        const { left, right, top, bottom } = chartArea;
+        const xMid = scales.x.getPixelForValue(COMPETITION_X_MID);
+        const yMid = scales.y.getPixelForValue(COMPETITION_Y_MID);
+        ctx.save();
+        ctx.fillStyle = 'rgba(220,38,38,0.06)';
+        ctx.fillRect(xMid, top, right - xMid, yMid - top);
+        ctx.fillStyle = 'rgba(245,158,11,0.06)';
+        ctx.fillRect(left, top, xMid - left, yMid - top);
+        ctx.fillStyle = 'rgba(124,58,237,0.06)';
+        ctx.fillRect(xMid, yMid, right - xMid, bottom - yMid);
+        ctx.fillStyle = 'rgba(37,99,235,0.06)';
+        ctx.fillRect(left, yMid, xMid - left, bottom - yMid);
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(0,0,0,0.24)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(xMid, top);
+        ctx.lineTo(xMid, bottom);
+        ctx.moveTo(left, yMid);
+        ctx.lineTo(right, yMid);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(26,26,24,0.58)';
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.textBaseline = 'top';
+        ctx.fillText('成長競爭者', left + 10, top + 10);
+        ctx.fillText('主戰場領導者', xMid + 10, top + 10);
+        ctx.fillText('藍海探索者', left + 10, yMid + 10);
+        ctx.fillText('利基深耕者', xMid + 10, yMid + 10);
+        ctx.restore();
+      },
+      afterDatasetsDraw(chart) {
+        const { ctx, chartArea } = chart;
+        ctx.save();
+        ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+        ctx.textBaseline = 'middle';
+        chart.data.datasets.forEach((dataset, datasetIndex) => {
+          const point = chart.getDatasetMeta(datasetIndex).data[0];
+          if (!point) return;
+          const props = point.getProps(['x', 'y', 'options'], true);
+          const labelX = Math.min(props.x + (props.options.radius || 8) + 6, chartArea.right - 58);
+          const labelY = Math.max(chartArea.top + 8, Math.min(props.y, chartArea.bottom - 8));
+          ctx.fillStyle = dataset.borderColor;
+          ctx.fillText(dataset.label, labelX, labelY);
+        });
+        ctx.restore();
+      },
+    };
+
+    function drawCompetitionFallback(canvas) {
+      const box = canvas.parentElement.getBoundingClientRect();
+      const width = Math.max(680, Math.floor(box.width || 900));
+      const height = Math.max(360, Math.floor(box.height || 460));
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      const padding = { top: 46, right: 70, bottom: 56, left: 58 };
+      const area = {
+        left: padding.left,
+        right: width - padding.right,
+        top: padding.top,
+        bottom: height - padding.bottom,
+      };
+      const xFor = value => area.left + (value / 720) * (area.right - area.left);
+      const yFor = value => area.bottom - (value / 0.85) * (area.bottom - area.top);
+      const xMid = xFor(COMPETITION_X_MID);
+      const yMid = yFor(COMPETITION_Y_MID);
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = 'rgba(220,38,38,0.06)';
+      ctx.fillRect(xMid, area.top, area.right - xMid, yMid - area.top);
+      ctx.fillStyle = 'rgba(245,158,11,0.06)';
+      ctx.fillRect(area.left, area.top, xMid - area.left, yMid - area.top);
+      ctx.fillStyle = 'rgba(124,58,237,0.06)';
+      ctx.fillRect(xMid, yMid, area.right - xMid, area.bottom - yMid);
+      ctx.fillStyle = 'rgba(37,99,235,0.06)';
+      ctx.fillRect(area.left, yMid, xMid - area.left, area.bottom - yMid);
+
+      ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= 720; x += 120) {
+        const px = xFor(x);
+        ctx.beginPath();
+        ctx.moveTo(px, area.top);
+        ctx.lineTo(px, area.bottom);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= 0.8; y += 0.2) {
+        const py = yFor(y);
+        ctx.beginPath();
+        ctx.moveTo(area.left, py);
+        ctx.lineTo(area.right, py);
+        ctx.stroke();
+      }
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(0,0,0,0.24)';
+      ctx.beginPath();
+      ctx.moveTo(xMid, area.top);
+      ctx.lineTo(xMid, area.bottom);
+      ctx.moveTo(area.left, yMid);
+      ctx.lineTo(area.right, yMid);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = 'rgba(26,26,24,0.58)';
+      ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+      ctx.textBaseline = 'top';
+      ctx.fillText('成長競爭者', area.left + 10, area.top + 10);
+      ctx.fillText('主戰場領導者', xMid + 10, area.top + 10);
+      ctx.fillText('藍海探索者', area.left + 10, yMid + 10);
+      ctx.fillText('利基深耕者', xMid + 10, yMid + 10);
+
+      ctx.font = '11px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = '#65635d';
+      ctx.textAlign = 'center';
+      ctx.fillText('市場規模（方案數）', (area.left + area.right) / 2, height - 16);
+      ctx.save();
+      ctx.translate(18, (area.top + area.bottom) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('競爭密度 ↑', 0, 0);
+      ctx.restore();
+
+      COMPETITION_DATA.forEach(item => {
+        const color = ZONE_COLOR[item.zone] || ZONE_COLOR.blue;
+        const x = xFor(item.sol);
+        const y = yFor(item.co / item.sol);
+        const radius = Math.max(8, Math.min(28, item.sol / 28));
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = color.bg;
+        ctx.strokeStyle = color.bd;
+        ctx.lineWidth = 2;
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = color.bd;
+        ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.label, Math.min(x + radius + 6, area.right - 58), Math.max(area.top + 8, Math.min(y, area.bottom - 8)));
+      });
+    }
+
+    function renderCompetitionGrid() {
+      const canvas = document.getElementById('competitionGrid');
+      if (!canvas) return;
+      if (typeof Chart === 'undefined') {
+        drawCompetitionFallback(canvas);
+        return;
+      }
+      const datasets = COMPETITION_DATA.map(item => {
+        const color = ZONE_COLOR[item.zone] || ZONE_COLOR.blue;
+        return {
+          label: item.label,
+          data: [{ x: item.sol, y: item.co / item.sol, r: Math.max(8, Math.min(28, item.sol / 28)) }],
+          backgroundColor: color.bg,
+          borderColor: color.bd,
+          borderWidth: 2,
+          hoverBorderWidth: 3,
+          _sol: item.sol,
+          _co: item.co,
+        };
+      });
+      new Chart(canvas, {
+        type: 'bubble',
+        data: { datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 30, right: 40, bottom: 10, left: 10 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: ctx => [ctx[0].dataset.label],
+                label: ctx => [
+                  `方案數：${ctx.dataset._sol} 筆`,
+                  `公司數：${ctx.dataset._co} 家`,
+                  `競爭密度：${(ctx.dataset._co / ctx.dataset._sol * 100).toFixed(0)}%`,
+                ],
+              },
+            },
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 720,
+              title: { display: true, text: '市場規模（方案數）', font: { size: 11 } },
+              grid: { color: 'rgba(0,0,0,0.08)' },
+            },
+            y: {
+              min: 0,
+              max: 0.85,
+              title: { display: true, text: '競爭密度 ↑', font: { size: 11 } },
+              ticks: { callback: v => `${(v * 100).toFixed(0)}%` },
+              grid: { color: 'rgba(0,0,0,0.08)' },
+            },
+          },
+        },
+        plugins: [quadrantPlugin],
+      });
+    }
+
+    function colorFor(company) {
+      if (company.is_startup && company.has_award) return { bg: '#FAECE7', border: '#993C1D', text: '#712B13' };
+      if (company.has_award) return { bg: '#FAEEDA', border: '#BA7517', text: '#633806' };
+      if (company.is_startup) return { bg: '#E1F5EE', border: '#0F6E56', text: '#085041' };
+      return { bg: '#E6F1FB', border: '#185FA5', text: '#0C447C' };
+    }
+
+    function fallbackCompanies() {
+      const industries = ['資訊服務', 'AI工具', 'ERP', '資安', '零售電商', '醫療照護', '物流服務'];
+      return Array.from({ length: 50 }, (_, index) => {
+        const n = index + 1;
+        return {
+          id: `fallback-${n}`,
+          name: `示範科技${String(n).padStart(2, '0')}股份有限公司`,
+          is_startup: n % 5 === 0,
+          has_award: n % 7 === 0,
+          award_count: n % 7 === 0 ? (n % 3) + 1 : 0,
+          solution_count: 2 + (n * 3) % 24,
+          contact_count: n % 4,
+          avg_score: n % 3 === 0 ? null : Number((3.4 + (n % 12) / 10).toFixed(1)),
+          industry: industries[n % industries.length],
+          city: ['台北', '新北', '台中', '高雄', '桃園'][n % 5],
+          est_year: 2010 + (n % 14),
+          tags: [industries[n % industries.length]].filter(Boolean),
+        };
+      });
+    }
+
+    function renderCategories() {
+      const max = Math.max(...categories.map(item => item.count));
+      const grid = document.getElementById('categoryGrid');
+      grid.innerHTML = categories.map((item, index) => `
+        <button class="card category-card ${activeCategory === index ? 'active' : ''}" data-index="${index}">
+          <span class="icon">${item.icon}</span>
+          <div class="card-title">${item.name}</div>
+          <div class="count">${fmt.format(item.count)} 筆</div>
+          <p class="desc">${item.desc}</p>
+          <div class="bar"><span style="width:${Math.round(item.count / max * 100)}%"></span></div>
+        </button>
+      `).join('');
+      grid.querySelectorAll('button').forEach(button => {
+        button.addEventListener('click', () => toggleCategory(Number(button.dataset.index)));
+      });
+    }
+
+    function toggleCategory(index) {
+      activeCategory = activeCategory === index ? null : index;
+      renderCategories();
+      renderCategoryPanel();
+    }
+
+    function renderCategoryPanel() {
+      const panel = document.getElementById('categoryPanel');
+      if (activeCategory === null) {
+        panel.classList.add('hidden');
+        panel.innerHTML = '';
+        return;
+      }
+      const item = categories[activeCategory];
+      const detail = catDetail[item.name] || {};
+      const total = categories.reduce((sum, entry) => sum + entry.count, 0);
+      const pct = (item.count / total * 100).toFixed(1);
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h2>${item.icon} ${item.name}</h2>
+            <p class="section-note">來源機構：${item.source} · 方案占比 ${pct}%</p>
+          </div>
+          <button class="btn" id="closeCategory">關閉</button>
+        </div>
+        <div class="panel-grid">
+          <div class="metric"><strong>${fmt.format(item.count)}</strong><span>方案數</span></div>
+          <div class="metric"><strong>${item.source}</strong><span>來源</span></div>
+          <div class="metric"><strong>${pct}%</strong><span>占比</span></div>
+        </div>
+        <div class="tags">${item.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}</div>
+        <div class="detail-block">
+          <span class="detail-label">適用對象</span>
+          <p class="detail-text">${escapeHtml(detail.target || '依實際產業需求判斷。')}</p>
+        </div>
+        <div class="detail-block">
+          <span class="detail-label">常見痛點</span>
+          <p class="detail-text">${escapeHtml(detail.pain || '需求仍需訪談確認。')}</p>
+        </div>
+        <div class="detail-block">
+          <span class="detail-label">顧問溝通切入點</span>
+          <p class="detail-text">${escapeHtml(detail.talk || '先確認流程、資料與預算，再篩選方案。')}</p>
+        </div>
+        <div class="detail-block">
+          <span class="detail-label">風險提醒</span>
+          <p class="detail-text">${escapeHtml(detail.risk || '需確認供應商維運能力與導入條件。')}</p>
+        </div>
+        <p class="detail-pitch">${escapeHtml(detail.pitch || item.desc)}</p>
+      `;
+      document.getElementById('closeCategory').addEventListener('click', () => toggleCategory(activeCategory));
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/stats');
+        if (!res.ok) throw new Error('stats failed');
+        const data = await res.json();
+        document.getElementById('kpiSolutions').textContent = fmt.format(data.total ?? 0);
+        document.getElementById('kpiCompanies').textContent = fmt.format(data.totalCompanies ?? data.companyTotal ?? 0);
+        document.getElementById('kpiWeek').textContent = fmt.format(data.newThisWeek ?? 0);
+      } catch {
+        document.getElementById('kpiSolutions').textContent = '—';
+        document.getElementById('kpiCompanies').textContent = '—';
+        document.getElementById('kpiWeek').textContent = '—';
+      }
+    }
+
+    async function loadCompanies() {
+      try {
+        const res = await fetch('/api/companies');
+        if (!res.ok) throw new Error('companies failed');
+        const data = await res.json();
+        allCompanies = Array.isArray(data) && data.length ? data : fallbackCompanies();
+      } catch {
+        allCompanies = fallbackCompanies();
+      }
+      renderFilters();
+      renderBubbles();
+    }
+
+    function renderFilters() {
+      const typeItems = [['all', '全部'], ['startup', '新創'], ['award', '得獎'], ['large', '規模前30']];
+      const serviceItems = [['ai', 'AI工具'], ['erp', 'ERP'], ['sec', '資安']];
+      document.getElementById('typeFilters').innerHTML = typeItems.map(([key, label]) => `
+        <button class="chip ${activeType === key ? 'active' : ''}" data-type="${key}">${label}</button>
+      `).join('');
+      document.getElementById('serviceFilters').innerHTML = serviceItems.map(([key, label]) => `
+        <button class="chip ${activeService === key ? 'active' : ''}" data-service="${key}">${label}</button>
+      `).join('');
+      document.querySelectorAll('[data-type]').forEach(button => {
+        button.addEventListener('click', () => {
+          activeType = button.dataset.type;
+          selectedCompany = null;
+          renderFilters();
+          renderBubbles();
+        });
+      });
+      document.querySelectorAll('[data-service]').forEach(button => {
+        button.addEventListener('click', () => {
+          activeService = activeService === button.dataset.service ? null : button.dataset.service;
+          selectedCompany = null;
+          renderFilters();
+          renderBubbles();
+        });
+      });
+    }
+
+    function filteredCompanies() {
+      return allCompanies.filter(company => {
+        if (activeType === 'startup' && !company.is_startup) return false;
+        if (activeType === 'award' && !company.has_award) return false;
+        if (activeType === 'large' && company.solution_count < 15) return false;
+        if (activeService) {
+          const wanted = activeService === 'ai' ? 'AI工具' : activeService === 'erp' ? 'ERP' : '資安';
+          if (!Array.isArray(company.tags) || !company.tags.includes(wanted)) return false;
+        }
+        return true;
+      });
+    }
+
+    function placeBubbles(items, width, height) {
+      const placed = [];
+      items.forEach((company, index) => {
+        const radius = Math.max(18, Math.min(48, 14 + Number(company.solution_count || 0) * 1.1));
+        let x = radius + 8;
+        let y = radius + 8;
+        let ok = false;
+        for (let attempt = 0; attempt < 260 && !ok; attempt += 1) {
+          const seed = (index + 1) * (attempt + 3);
+          x = radius + 8 + ((Math.sin(seed * 12.9898) * 43758.5453) % 1 + 1) % 1 * Math.max(1, width - radius * 2 - 16);
+          y = radius + 8 + ((Math.sin(seed * 78.233) * 24634.6345) % 1 + 1) % 1 * Math.max(1, height - radius * 2 - 16);
+          ok = placed.every(item => Math.hypot(item.x - x, item.y - y) > item.radius + radius + 8);
+        }
+        placed.push({ company, radius, x, y });
+      });
+      return placed;
+    }
+
+    function renderBubbles() {
+      const stage = document.getElementById('bubbleStage');
+      const card = document.getElementById('companyCard');
+      const filtered = filteredCompanies().sort((a, b) => b.solution_count - a.solution_count);
+      const filteredCount = filtered.length;
+      const displayCount = Math.min(filteredCount, COMPANY_DISPLAY_LIMIT);
+      const items = filtered.slice(0, COMPANY_DISPLAY_LIMIT);
+      document.getElementById('companyCount').textContent = `目前顯示 ${displayCount} / 統計 ${filteredCount}`;
+      card.classList.toggle('hidden', !selectedCompany);
+      const width = stage.clientWidth || 860;
+      const height = stage.clientHeight || 440;
+      const placed = placeBubbles(items, width, height);
+      stage.innerHTML = placed.map(({ company, radius, x, y }) => {
+        const color = colorFor(company);
+        const showText = radius >= 30;
+        const label = company.name.length > 4 ? `${company.name.slice(0, 4)}…` : company.name;
+        const selected = selectedCompany && selectedCompany.id === company.id;
+        const dimmed = selectedCompany && !selected;
+        return `
+          <button class="bubble ${selected ? 'selected' : ''} ${dimmed ? 'dimmed' : ''}"
+            data-id="${company.id}"
+            title="${company.name} · ${company.solution_count} 個方案"
+            style="width:${radius * 2}px;height:${radius * 2}px;left:${x - radius}px;top:${y - radius}px;background:${color.bg};border-color:${color.border};color:${color.text};">
+            ${showText ? label : ''}
+          </button>
+        `;
+      }).join('');
+      stage.querySelectorAll('.bubble').forEach(button => {
+        button.addEventListener('click', () => {
+          selectedCompany = items.find(item => item.id === button.dataset.id);
+          renderBubbles();
+          renderCompanyCard();
+          clearTimeout(dimTimer);
+          dimTimer = setTimeout(() => {
+            if (selectedCompany) {
+              selectedCompany = null;
+              renderBubbles();
+              renderCompanyCard();
+            }
+          }, 3000);
+        });
+      });
+      renderCompanyCard();
+    }
+
+    function renderCompanyCard() {
+      const card = document.getElementById('companyCard');
+      if (!selectedCompany) {
+        card.classList.add('hidden');
+        card.innerHTML = '';
+        return;
+      }
+      const company = selectedCompany;
+      const color = colorFor(company);
+      const typeText = company.is_startup ? '新創' : '一般業者';
+      card.classList.remove('hidden');
+      card.innerHTML = `
+        <div class="section-head">
+          <div class="company-head">
+            <div class="avatar" style="background:${color.bg};border-color:${color.border};color:${color.text};">${company.name.slice(0, 2)}</div>
+            <div>
+              <h3>${company.name}</h3>
+              <p class="company-meta">${company.industry || '資訊服務'} / ${company.city || '未填城市'} / ${company.est_year || '未填年份'} / ${typeText}</p>
+            </div>
+          </div>
+          <button class="btn" id="closeCompany">關閉</button>
+        </div>
+        <div class="tags">
+          ${company.is_startup ? '<span class="badge">新創</span>' : ''}
+          ${company.has_award ? `<span class="badge">得獎 ${company.award_count} 項</span>` : ''}
+          ${(company.tags || []).map(tag => `<span class="badge">${tag}</span>`).join('')}
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><strong>${fmt.format(company.solution_count || 0)}</strong><span>收錄方案數</span></div>
+          <div class="metric"><strong>${fmt.format(company.contact_count || 0)}</strong><span>聯絡人數</span></div>
+          <div class="metric"><strong>${fmt.format(company.award_count || 0)}</strong><span>得獎紀錄</span></div>
+        </div>
+        ${company.avg_score !== null && company.avg_score !== undefined
+          ? `<div class="avg-score-row"><strong>旗下方案平均評分：</strong>${renderStars(company.avg_score)} <span class="muted">（共 ${fmt.format(company.solution_count || 0)} 筆）</span></div>`
+          : '<div class="avg-score-row muted">評分建置中</div>'}
+      `;
+      document.getElementById('closeCompany').addEventListener('click', () => {
+        selectedCompany = null;
+        clearTimeout(dimTimer);
+        renderBubbles();
+      });
+    }
+
+    window.addEventListener('resize', () => renderBubbles());
+
+    renderCategories();
+    renderCompetitionGrid();
+    loadStats();
+    loadCompanies();
+  </script>
+  <script src="/global-nav.js"></script>
+</body>
+</html>

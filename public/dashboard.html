@@ -1,0 +1,3003 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow">
+  <title>知識庫｜顧問智援</title>
+  <script src="/auth-gate.js"></script>
+  <script src="/solution-name.js"></script>
+  <link rel="stylesheet" href="/solution-name.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    :root {
+      --primary: #0BA08C;
+      --primary-dark: #06564B;
+      --header: #0D2237;
+      --bg: #F7F9FA;
+      --text: #10253A;
+      --muted: #667085;
+      --card: #ffffff;
+      --border: #E4E8EC;
+      --ai: #D9604A;
+      --startup: #308A56;
+      --price: #E8A33C;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    }
+    #global-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    .global-nav-brand { display: flex; align-items: center; gap: 10px; line-height: 1.25; }
+    .global-nav-logo { width: 36px; height: 36px; flex: 0 0 36px; display: flex; align-items: center; justify-content: center; }
+    .global-nav-kicker { font-size: 10px; color: #6b7280; letter-spacing: 0.1em; }
+    .global-nav-title { font-size: 14px; font-weight: 600; color: #111827; }
+    .global-nav-actions { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 8px; }
+    .global-nav-more { position: relative; }
+    .global-nav-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid var(--sf-accent-200);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--sf-accent-700);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .global-nav-toggle:hover,
+    .global-nav-toggle[aria-expanded="true"] { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .global-nav-toggle::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    .global-nav-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+    .global-nav-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 1;
+      box-sizing: border-box;
+      width: min(176px, calc(100vw - 32px));
+      padding: 6px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    .global-nav-menu[hidden] { display: none; }
+    .global-nav-link {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: var(--sf-accent-700);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .global-nav-link:hover,
+    .global-nav-link[aria-current="page"] { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .global-nav-toggle:focus-visible,
+    .global-nav-link:focus-visible { outline: 2px solid var(--sf-accent-400); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      #global-nav { padding-inline: 16px; }
+    }
+
+    .dashboard-anchor-nav {
+      position: sticky;
+      top: 61px;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: -6px 0 18px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 8px 20px rgba(16, 37, 58, 0.06);
+      backdrop-filter: blur(10px);
+    }
+
+    .dashboard-anchor-nav a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: var(--sf-accent-50);
+      color: var(--sf-accent-800);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dashboard-anchor-nav a:hover {
+      border-color: var(--sf-accent-200);
+      background: var(--sf-accent-100);
+    }
+
+    main {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 0 0 48px;
+    }
+
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-end;
+      width: 100vw;
+      margin: 0 calc(50% - 50vw) 24px;
+      padding: 30px max(20px, calc((100vw - 1180px) / 2));
+      background: var(--header);
+      color: #ffffff;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .page-head h1 {
+      color: #ffffff;
+    }
+
+    .page-head a[href="/"],
+    .header-link {
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: 10px;
+      color: var(--sf-accent-100) !important;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none !important;
+    }
+
+    .page-head a[href="/"]:hover,
+    .header-link:hover {
+      color: #ffffff !important;
+    }
+
+    .source-note {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 14px;
+    }
+
+    .status {
+      min-width: 132px;
+      color: #D7F4EE;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(16, 37, 58, 0.08);
+    }
+
+    .kpi-card {
+      padding: 18px;
+    }
+
+    .kpi-label {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .kpi-value {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 750;
+      line-height: 1.1;
+    }
+
+    .kpi-neutral {
+      color: var(--text);
+    }
+
+    .kpi-ai {
+      color: var(--ai);
+    }
+
+    .kpi-price {
+      color: var(--price);
+    }
+
+    .kpi-sub {
+      margin: 8px 0 0;
+      color: var(--sf-accent-700);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .update-card {
+      margin-bottom: 18px;
+      padding: 18px;
+      border-left: 3px solid var(--sf-accent-400);
+    }
+
+    .recent-case-hero {
+      margin-bottom: 14px;
+      padding: 18px;
+      border: 1px solid var(--sf-accent-200);
+      border-radius: 8px;
+      background: var(--sf-accent-50);
+    }
+
+    .recent-case-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 4px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 850;
+    }
+
+    .recent-case-desc {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .recent-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .recent-metric {
+      min-width: 112px;
+    }
+
+    .recent-metric-value {
+      display: block;
+      color: var(--sf-accent-800);
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .recent-metric-value.total {
+      color: var(--text);
+      font-size: 24px;
+    }
+
+    .recent-metric-label {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .recent-secondary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .recent-secondary-card {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #F7FAF9;
+    }
+
+    .recent-secondary-title {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .recent-secondary-card .recent-metrics {
+      gap: 20px;
+    }
+
+    .recent-secondary-card .recent-metric-value {
+      color: var(--text);
+      font-size: 22px;
+    }
+
+    .recent-secondary-card .recent-metric-value.total {
+      font-size: 20px;
+    }
+
+    .recent-list-heading {
+      margin: 0 0 4px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .recent-list-note {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .recent-item-type {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+      white-space: nowrap;
+    }
+
+    .recent-item-type.case {
+      border: 1px solid #BFE5D8;
+      background: #E6F4F1;
+      color: var(--primary-dark);
+    }
+
+    .recent-item-type.solution {
+      border: 1px solid #D9E4F0;
+      background: #EEF4FA;
+      color: #255B8C;
+    }
+
+    .update-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .update-head h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .update-dot {
+      color: var(--sf-accent-700);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .update-stats {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .update-stat {
+      min-width: 140px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--sf-accent-50);
+      border: 1px solid var(--sf-accent-200);
+    }
+
+    .update-num {
+      display: block;
+      color: var(--sf-accent-700);
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .update-label {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .update-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .update-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      width: 100%;
+    }
+
+    .update-item-main {
+      min-width: 0;
+    }
+
+    .update-item-name {
+      display: block;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .update-item-company {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .update-item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .update-item-cat {
+      border-radius: 999px;
+      background: var(--sf-accent-50);
+      border: 1px solid var(--sf-accent-200);
+      color: var(--sf-accent-800);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+    }
+     .update-item-source {
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .update-item-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .update-item-name-row .update-item-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .update-item-time {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .chart-card {
+      padding: 18px;
+      min-height: 360px;
+    }
+
+    .chart-card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 290px;
+    }
+
+    .map-card {
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .map-card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .map-wrap {
+      position: relative;
+      width: 100%;
+      height: 480px;
+    }
+
+    #taiwanMap {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .county {
+      cursor: pointer;
+      stroke: #ffffff;
+      stroke-width: 1;
+      transition: fill 0.15s ease, stroke 0.15s ease;
+    }
+
+    .county:hover {
+      stroke: var(--primary-dark);
+      stroke-width: 1.8;
+    }
+
+    .map-tooltip {
+      position: absolute;
+      display: none;
+      pointer-events: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+      transform: translate(12px, -34px);
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    .map-legend {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      min-width: 180px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 8px 20px rgba(31, 41, 55, 0.08);
+    }
+
+    .legend-gradient {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #E6F4F1, #0BA08C, #06564B);
+    }
+
+    .legend-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .cross-card {
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .cross-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .cross-card h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .cross-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .cross-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .control-group {
+      display: grid;
+      gap: 6px;
+    }
+
+    .control-group label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .control-group select {
+      min-width: 180px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .control-group select:focus {
+      border-color: var(--sf-accent-400);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-accent-400) 12%, transparent);
+    }
+
+    .cross-chart-wrap {
+      position: relative;
+      height: 320px;
+    }
+
+    .cross-loading {
+      display: none;
+      margin: 0 0 10px;
+      color: var(--sf-accent-700);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .strategy-section {
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .section-note,
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+      gap: 12px;
+    }
+
+    .category-card {
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .category-card:hover,
+    .category-card.active {
+      border-color: var(--sf-accent-400);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(16, 37, 58, 0.1);
+    }
+
+    .category-icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .category-title {
+      margin: 12px 0 4px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .category-count {
+      color: var(--sf-accent-700);
+      font-weight: 800;
+    }
+
+    .category-desc {
+      margin: 8px 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .category-bar {
+      height: 6px;
+      overflow: hidden;
+      background: #E6F4F1;
+      border-radius: 999px;
+    }
+
+    .category-bar span {
+      display: block;
+      height: 100%;
+      background: var(--primary);
+    }
+
+    .panel,
+    .company-card {
+      margin-top: 14px;
+      padding: 18px;
+    }
+
+    .panel.hidden,
+    .company-card.hidden {
+      display: none;
+    }
+
+    .panel-grid,
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: #ffffff;
+    }
+
+    .metric strong {
+      display: block;
+      color: var(--sf-accent-700);
+      font-size: 20px;
+      font-weight: 850;
+    }
+
+    .tag,
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      background: #ffffff;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .detail-block {
+      margin-top: 14px;
+    }
+
+    .detail-label {
+      display: block;
+      color: var(--sf-accent-700);
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .detail-text,
+    .detail-pitch {
+      margin: 0;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 12px;
+    }
+
+    .chip.active {
+      border-color: var(--sf-accent-200);
+      background: var(--sf-accent-50);
+      color: var(--sf-accent-800);
+    }
+
+    .shown-count {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .bubble-stage {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      overflow: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      user-select: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .bubble.selected {
+      transform: scale(1.08);
+    }
+
+    .bubble.dimmed {
+      opacity: 0.22;
+    }
+
+    .company-head {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .company-head h3 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 850;
+    }
+
+    .company-meta {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stars {
+      color: #d97706;
+      letter-spacing: 1px;
+    }
+
+    .empty-stars {
+      color: #cbd5e1;
+      letter-spacing: 1px;
+    }
+
+    .competition-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      background: #ffffff;
+    }
+
+    .competition-chart-wrap {
+      position: relative;
+      height: 460px;
+      min-height: 360px;
+    }
+
+    .competition-chart-wrap canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .competition-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .competition-legend span {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: #ffffff;
+    }
+
+    .quality-note {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .case-toolbar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .case-filter label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .case-filter select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      padding: 10px 12px;
+    }
+
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .case-card {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--sf-accent-400);
+      border-radius: 0 8px 8px 0;
+      background: #ffffff;
+      padding: 16px;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+    }
+
+    .case-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .case-title {
+      margin: 0;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.45;
+    }
+
+    .case-company {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .case-badges,
+    .case-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .case-card-head .case-badges {
+      justify-content: flex-end;
+      margin-top: 0;
+      flex-shrink: 0;
+    }
+
+    .case-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 8px;
+      white-space: nowrap;
+    }
+
+    .case-badge.actual {
+      border-color: #99f6e4;
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .case-badge.expected {
+      border-color: #fde68a;
+      background: #fffbeb;
+      color: #b45309;
+    }
+
+    .case-badge.simulated {
+      border-color: #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .case-badge.outcome-info {
+      cursor: help;
+    }
+
+    .case-pill {
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+    }
+
+    .case-summary {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .case-body {
+      position: relative;
+      max-height: 15em;
+      overflow: hidden;
+    }
+
+    .case-body.expanded {
+      max-height: none;
+      overflow: visible;
+    }
+
+    .case-body-fade {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 56px;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.92) 62%, #fff 100%);
+    }
+
+    .case-body.expanded .case-body-fade,
+    .case-card:not(.case-can-expand) .case-body-fade {
+      display: none;
+    }
+
+    .case-toggle {
+      display: none;
+      margin-top: 10px;
+      border: 0;
+      background: transparent;
+      color: var(--sf-accent-700);
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .case-card.case-can-expand .case-toggle {
+      display: inline-flex;
+    }
+
+    .case-detail {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .case-detail-row {
+      display: grid;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .case-detail-label {
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .case-outcome-note {
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      background: #fffbeb;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 10px;
+    }
+
+    .case-empty {
+      grid-column: 1 / -1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 18px;
+    }
+
+    .case-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .case-page-button {
+      min-width: 34px;
+      min-height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .case-page-button.active {
+      border-color: var(--sf-accent-500);
+      background: var(--sf-accent-500);
+      color: var(--sf-on-accent);
+    }
+
+    .case-page-button:disabled {
+      color: #cbd5e1;
+      cursor: not-allowed;
+      background: #f8fafc;
+    }
+
+    .error {
+      display: none;
+      margin: 0 0 18px;
+      padding: 14px 16px;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    @media (max-width: 900px) {
+      .page-head {
+        display: block;
+      }
+
+        overflow-x: auto;
+        scrollbar-width: thin;
+      }
+
+      .dashboard-anchor-nav a {
+        flex: 0 0 auto;
+      }
+
+      .status {
+        margin-top: 10px;
+        text-align: left;
+      }
+
+      .kpis,
+      .charts {
+        grid-template-columns: 1fr;
+      }
+
+      .map-wrap {
+        height: 420px;
+      }
+
+      .recent-secondary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .update-item {
+        display: block;
+      }
+
+      .update-item-meta {
+        justify-content: flex-start;
+        margin-top: 8px;
+      }
+
+      .cross-head {
+        display: block;
+      }
+
+      .cross-controls {
+        margin-top: 14px;
+      }
+
+      .control-group,
+      .control-group select {
+        width: 100%;
+      }
+
+      .section-head,
+      .toolbar,
+      .company-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .panel-grid,
+      .metric-grid,
+      .case-grid,
+      .case-toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .competition-chart-wrap {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav id="global-nav">
+    <a class="global-nav-brand" href="/" style="text-decoration:none;">
+      <div class="global-nav-logo"><img src="/brand/logo-mark.svg" alt="" width="36" height="36"></div>
+      <div>
+        <div class="global-nav-title">顧問智援</div>
+        <div class="global-nav-kicker">CONSULTANT + AGENT · 資服產業資料庫</div>
+      </div>
+    </a>
+    <div class="global-nav-bar">
+      <a class="global-nav-bar-link" href="/">找方案</a>
+      <a class="global-nav-bar-link" href="/?tab=company">找公司</a>
+      <a class="global-nav-bar-link" href="/dashboard.html" aria-current="page">知識庫</a>
+      <a class="global-nav-bar-link" href="/sources.html">資料來源</a>
+    </div>
+    <div class="global-nav-actions">
+      <a class="global-nav-cta" href="/manufacturing.html">開始 AI 分析</a>
+      <div class="global-nav-more">
+        <button type="button" class="global-nav-toggle" aria-label="選單" aria-expanded="false" aria-controls="global-nav-menu">
+          <svg class="global-nav-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+          <span class="global-nav-avatar" data-sf-account-avatar></span>
+        </button>
+        <div id="global-nav-menu" class="global-nav-menu" hidden>
+          <div class="global-nav-account" data-sf-account-identity></div>
+          <p class="global-nav-section">功能</p>
+          <a class="global-nav-link" href="/">首頁搜尋</a>
+          <a class="global-nav-link" href="/sources.html">資料來源</a>
+          <a class="global-nav-link" href="/dashboard.html" aria-current="page">知識庫</a>
+          <a class="global-nav-link" href="/manufacturing.html">AI 方案分析</a>
+          <div class="global-nav-account-actions" data-sf-account-actions></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <div class="page-head" id="overview">
+      <div>
+        <h1>顧問智援｜知識庫</h1>
+        <a class="header-link" href="/">← 返回搜尋</a>
+        <p class="source-note">資料來源：即時讀取，每次載入更新</p>
+      </div>
+      <div id="status" class="status">loading...</div>
+    </div>
+
+    <nav class="dashboard-anchor-nav" aria-label="儀表板錨點">
+      <a href="#overview">Overview</a>
+      <a href="#kpis">KPI</a>
+      <a href="#recent">近期更新</a>
+      <a href="#charts">資料概覽</a>
+      <a href="#map">地圖分布</a>
+      <a href="#cross">交叉分析</a>
+      <a href="#services">服務分類</a>
+      <a href="#cases">案例知識庫</a>
+      <a href="#companies">公司圖譜</a>
+      <a href="#competition">競爭態勢</a>
+    </nav>
+
+    <p id="error" class="error"></p>
+
+    <section class="kpis" id="kpis" aria-label="KPI">
+      <article class="card kpi-card">
+        <p class="kpi-label">總方案數</p>
+        <p id="total" class="kpi-value kpi-neutral">--</p>
+      </article>
+      <article class="card kpi-card">
+        <p class="kpi-label">AI 方案數</p>
+        <p id="aiCount" class="kpi-value kpi-ai">--</p>
+        <p id="aiPercent" class="kpi-sub">--</p>
+      </article>
+      <article class="card kpi-card">
+        <p class="kpi-label">業者總數</p>
+        <p id="companyTotal" class="kpi-value kpi-neutral">--</p>
+      </article>
+      <article class="card kpi-card">
+        <p class="kpi-label">費用中位數</p>
+        <p id="medianPrice" class="kpi-value kpi-price">--</p>
+        <p id="validPriceCount" class="kpi-sub">--</p>
+      </article>
+    </section>
+
+    <section class="card update-card" id="recent" aria-label="近期更新">
+      <div class="update-head">
+        <h2>近期更新</h2>
+        <span class="update-dot">● 即時</span>
+      </div>
+
+      <article class="recent-case-hero" aria-label="案例知識庫近期更新">
+        <h3 class="recent-case-title">案例知識庫 Cases</h3>
+        <p class="recent-case-desc">以真實輔導成效紀錄為準，已排除模擬示範資料。</p>
+        <div class="recent-metrics">
+          <div class="recent-metric">
+            <span class="recent-metric-value" id="newCasesThisWeek">--</span>
+            <span class="recent-metric-label">本週新增案例</span>
+          </div>
+          <div class="recent-metric">
+            <span class="recent-metric-value total" id="caseTotal">--</span>
+            <span class="recent-metric-label">累計真實案例</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="recent-secondary-grid">
+        <article class="recent-secondary-card" aria-label="方案近期更新">
+          <h3 class="recent-secondary-title">方案 Solutions</h3>
+          <div class="recent-metrics">
+            <div class="recent-metric">
+              <span class="recent-metric-value" id="newThisWeek">--</span>
+              <span class="recent-metric-label">本週新增</span>
+            </div>
+            <div class="recent-metric">
+              <span class="recent-metric-value total" id="recentSolutionTotal">--</span>
+              <span class="recent-metric-label">累計總數</span>
+            </div>
+          </div>
+        </article>
+        <article class="recent-secondary-card" aria-label="公司近期更新">
+          <h3 class="recent-secondary-title">公司 Companies</h3>
+          <div class="recent-metrics">
+            <div class="recent-metric">
+              <span class="recent-metric-value" id="newCompaniesThisWeek">--</span>
+              <span class="recent-metric-label">本週新增</span>
+            </div>
+            <div class="recent-metric">
+              <span class="recent-metric-value total" id="recentCompanyTotal">--</span>
+              <span class="recent-metric-label">累計總數</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <article class="recent-secondary-card" aria-label="資料維護近期更新" id="maintenanceCard" style="margin-top:12px;">
+        <h3 class="recent-secondary-title">資料維護 Data maintenance</h3>
+        <p class="recent-list-note" style="margin:4px 0 8px;">近 7 天校正或補充的既有資料（新增＝新建立；維護＝修改既有資料）</p>
+        <div class="recent-metrics">
+          <div class="recent-metric">
+            <span class="recent-metric-value" id="maintSolutionCount">--</span>
+            <span class="recent-metric-label">方案校正（筆）</span>
+          </div>
+          <div class="recent-metric">
+            <span class="recent-metric-value" id="maintCompanyCount">--</span>
+            <span class="recent-metric-label">公司資料補充（家）</span>
+          </div>
+        </div>
+        <div class="update-list" id="maintList"></div>
+      </article>
+
+      <h3 class="recent-list-heading">最新寫入項目</h3>
+      <p class="recent-list-note">案例與方案依建立時間混合排序</p>
+      <div class="update-list" id="latest5List"></div>
+    </section>
+
+    <section class="charts" id="charts" aria-label="圖表">
+      <article class="card chart-card">
+        <h2>方案類別 Top 8</h2>
+        <div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+      </article>
+      <article class="card chart-card">
+        <h2>資料來源分布</h2>
+        <div class="chart-wrap"><canvas id="programChart"></canvas></div>
+      </article>
+      <article class="card chart-card">
+        <h2>費用級距分布</h2>
+        <div class="chart-wrap"><canvas id="priceTierChart"></canvas></div>
+      </article>
+      <article class="card chart-card">
+        <h2>業者地區分布</h2>
+        <div class="chart-wrap"><canvas id="regionChart"></canvas></div>
+      </article>
+    </section>
+
+    <section class="card map-card" id="map" aria-label="業者地區分布地圖">
+      <h2>業者地區分布地圖</h2>
+      <div class="map-wrap">
+        <svg id="taiwanMap" role="img" aria-label="台灣縣市業者密度地圖"></svg>
+        <div id="mapTooltip" class="map-tooltip"></div>
+        <div class="map-legend" aria-label="地圖色階圖例">
+          <div class="legend-gradient"></div>
+          <div class="legend-labels">
+            <span>0</span>
+            <span id="legendMax">--</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="card cross-card" id="cross" aria-label="交叉分析">
+      <div class="cross-head">
+        <div>
+          <h2>交叉分析</h2>
+          <p class="cross-note">選擇兩個維度，查看方案分布</p>
+        </div>
+        <div class="cross-controls">
+          <div class="control-group">
+            <label for="crossPrimary">X 軸（分組）</label>
+            <select id="crossPrimary">
+              <option value="program_type">方案來源</option>
+              <option value="industry_category">方案類別</option>
+              <option value="price_tier">費用級距</option>
+              <option value="has_ai">是否 AI</option>
+              <option value="region">服務地區</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="crossSecondary">交叉維度</label>
+            <select id="crossSecondary">
+              <option value="">無（單維度長條圖）</option>
+              <option value="has_ai">是否 AI</option>
+              <option value="region">地區</option>
+              <option value="price_tier">費用級距</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <p id="crossLoading" class="cross-loading">交叉分析資料載入中...</p>
+      <div class="cross-chart-wrap"><canvas id="crossChart"></canvas></div>
+    </section>
+
+    <section class="card strategy-section" id="services" aria-label="服務分類">
+      <div class="section-head">
+        <div>
+          <h2>服務分類</h2>
+          <p class="section-note">以計畫來源理解方案定位與顧問溝通語境。</p>
+        </div>
+      </div>
+      <div class="category-grid" id="categoryGrid"></div>
+      <div class="panel hidden" id="categoryPanel"></div>
+    </section>
+
+    <section class="card strategy-section" id="cases" aria-label="案例知識庫">
+      <div class="section-head">
+        <div>
+          <h2>案例知識庫</h2>
+          <p class="section-note">以案例類型、產業分類與痛點領域篩選輔導經驗，企業名稱一律採公開顯示名。</p>
+        </div>
+        <span class="shown-count" id="caseCount">尚未載入</span>
+      </div>
+      <div class="toolbar case-toolbar" aria-label="案例篩選">
+        <div class="case-filter">
+          <label for="caseTypeFilter">案例類型</label>
+          <select id="caseTypeFilter"></select>
+        </div>
+        <div class="case-filter">
+          <label for="caseIndustryFilter">產業分類</label>
+          <select id="caseIndustryFilter"></select>
+        </div>
+        <div class="case-filter">
+          <label for="casePainFilter">痛點領域</label>
+          <select id="casePainFilter"></select>
+        </div>
+      </div>
+      <div class="case-grid" id="caseGrid">
+        <div class="case-empty">捲動到此區塊後載入案例資料。</div>
+      </div>
+      <div class="case-pagination" id="casePagination" aria-label="案例分頁"></div>
+    </section>
+
+    <section class="card strategy-section" id="companies" aria-label="公司圖譜">
+      <div class="section-head">
+        <div>
+          <h2>公司圖譜</h2>
+          <p class="section-note">依業者屬性、方案數與服務標籤觀察供給端樣貌。</p>
+        </div>
+        <span class="shown-count" id="companyCount">載入中</span>
+      </div>
+      <div class="toolbar">
+        <div>
+          <div class="chip-group" id="typeFilters"></div>
+          <div class="chip-group" id="serviceFilters"></div>
+        </div>
+      </div>
+      <div class="bubble-stage" id="bubbleStage" aria-label="公司氣泡圖"></div>
+      <div class="company-card hidden" id="companyCard"></div>
+    </section>
+
+    <section class="card strategy-section" id="competition" aria-label="競爭態勢">
+      <div class="section-head">
+        <div>
+          <h2>競爭態勢</h2>
+          <p class="section-note">以 G2 Grid 風格觀察市場規模、競爭密度與各類別策略位置。</p>
+        </div>
+      </div>
+      <div class="competition-card">
+        <div class="competition-chart-wrap">
+          <canvas id="competitionGrid" aria-label="方案競爭態勢氣泡圖"></canvas>
+        </div>
+        <div class="competition-legend" aria-label="競爭態勢圖例">
+          <span>🔴 主戰場領導者</span>
+          <span>🟡 成長競爭者</span>
+          <span>🟣 利基深耕者</span>
+          <span>🔵 藍海探索者</span>
+        </div>
+        <p class="quality-note">氣泡越大 = 方案數越多｜競爭密度 = 公司數÷方案數。資料來源：Solutions CSV 分析（2026-06-05）。</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CHART_COLORS = [
+      '#0BA08C', '#3E7DB2', '#E8A33C', '#E0664F',
+      '#308A56', '#7D5AC2', '#8A8F3B', '#BE5C8B', '#5D8AA7',
+    ];
+    const TEAL = '#0BA08C';
+    const MAP_NO_DATA = '#EFF2F3';
+    const COMPANY_DISPLAY_LIMIT = 200;
+    const CASES_PAGE_SIZE = 9;
+    const COMPETITION_X_MID = 150;
+    const COMPETITION_Y_MID = 0.47;
+
+    const categories = [
+      { name: '雲市集', icon: '☁️', count: 1078, source: '數位部', desc: '政府補助雲端服務採購，涵蓋 SaaS／IaaS／PaaS', tags: ['政府補助', '雲端服務', '資格審查', '採購型'] },
+      { name: '產業數位化升級', icon: '🚀', count: 329, source: '產業署', desc: '特定產業導入數位工具，補助比例高', tags: ['補助比例高', '產業別限制', '輔導配套', '升級導向'] },
+      { name: '中小企業數位轉型', icon: '🏪', count: 279, source: '中企署', desc: '中小企業入門級數位轉型，門檻較低', tags: ['中小企業', '入門友善', '輔導服務', '低門檻'] },
+      { name: '資策會產業調查', icon: '🔭', count: 133, source: '自有', desc: '深度產業調查與痛點分析，顧問諮詢用', tags: ['深度調查', '顧問工具', '痛點分析', '研究導向'] },
+      { name: '新創嚴選', icon: '⭐', count: 132, source: '自有', desc: '嚴選具創新能量的新創解決方案', tags: ['新創廠商', '創新能量', '快速迭代', '風險較高'] },
+      { name: '商服業AI解決方案', icon: '🤖', count: 117, source: '商業署', desc: '商服業導入 AI，聚焦應用落地', tags: ['AI應用', '商服業', '政府推動', '場景化'] },
+      { name: '政府採購', icon: '📋', count: 100, source: '採購網', desc: '軟體採購網收錄項目，公部門適用', tags: ['公開採購', '公部門適用', '規格公開', '價格透明'] },
+    ];
+
+    const catDetail = {
+      '雲市集': {
+        target: '已具備明確採購需求、希望快速導入雲端服務的中小企業與公協會。',
+        pain: '預算有限、需要合規供應商清單、採購流程希望降低試錯成本。',
+        talk: '先鎖定可立即採購的 SaaS 類型，再依資安、維運、資料匯出條件篩選。',
+        risk: '方案成熟但差異度高，需確認功能邊界、續約費用與資料主權。',
+        pitch: '適合作為「短期可落地」方案池。'
+      },
+      '產業數位化升級': {
+        target: '製造、商業服務、醫療等已有流程痛點、需要產業場景解法的業者。',
+        pain: '流程跨部門、導入成本較高、需要補助或顧問協助降低阻力。',
+        talk: '以痛點場景切入，例如排程、庫存、客服、資安或營運儀表板。',
+        risk: '需確認客戶是否已有資料基礎，否則導入週期會被資料整理拖慢。',
+        pitch: '適合作為「產業專案型」顧問提案來源。'
+      },
+      '中小企業數位轉型': {
+        target: '第一次導入數位工具或只需輕量系統的中小企業。',
+        pain: '缺 IT 人力、需求描述不清、希望低成本測試。',
+        talk: '先用低門檻工具建立資料留存，再逐步擴充整合。',
+        risk: '客戶期待可能過度發散，需明確定義第一階段範圍。',
+        pitch: '適合作為「數位入門」輔導清單。'
+      },
+      '資策會產業調查': {
+        target: '需要先理解產業痛點、再設計解方組合的顧問情境。',
+        pain: '資料分散、需求不明、需要用研究證據支持建議。',
+        talk: '把痛點、利害關係人與可量化效益先拆清楚，再對接方案。',
+        risk: '不一定能直接採購，需轉換成具體導入規格。',
+        pitch: '適合作為「策略盤點與需求診斷」材料。'
+      },
+      '新創嚴選': {
+        target: '願意嘗試新技術、重視差異化與速度的企業。',
+        pain: '想導入 AI、資料應用或創新服務，但擔心供應商成熟度。',
+        talk: '先確認 PoC 成功條件、資料介接、維運能力與資安責任。',
+        risk: '創新度高但交付穩定性需評估，建議從小範圍試點開始。',
+        pitch: '適合作為「高差異化候選方案」來源。'
+      },
+      '商服業AI解決方案': {
+        target: '客服、銷售、行銷、營運等商服流程需要 AI 協助的業者。',
+        pain: '人工作業量大、回覆品質不穩、資料沉澱不足。',
+        talk: '用明確任務切入，例如客服摘要、銷售推薦、文件處理或預測分析。',
+        risk: '需檢查資料品質、模型輸出責任與人機協作流程。',
+        pitch: '適合作為「AI 落地場景」快速比對。'
+      },
+      '政府採購': {
+        target: '需要公開採購資訊、規格與價格參考的公部門或大型組織。',
+        pain: '採購規格難寫、比價基準不足、需要既有標案參照。',
+        talk: '用既有採購項目作為規格參考，再回推市場可供應方案。',
+        risk: '採購資料不等於最新產品能力，需再向供應商確認。',
+        pitch: '適合作為「採購規格與價格校準」資料源。'
+      }
+    };
+
+    const COMPETITION_DATA = [
+      { label: '銷售管理', sol: 651, co: 307, zone: 'leader' },
+      { label: '行銷推廣', sol: 397, co: 178, zone: 'leader' },
+      { label: '生產物流', sol: 258, co: 124, zone: 'leader' },
+      { label: '協作辦公', sol: 157, co: 94, zone: 'leader' },
+      { label: '人力資源', sol: 143, co: 78, zone: 'contender' },
+      { label: '暫無法分類', sol: 172, co: 31, zone: 'niche' },
+      { label: '資安合規', sol: 63, co: 44, zone: 'blue' },
+      { label: '研發創新', sol: 61, co: 48, zone: 'blue' },
+      { label: '醫療照護', sol: 28, co: 20, zone: 'blue' },
+    ];
+
+    const ZONE_COLOR = {
+      leader: { bg: 'rgba(220,38,38,0.18)', bd: '#dc2626' },
+      contender: { bg: 'rgba(245,158,11,0.18)', bd: '#f59e0b' },
+      niche: { bg: 'rgba(124,58,237,0.18)', bd: '#7c3aed' },
+      blue: { bg: 'rgba(37,99,235,0.18)', bd: '#2563eb' },
+    };
+
+    let activeCategory = null;
+    let allCompanies = [];
+    let allCases = [];
+    let casesLoaded = false;
+    let casesLoading = false;
+    let currentCasePage = 1;
+    let caseFilters = {
+      case_type: '全部',
+      industry_code: '全部',
+      pain_point_domain: '全部',
+    };
+    let activeType = 'all';
+    let activeService = null;
+    let selectedCompany = null;
+    let dimTimer = null;
+    let competitionChart = null;
+
+    function formatNumber(value) {
+      return new Intl.NumberFormat('zh-TW').format(value || 0);
+    }
+
+    function formatCurrency(value) {
+      if (value === null || value === undefined) return '--';
+      return `NT$ ${formatNumber(value)}`;
+    }
+
+    function toEntries(map) {
+      return Object.entries(map || {}).sort((a, b) => b[1] - a[1]);
+    }
+
+    function topWithOther(map, limit) {
+      const entries = toEntries(map);
+      const top = entries.slice(0, limit);
+      const rest = entries.slice(limit).reduce((sum, item) => sum + item[1], 0);
+      if (rest > 0) top.push(['其他', rest]);
+      return top;
+    }
+
+    function updateKpis(data) {
+      const aiPercent = data.total ? Math.round((data.aiCount / data.total) * 1000) / 10 : 0;
+      document.getElementById('total').textContent = formatNumber(data.total);
+      document.getElementById('aiCount').textContent = formatNumber(data.aiCount);
+      document.getElementById('aiPercent').textContent = `${aiPercent}% of total`;
+      document.getElementById('companyTotal').textContent = formatNumber(data.companyTotal);
+      document.getElementById('medianPrice').textContent = formatCurrency(data.medianPrice);
+      document.getElementById('validPriceCount').textContent = `有效價格 ${formatNumber(data.validPriceCount)} 筆`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function uniqueOptions(items, key) {
+      return ['全部', ...new Set(items.map(item => String(item[key] || '').trim()).filter(Boolean))];
+    }
+
+    function getCaseBadgeClass(value) {
+      if (value === '實績案例' || value === '實際成效') return 'actual';
+      if (value === '輔導規劃' || value === '預期成效') return 'expected';
+      if (value === 'AI模擬示範' || value === '模擬數據') return 'simulated';
+      return '';
+    }
+
+    function getOutcomeBadgeTitle(item) {
+      const status = String(item.outcome_status || '').trim();
+      const outcome = String(item.outcome || '').trim();
+      if (outcome) return outcome;
+      if (status === '預期成效') {
+        return '此為預期成效，須以實際導入後數據驗證。';
+      }
+      if (status === '模擬數據') {
+        return '此為 AI 模擬案例，請以實際導入情境驗證。';
+      }
+      return '';
+    }
+
+    function getCaseBadges(item) {
+      const badges = [];
+      const caseType = String(item.case_type || '').trim();
+      const outcomeStatus = String(item.outcome_status || '').trim();
+
+      if (caseType) {
+        const badgeClass = getCaseBadgeClass(caseType);
+        badges.push(`<span class="case-badge ${badgeClass}">${escapeHtml(caseType)}</span>`);
+      }
+
+      if (outcomeStatus) {
+        const badgeClass = getCaseBadgeClass(outcomeStatus);
+        const title = getOutcomeBadgeTitle(item);
+        const titleAttr = title ? ` title="${escapeHtml(title)}" aria-label="${escapeHtml(`${outcomeStatus}：${title}`)}"` : '';
+        const infoIcon = title ? '<span aria-hidden="true">i</span>' : '';
+        badges.push(`<span class="case-badge ${badgeClass} outcome-info"${titleAttr}>${escapeHtml(outcomeStatus)}${infoIcon}</span>`);
+      }
+
+      if (!badges.length && item.is_real !== true) {
+        badges.push('<span class="case-badge simulated">AI模擬示範</span>');
+      }
+
+      return badges.length ? `<div class="case-badges">${badges.join('')}</div>` : '';
+    }
+
+    function renderCaseSelect(id, options, value) {
+      const select = document.getElementById(id);
+      if (!select) return;
+      select.innerHTML = options.map(option => `
+        <option value="${escapeHtml(option)}" ${option === value ? 'selected' : ''}>${escapeHtml(option)}</option>
+      `).join('');
+    }
+
+    function getFilteredCases() {
+      return allCases.filter(item => {
+        return Object.entries(caseFilters).every(([key, value]) => {
+          if (value === '全部') return true;
+          return String(item[key] || '').trim() === value;
+        });
+      });
+    }
+
+    function renderCases() {
+      const count = document.getElementById('caseCount');
+      const grid = document.getElementById('caseGrid');
+      if (!count || !grid) return;
+
+      renderCaseSelect('caseTypeFilter', uniqueOptions(allCases, 'case_type'), caseFilters.case_type);
+      renderCaseSelect('caseIndustryFilter', uniqueOptions(allCases, 'industry_code'), caseFilters.industry_code);
+      renderCaseSelect('casePainFilter', uniqueOptions(allCases, 'pain_point_domain'), caseFilters.pain_point_domain);
+
+      const filtered = getFilteredCases();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / CASES_PAGE_SIZE));
+      currentCasePage = Math.min(Math.max(currentCasePage, 1), totalPages);
+      const pageStart = (currentCasePage - 1) * CASES_PAGE_SIZE;
+      const pageItems = filtered.slice(pageStart, pageStart + CASES_PAGE_SIZE);
+      const displayStart = filtered.length ? pageStart + 1 : 0;
+      const displayEnd = pageStart + pageItems.length;
+      count.textContent = filtered.length
+        ? `顯示 ${formatNumber(displayStart)}-${formatNumber(displayEnd)} / 共 ${formatNumber(filtered.length)} 筆`
+        : '顯示 0 筆';
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="case-empty">目前沒有符合條件的案例。</div>';
+        renderCasePagination(0);
+        return;
+      }
+
+      grid.innerHTML = pageItems.map((item, index) => {
+        const expectedNote = item.outcome_status === '預期成效'
+          ? '<div class="case-outcome-note">本案例成效為輔導規劃之預期目標，非實際驗收數據</div>'
+          : '';
+        const displayName = item.company_display_name || '匿名案例';
+        const cardId = `${pageStart + index}`;
+        return `
+          <article class="case-card" data-case-card="${cardId}">
+            <div class="case-card-head">
+              <div>
+                <h3 class="case-title">${escapeHtml(item.case_name || '未命名案例')}</h3>
+                <div class="case-company">${escapeHtml(displayName)}</div>
+              </div>
+              ${getCaseBadges(item)}
+            </div>
+            <div class="case-meta">
+              ${item.case_type ? `<span class="case-pill">${escapeHtml(item.case_type)}</span>` : ''}
+              ${item.industry_code ? `<span class="case-pill">${escapeHtml(item.industry_code)}</span>` : ''}
+              ${item.pain_point_domain ? `<span class="case-pill">${escapeHtml(item.pain_point_domain)}</span>` : ''}
+            </div>
+            <div class="case-body" data-case-body="${cardId}">
+              <p class="case-summary">${escapeHtml(item.pain_points || '痛點待補充。')}</p>
+              <div class="case-detail">
+                <div class="case-detail-row">
+                  <span class="case-detail-label">顧問診斷結論</span>
+                  <span>${escapeHtml(item.diagnosis || '待顧問補充診斷。')}</span>
+                </div>
+                <div class="case-detail-row">
+                  <span class="case-detail-label">推動阻力</span>
+                  <span>${escapeHtml(item.resistance || '尚未記錄推動阻力。')}</span>
+                </div>
+                <div class="case-detail-row">
+                  <span class="case-detail-label">化解方法</span>
+                  <span>${escapeHtml(item.resolution || '尚未記錄化解方法。')}</span>
+                </div>
+                <div class="case-detail-row">
+                  <span class="case-detail-label">可複製條件</span>
+                  <span>${escapeHtml(item.replicable_condition || '尚未記錄可複製條件。')}</span>
+                </div>
+                <div class="case-detail-row">
+                  <span class="case-detail-label">成效</span>
+                  ${expectedNote}
+                  <span>${escapeHtml(item.outcome || '成效資料待補充。')}</span>
+                </div>
+              </div>
+              <div class="case-body-fade" aria-hidden="true"></div>
+            </div>
+            <button class="case-toggle" type="button" data-case-toggle="${cardId}" aria-expanded="false">展開全文</button>
+          </article>
+        `;
+      }).join('');
+
+      renderCasePagination(filtered.length);
+      updateCaseBodyToggles();
+    }
+
+    function renderCasePagination(totalCount) {
+      const pagination = document.getElementById('casePagination');
+      if (!pagination) return;
+      const totalPages = Math.ceil(totalCount / CASES_PAGE_SIZE);
+      if (totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+      }
+
+      const pageButtons = Array.from({ length: totalPages }, (_, index) => {
+        const page = index + 1;
+        return `<button class="case-page-button ${page === currentCasePage ? 'active' : ''}" type="button" data-case-page="${page}" aria-current="${page === currentCasePage ? 'page' : 'false'}">${page}</button>`;
+      }).join('');
+
+      pagination.innerHTML = `
+        <button class="case-page-button" type="button" data-case-page="prev" ${currentCasePage === 1 ? 'disabled' : ''}>上一頁</button>
+        ${pageButtons}
+        <button class="case-page-button" type="button" data-case-page="next" ${currentCasePage === totalPages ? 'disabled' : ''}>下一頁</button>
+      `;
+
+      pagination.querySelectorAll('[data-case-page]').forEach(button => {
+        button.addEventListener('click', () => {
+          const target = button.dataset.casePage;
+          const nextPage = target === 'prev'
+            ? currentCasePage - 1
+            : target === 'next'
+              ? currentCasePage + 1
+              : Number(target);
+          if (!Number.isFinite(nextPage) || nextPage === currentCasePage) return;
+          currentCasePage = Math.min(Math.max(nextPage, 1), totalPages);
+          renderCases();
+          document.getElementById('cases')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    function updateCaseBodyToggles() {
+      document.querySelectorAll('[data-case-card]').forEach(card => {
+        const body = card.querySelector('[data-case-body]');
+        const toggle = card.querySelector('[data-case-toggle]');
+        if (!body || !toggle) return;
+        const canExpand = body.scrollHeight > body.clientHeight + 1;
+        card.classList.toggle('case-can-expand', canExpand);
+        if (!canExpand) {
+          body.classList.remove('expanded');
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.textContent = '展開全文';
+        }
+      });
+
+      document.querySelectorAll('[data-case-toggle]').forEach(button => {
+        button.addEventListener('click', () => {
+          const card = button.closest('[data-case-card]');
+          const body = card?.querySelector('[data-case-body]');
+          if (!card || !body) return;
+          const expanded = body.classList.toggle('expanded');
+          button.setAttribute('aria-expanded', String(expanded));
+          button.textContent = expanded ? '收合' : '展開全文';
+        });
+      });
+    }
+    async function loadCases() {
+      const count = document.getElementById('caseCount');
+      const grid = document.getElementById('caseGrid');
+      const pagination = document.getElementById('casePagination');
+      if (casesLoaded || casesLoading) return;
+      casesLoading = true;
+      if (pagination) pagination.innerHTML = '';
+      if (count) count.textContent = '載入中';
+      if (grid) grid.innerHTML = '<div class="case-empty">案例載入中...</div>';
+      try {
+        const res = await fetch('/api/cases');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        allCases = Array.isArray(data) ? data : [];
+        currentCasePage = 1;
+        casesLoaded = true;
+        renderCases();
+      } catch (err) {
+        console.error('Cases load error:', err);
+        allCases = [];
+        if (pagination) pagination.innerHTML = '';
+        if (count) count.textContent = '0 筆';
+        if (grid) grid.innerHTML = '<div class="case-empty">案例資料載入失敗，請稍後再試。</div>';
+      } finally {
+        casesLoading = false;
+      }
+    }
+    function setupCaseLazyLoad() {
+      [
+        ['caseTypeFilter', 'case_type'],
+        ['caseIndustryFilter', 'industry_code'],
+        ['casePainFilter', 'pain_point_domain'],
+      ].forEach(([id, key]) => {
+        const select = document.getElementById(id);
+        if (!select) return;
+        select.addEventListener('change', event => {
+          caseFilters[key] = event.target.value || '全部';
+          currentCasePage = 1;
+          renderCases();
+        });
+      });
+
+      const section = document.getElementById('cases');
+      const triggerIfHash = () => {
+        if (window.location.hash === '#cases') loadCases();
+      };
+      document.querySelector('a[href="#cases"]')?.addEventListener('click', () => loadCases());
+      window.addEventListener('hashchange', triggerIfHash);
+
+      if ('IntersectionObserver' in window && section) {
+        const observer = new IntersectionObserver(entries => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            loadCases();
+            observer.disconnect();
+          }
+        }, { rootMargin: '160px' });
+        observer.observe(section);
+      }
+      triggerIfHash();
+    }
+    const SOURCE_BADGE_COLORS = {
+      '農業部':    { bg: '#EAF3DE', color: '#27500A' },
+      '中企署':    { bg: '#E6F1FB', color: '#0C447C' },
+      '產發署':    { bg: '#FAEEDA', color: '#633806' },
+      '商業署':    { bg: '#FBEAF0', color: '#72243E' },
+      '軟體採購網': { bg: '#EEEDFE', color: '#3C3489' },
+      '新創嚴選':  { bg: '#E1F5EE', color: '#085041' },
+      '自有方案':  { bg: '#F1EFE8', color: '#444441' },
+    };
+    const SOURCE_BADGE_DEFAULT = { bg: '#F1EFE8', color: '#444441' };
+
+    function renderSourceBadge(source) {
+      const name = String(source || '').trim();
+      if (!name) return '';
+      const c = SOURCE_BADGE_COLORS[name] || SOURCE_BADGE_DEFAULT;
+      return `<span class="update-item-source" style="background:${c.bg};color:${c.color};">${escapeHtml(name)}</span>`;
+    }
+    function formatRecentTime(value) {
+      const created = new Date(value);
+      const daysAgo = Number.isFinite(created.getTime())
+        ? Math.max(0, Math.floor((Date.now() - created) / (1000 * 60 * 60 * 24)))
+        : null;
+      if (daysAgo === null) return '--';
+      if (daysAgo === 0) return '今天';
+      return daysAgo === 1 ? '1 天前' : `${daysAgo} 天前`;
+    }
+
+    function renderRecentTypeBadge(type) {
+      const isCase = type === 'case';
+      return `<span class="recent-item-type ${isCase ? 'case' : 'solution'}">${isCase ? '案例' : '方案'}</span>`;
+    }
+
+    function updateRecentActivity(data) {
+      document.getElementById('newCasesThisWeek').textContent = `+${data.newCasesThisWeek || 0}`;
+      document.getElementById('caseTotal').textContent = formatNumber(data.caseTotal || 0);
+      document.getElementById('newThisWeek').textContent = `+${data.newThisWeek || 0}`;
+      document.getElementById('recentSolutionTotal').textContent = formatNumber(data.total || 0);
+      document.getElementById('newCompaniesThisWeek').textContent = `+${data.newCompaniesThisWeek || 0}`;
+      document.getElementById('recentCompanyTotal').textContent = formatNumber(data.companyTotal || 0);
+
+      const m = data.maintenance;
+      const solEl = document.getElementById('maintSolutionCount');
+      const comEl = document.getElementById('maintCompanyCount');
+      const maintList = document.getElementById('maintList');
+      if (!m) {
+        solEl.textContent = '—';
+        comEl.textContent = '—';
+        maintList.textContent = '';
+        const unavailable = document.createElement('div');
+        unavailable.className = 'update-item';
+        const unavailableText = document.createElement('span');
+        unavailableText.className = 'update-item-company';
+        unavailableText.textContent = '資料維護紀錄暫時無法取得';
+        unavailable.appendChild(unavailableText);
+        maintList.appendChild(unavailable);
+      } else {
+        solEl.textContent = formatNumber(m.totals.solutions || 0);
+        comEl.textContent = formatNumber(m.totals.companies || 0);
+        maintList.textContent = '';
+        const unit = (kind) => (kind === 'company' ? '家' : '筆');
+        const items = (m.items || []).slice(0, 5);
+        if (!items.length) {
+          const empty = document.createElement('div');
+          empty.className = 'update-item';
+          const emptyText = document.createElement('span');
+          emptyText.className = 'update-item-company';
+          emptyText.textContent = '近 7 天沒有資料維護紀錄';
+          empty.appendChild(emptyText);
+          maintList.appendChild(empty);
+        }
+        items.forEach(it => {
+          const row = document.createElement('div');
+          row.className = 'update-item';
+          const main = document.createElement('div');
+          main.className = 'update-item-main';
+          const name = document.createElement('span');
+          name.className = 'update-item-name';
+          name.textContent = `${it.label}　${formatNumber(it.count)} ${unit(it.kind)}`;
+          main.appendChild(name);
+          const meta = document.createElement('div');
+          meta.className = 'update-item-meta';
+          const time = document.createElement('span');
+          time.className = 'update-item-time';
+          const mmdd = it.date.slice(5).replace('-', '/');
+          time.textContent = mmdd;
+          meta.appendChild(time);
+          row.append(main, meta);
+          maintList.appendChild(row);
+        });
+      }
+
+      const list = document.getElementById('latest5List');
+      const items = data.recentItems || data.latest5 || [];
+      if (!items.length) {
+        list.innerHTML = '<div class="update-item"><span class="update-item-company">尚無近期更新資料</span></div>';
+        return;
+      }
+
+      list.innerHTML = items.map(item => {
+        const isCase = item.type === 'case';
+        const secondaryText = isCase
+          ? '真實輔導案例'
+          : (item.company || '');
+        return `
+          <div class="update-item">
+            <div class="update-item-main">
+              <div class="update-item-name-row">
+                ${renderRecentTypeBadge(item.type)}
+                ${!isCase ? renderSourceBadge(item.dataSource) : ''}
+                <span class="update-item-name ${!isCase && isMissingSolutionName(item.name) ? "sf-name-missing" : ""}">${escapeHtml(isCase ? item.name : displaySolutionName(item.name))}</span>
+              </div>
+              <span class="update-item-company">${escapeHtml(secondaryText)}</span>
+            </div>
+            <div class="update-item-meta">
+              ${!isCase && item.category ? `<span class="update-item-cat">${escapeHtml(item.category)}</span>` : ''}
+              <span class="update-item-time">${formatRecentTime(item.createdTime)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStars(score) {
+      const value = Number(score);
+      if (!Number.isFinite(value)) return '<span class="empty-stars">☆☆☆☆☆</span><span class="muted"> 評分建置中</span>';
+      const bounded = Math.max(0, Math.min(5, value));
+      const full = Math.floor(bounded);
+      const half = bounded - full >= 0.5 ? 1 : 0;
+      const empty = Math.max(0, 5 - full - half);
+      return `<span class="stars">${'★'.repeat(full)}${half ? '⯨' : ''}</span><span class="empty-stars">${'★'.repeat(empty)}</span><span class="muted"> ${bounded.toFixed(1)}</span>`;
+    }
+
+    function renderCategories() {
+      const max = Math.max(...categories.map(item => item.count));
+      const grid = document.getElementById('categoryGrid');
+      if (!grid) return;
+      grid.innerHTML = categories.map((item, index) => `
+        <button class="card category-card ${activeCategory === index ? 'active' : ''}" data-index="${index}" type="button">
+          <span class="category-icon">${item.icon}</span>
+          <div class="category-title">${escapeHtml(item.name)}</div>
+          <div class="category-count">${formatNumber(item.count)} 筆</div>
+          <p class="category-desc">${escapeHtml(item.desc)}</p>
+          <div class="category-bar"><span style="width:${Math.round(item.count / max * 100)}%"></span></div>
+        </button>
+      `).join('');
+      grid.querySelectorAll('button').forEach(button => {
+        button.addEventListener('click', () => toggleCategory(Number(button.dataset.index)));
+      });
+    }
+
+    function toggleCategory(index) {
+      activeCategory = activeCategory === index ? null : index;
+      renderCategories();
+      renderCategoryPanel();
+    }
+
+    function renderCategoryPanel() {
+      const panel = document.getElementById('categoryPanel');
+      if (!panel) return;
+      if (activeCategory === null) {
+        panel.classList.add('hidden');
+        panel.innerHTML = '';
+        return;
+      }
+
+      const item = categories[activeCategory];
+      const detail = catDetail[item.name] || {};
+      const total = categories.reduce((sum, entry) => sum + entry.count, 0);
+      const pct = (item.count / total * 100).toFixed(1);
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h2>${item.icon} ${escapeHtml(item.name)}</h2>
+            <p class="section-note">來源機構：${escapeHtml(item.source)} · 方案占比 ${pct}%</p>
+          </div>
+          <button class="chip" id="closeCategory" type="button">關閉</button>
+        </div>
+        <div class="panel-grid">
+          <div class="metric"><strong>${formatNumber(item.count)}</strong><span>方案數</span></div>
+          <div class="metric"><strong>${escapeHtml(item.source)}</strong><span>來源</span></div>
+          <div class="metric"><strong>${pct}%</strong><span>占比</span></div>
+        </div>
+        <div class="tags">${item.tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}</div>
+        <div class="detail-block">
+          <span class="detail-label">適用對象</span>
+          <p class="detail-text">${escapeHtml(detail.target || '依實際產業需求判斷。')}</p>
+        </div>
+        <div class="detail-block">
+          <span class="detail-label">常見痛點</span>
+          <p class="detail-text">${escapeHtml(detail.pain || '需求仍需訪談確認。')}</p>
+        </div>
+        <div class="detail-block">
+          <span class="detail-label">顧問溝通切入點</span>
+          <p class="detail-text">${escapeHtml(detail.talk || '先確認流程、資料與預算，再篩選方案。')}</p>
+        </div>
+        <div class="detail-block">
+          <span class="detail-label">風險提醒</span>
+          <p class="detail-text">${escapeHtml(detail.risk || '需確認供應商維運能力與導入條件。')}</p>
+        </div>
+        <p class="detail-pitch">${escapeHtml(detail.pitch || item.desc)}</p>
+      `;
+      document.getElementById('closeCategory').addEventListener('click', () => toggleCategory(activeCategory));
+    }
+
+    function renderBar(canvasId, entries, options = {}) {
+      const labels = entries.map(item => item[0]);
+      const values = entries.map(item => item[1]);
+      return new Chart(document.getElementById(canvasId), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: options.label || '方案數量',
+            data: values,
+            backgroundColor: options.colors || CHART_COLORS,
+            borderRadius: 6,
+            maxBarThickness: 34,
+          }],
+        },
+        options: {
+          indexAxis: options.horizontal ? 'y' : 'x',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: context => {
+                  const value = context.parsed.y ?? context.parsed.x ?? 0;
+                  const label = context.dataset.label || '方案數量';
+                  return `${label}：${formatNumber(value)} 筆`;
+                },
+              },
+            },
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#eef2f7' } },
+            y: { grid: { display: false } },
+          },
+        },
+      });
+    }
+
+    function renderPie(canvasId, entries) {
+      return new Chart(document.getElementById(canvasId), {
+        type: 'pie',
+        data: {
+          labels: entries.map(item => item[0]),
+          datasets: [{
+            data: entries.map(item => item[1]),
+            backgroundColor: CHART_COLORS,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: { callbacks: { label: context => `${context.label}: ${formatNumber(context.parsed)}` } },
+          },
+        },
+      });
+    }
+
+    function colorFor(company) {
+      if (company.is_startup && company.has_award) return { bg: '#FAECE7', border: '#993C1D', text: '#712B13' };
+      if (company.has_award) return { bg: '#FAEEDA', border: '#BA7517', text: '#633806' };
+      if (company.is_startup) return { bg: '#E1F5EE', border: '#0F6E56', text: '#085041' };
+      return { bg: '#E6F1FB', border: '#185FA5', text: '#0C447C' };
+    }
+
+    function fallbackCompanies() {
+      const industries = ['資訊服務', 'AI工具', 'ERP', '資安', '零售電商', '醫療照護', '物流服務'];
+      return Array.from({ length: 50 }, (_, index) => {
+        const n = index + 1;
+        return {
+          id: `fallback-${n}`,
+          name: `示範科技${String(n).padStart(2, '0')}股份有限公司`,
+          is_startup: n % 5 === 0,
+          has_award: n % 7 === 0,
+          award_count: n % 7 === 0 ? (n % 3) + 1 : 0,
+          solution_count: 2 + (n * 3) % 24,
+          contact_count: n % 4,
+          avg_score: n % 3 === 0 ? null : Number((3.4 + (n % 12) / 10).toFixed(1)),
+          industry: industries[n % industries.length],
+          city: ['台北', '新北', '台中', '高雄', '桃園'][n % 5],
+          est_year: 2010 + (n % 14),
+          tags: [industries[n % industries.length]].filter(Boolean),
+        };
+      });
+    }
+
+    async function loadCompanies() {
+      try {
+        const res = await fetch('/api/companies');
+        if (!res.ok) throw new Error('companies failed');
+        const data = await res.json();
+        allCompanies = Array.isArray(data) && data.length ? data : fallbackCompanies();
+      } catch {
+        allCompanies = fallbackCompanies();
+      }
+      renderFilters();
+      renderBubbles();
+    }
+
+    function renderFilters() {
+      const typeItems = [['all', '全部'], ['startup', '新創'], ['award', '得獎'], ['large', '規模前30']];
+      const serviceItems = [['ai', 'AI工具'], ['erp', 'ERP'], ['sec', '資安']];
+      const typeFilters = document.getElementById('typeFilters');
+      const serviceFilters = document.getElementById('serviceFilters');
+      if (!typeFilters || !serviceFilters) return;
+
+      typeFilters.innerHTML = typeItems.map(([key, label]) => `
+        <button class="chip ${activeType === key ? 'active' : ''}" data-type="${key}" type="button">${label}</button>
+      `).join('');
+      serviceFilters.innerHTML = serviceItems.map(([key, label]) => `
+        <button class="chip ${activeService === key ? 'active' : ''}" data-service="${key}" type="button">${label}</button>
+      `).join('');
+      document.querySelectorAll('[data-type]').forEach(button => {
+        button.addEventListener('click', () => {
+          activeType = button.dataset.type;
+          selectedCompany = null;
+          renderFilters();
+          renderBubbles();
+        });
+      });
+      document.querySelectorAll('[data-service]').forEach(button => {
+        button.addEventListener('click', () => {
+          activeService = activeService === button.dataset.service ? null : button.dataset.service;
+          selectedCompany = null;
+          renderFilters();
+          renderBubbles();
+        });
+      });
+    }
+
+    function filteredCompanies() {
+      return allCompanies.filter(company => {
+        if (activeType === 'startup' && !company.is_startup) return false;
+        if (activeType === 'award' && !company.has_award) return false;
+        if (activeType === 'large' && Number(company.solution_count || 0) < 15) return false;
+        if (activeService) {
+          const wanted = activeService === 'ai' ? 'AI工具' : activeService === 'erp' ? 'ERP' : '資安';
+          if (!Array.isArray(company.tags) || !company.tags.includes(wanted)) return false;
+        }
+        return true;
+      });
+    }
+
+    function placeBubbles(items, width, height) {
+      const placed = [];
+      items.forEach((company, index) => {
+        const radius = Math.max(18, Math.min(48, 14 + Number(company.solution_count || 0) * 1.1));
+        let x = radius + 8;
+        let y = radius + 8;
+        let ok = false;
+        for (let attempt = 0; attempt < 260 && !ok; attempt += 1) {
+          const seed = (index + 1) * (attempt + 3);
+          x = radius + 8 + ((Math.sin(seed * 12.9898) * 43758.5453) % 1 + 1) % 1 * Math.max(1, width - radius * 2 - 16);
+          y = radius + 8 + ((Math.sin(seed * 78.233) * 24634.6345) % 1 + 1) % 1 * Math.max(1, height - radius * 2 - 16);
+          ok = placed.every(item => Math.hypot(item.x - x, item.y - y) > item.radius + radius + 8);
+        }
+        placed.push({ company, radius, x, y });
+      });
+      return placed;
+    }
+
+    function renderBubbles() {
+      const stage = document.getElementById('bubbleStage');
+      const card = document.getElementById('companyCard');
+      if (!stage || !card) return;
+      const filtered = filteredCompanies().sort((a, b) => Number(b.solution_count || 0) - Number(a.solution_count || 0));
+      const filteredCount = filtered.length;
+      const displayCount = Math.min(filteredCount, COMPANY_DISPLAY_LIMIT);
+      const items = filtered.slice(0, COMPANY_DISPLAY_LIMIT);
+      document.getElementById('companyCount').textContent = `目前顯示 ${displayCount} / 統計 ${filteredCount}`;
+      card.classList.toggle('hidden', !selectedCompany);
+      const width = stage.clientWidth || 860;
+      const height = stage.clientHeight || 440;
+      const placed = placeBubbles(items, width, height);
+      stage.innerHTML = placed.map(({ company, radius, x, y }) => {
+        const color = colorFor(company);
+        const showText = radius >= 30;
+        const name = String(company.name || '未命名業者');
+        const label = name.length > 4 ? `${name.slice(0, 4)}…` : name;
+        const selected = selectedCompany && selectedCompany.id === company.id;
+        const dimmed = selectedCompany && !selected;
+        return `
+          <button class="bubble ${selected ? 'selected' : ''} ${dimmed ? 'dimmed' : ''}"
+            data-id="${escapeHtml(company.id)}"
+            title="${escapeHtml(name)} · ${formatNumber(company.solution_count || 0)} 個方案"
+            style="width:${radius * 2}px;height:${radius * 2}px;left:${x - radius}px;top:${y - radius}px;background:${color.bg};border-color:${color.border};color:${color.text};">
+            ${showText ? escapeHtml(label) : ''}
+          </button>
+        `;
+      }).join('');
+      stage.querySelectorAll('.bubble').forEach(button => {
+        button.addEventListener('click', () => {
+          selectedCompany = items.find(item => String(item.id) === button.dataset.id);
+          renderBubbles();
+          renderCompanyCard();
+          clearTimeout(dimTimer);
+          dimTimer = setTimeout(() => {
+            if (selectedCompany) {
+              selectedCompany = null;
+              renderBubbles();
+              renderCompanyCard();
+            }
+          }, 3000);
+        });
+      });
+      renderCompanyCard();
+    }
+
+    function renderCompanyCard() {
+      const card = document.getElementById('companyCard');
+      if (!card) return;
+      if (!selectedCompany) {
+        card.classList.add('hidden');
+        card.innerHTML = '';
+        return;
+      }
+
+      const company = selectedCompany;
+      const color = colorFor(company);
+      const typeText = company.is_startup ? '新創' : '一般業者';
+      const name = String(company.name || '未命名業者');
+      card.classList.remove('hidden');
+      card.innerHTML = `
+        <div class="section-head">
+          <div class="company-head">
+            <div class="avatar" style="background:${color.bg};border-color:${color.border};color:${color.text};">${escapeHtml(name.slice(0, 2))}</div>
+            <div>
+              <h3>${escapeHtml(name)}</h3>
+              <p class="company-meta">${escapeHtml(company.industry || '資訊服務')} / ${escapeHtml(company.city || '未填城市')} / ${escapeHtml(company.est_year || '未填年份')} / ${typeText}</p>
+            </div>
+          </div>
+          <button class="chip" id="closeCompany" type="button">關閉</button>
+        </div>
+        <div class="tags">
+          ${company.is_startup ? '<span class="badge">新創</span>' : ''}
+          ${company.has_award ? `<span class="badge">得獎 ${formatNumber(company.award_count || 0)} 項</span>` : ''}
+          ${(company.tags || []).map(tag => `<span class="badge">${escapeHtml(tag)}</span>`).join('')}
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><strong>${formatNumber(company.solution_count || 0)}</strong><span>收錄方案數</span></div>
+          <div class="metric"><strong>${formatNumber(company.contact_count || 0)}</strong><span>聯絡人數</span></div>
+          <div class="metric"><strong>${formatNumber(company.award_count || 0)}</strong><span>得獎紀錄</span></div>
+        </div>
+        ${company.avg_score !== null && company.avg_score !== undefined
+          ? `<div class="avg-score-row"><strong>旗下方案平均評分：</strong>${renderStars(company.avg_score)} <span class="muted">（共 ${formatNumber(company.solution_count || 0)} 筆）</span></div>`
+          : '<div class="avg-score-row muted">評分建置中</div>'}
+      `;
+      document.getElementById('closeCompany').addEventListener('click', () => {
+        selectedCompany = null;
+        clearTimeout(dimTimer);
+        renderBubbles();
+      });
+    }
+
+    const crossFields = {
+      program_type: { label: '方案來源', get: item => item.p },
+      industry_category: { label: '方案類別', get: item => item.cat },
+      price_tier: { label: '費用級距', get: item => item.pt },
+      has_ai: { label: '是否 AI', get: item => item.ai ? '有 AI' : '無 AI' },
+      region: { label: '服務地區', get: item => item.r },
+    };
+    let crossRows = [];
+    let crossChart = null;
+
+    function normalizeCrossValue(value) {
+      const normalized = String(value ?? '').trim();
+      return normalized || '未分類';
+    }
+
+    function getCrossValue(item, field) {
+      const config = crossFields[field];
+      if (!config) return '未分類';
+      return normalizeCrossValue(config.get(item));
+    }
+
+    function setCrossLoading(isLoading) {
+      const loading = document.getElementById('crossLoading');
+      if (loading) loading.style.display = isLoading ? 'block' : 'none';
+    }
+
+    function destroyCrossChart() {
+      if (crossChart) {
+        crossChart.destroy();
+        crossChart = null;
+      }
+    }
+
+    function renderCrossChart() {
+      const primary = document.getElementById('crossPrimary').value;
+      const secondary = document.getElementById('crossSecondary').value;
+      const canvas = document.getElementById('crossChart');
+      destroyCrossChart();
+
+      if (!secondary) {
+        const counts = {};
+        crossRows.forEach(item => {
+          const key = getCrossValue(item, primary);
+          counts[key] = (counts[key] || 0) + 1;
+        });
+        const entries = toEntries(counts);
+        crossChart = new Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels: entries.map(item => item[0]),
+            datasets: [{
+              label: '方案數量',
+              data: entries.map(item => item[1]),
+              backgroundColor: TEAL,
+              borderRadius: 6,
+              maxBarThickness: 34,
+            }],
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: context => `方案數量: ${formatNumber(context.parsed.x)}` } },
+            },
+            scales: {
+              x: { beginAtZero: true, grid: { color: '#eef2f7' }, stacked: false },
+              y: { grid: { display: false }, stacked: false },
+            },
+          },
+        });
+        return;
+      }
+
+      const grouped = {};
+      const secondaryValues = new Set();
+      crossRows.forEach(item => {
+        const primaryKey = getCrossValue(item, primary);
+        const secondaryKey = getCrossValue(item, secondary);
+        if (!grouped[primaryKey]) grouped[primaryKey] = {};
+        grouped[primaryKey][secondaryKey] = (grouped[primaryKey][secondaryKey] || 0) + 1;
+        secondaryValues.add(secondaryKey);
+      });
+
+      const labels = Object.entries(grouped)
+        .sort((a, b) => {
+          const totalA = Object.values(a[1]).reduce((sum, value) => sum + value, 0);
+          const totalB = Object.values(b[1]).reduce((sum, value) => sum + value, 0);
+          return totalB - totalA;
+        })
+        .map(item => item[0]);
+      const series = Array.from(secondaryValues).sort();
+      const datasets = series.map((key, index) => ({
+        label: key,
+        data: labels.map(label => grouped[label][key] || 0),
+        backgroundColor: CHART_COLORS[index % CHART_COLORS.length],
+        borderRadius: 4,
+        maxBarThickness: 34,
+      }));
+
+      crossChart = new Chart(canvas, {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: { callbacks: { label: context => `${context.dataset.label}: ${formatNumber(context.parsed.y)}` } },
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { beginAtZero: true, stacked: true, grid: { color: '#eef2f7' } },
+          },
+        },
+      });
+    }
+
+    function updateCrossChart() {
+      setCrossLoading(true);
+      window.requestAnimationFrame(() => {
+        renderCrossChart();
+        setCrossLoading(false);
+      });
+    }
+
+    async function loadCrossAnalysis() {
+      setCrossLoading(true);
+      try {
+        const response = await fetch('/api/solutions');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        crossRows = Array.isArray(data) ? data : (data.records || []);
+        renderCrossChart();
+        document.getElementById('crossPrimary').addEventListener('change', updateCrossChart);
+        document.getElementById('crossSecondary').addEventListener('change', updateCrossChart);
+      } finally {
+        setCrossLoading(false);
+      }
+    }
+
+    const quadrantPlugin = {
+      id: 'competitionQuadrants',
+      beforeDraw(chart) {
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea || !scales.x || !scales.y) return;
+        const { left, right, top, bottom } = chartArea;
+        const xMid = scales.x.getPixelForValue(COMPETITION_X_MID);
+        const yMid = scales.y.getPixelForValue(COMPETITION_Y_MID);
+        ctx.save();
+        ctx.fillStyle = 'rgba(220,38,38,0.06)';
+        ctx.fillRect(xMid, top, right - xMid, yMid - top);
+        ctx.fillStyle = 'rgba(245,158,11,0.06)';
+        ctx.fillRect(left, top, xMid - left, yMid - top);
+        ctx.fillStyle = 'rgba(124,58,237,0.06)';
+        ctx.fillRect(xMid, yMid, right - xMid, bottom - yMid);
+        ctx.fillStyle = 'rgba(37,99,235,0.06)';
+        ctx.fillRect(left, yMid, xMid - left, bottom - yMid);
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(0,0,0,0.24)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(xMid, top);
+        ctx.lineTo(xMid, bottom);
+        ctx.moveTo(left, yMid);
+        ctx.lineTo(right, yMid);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(16,37,58,0.62)';
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.textBaseline = 'top';
+        ctx.fillText('成長競爭者', left + 10, top + 10);
+        ctx.fillText('主戰場領導者', xMid + 10, top + 10);
+        ctx.fillText('藍海探索者', left + 10, yMid + 10);
+        ctx.fillText('利基深耕者', xMid + 10, yMid + 10);
+        ctx.restore();
+      },
+      afterDatasetsDraw(chart) {
+        const { ctx, chartArea } = chart;
+        ctx.save();
+        ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+        ctx.textBaseline = 'middle';
+        chart.data.datasets.forEach((dataset, datasetIndex) => {
+          const point = chart.getDatasetMeta(datasetIndex).data[0];
+          if (!point) return;
+          const props = point.getProps(['x', 'y', 'options'], true);
+          const labelX = Math.min(props.x + (props.options.radius || 8) + 6, chartArea.right - 58);
+          const labelY = Math.max(chartArea.top + 8, Math.min(props.y, chartArea.bottom - 8));
+          ctx.fillStyle = dataset.borderColor;
+          ctx.fillText(dataset.label, labelX, labelY);
+        });
+        ctx.restore();
+      },
+    };
+
+    function drawCompetitionFallback(canvas) {
+      const box = canvas.parentElement.getBoundingClientRect();
+      const width = Math.max(680, Math.floor(box.width || 900));
+      const height = Math.max(360, Math.floor(box.height || 460));
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      const padding = { top: 46, right: 70, bottom: 56, left: 58 };
+      const area = {
+        left: padding.left,
+        right: width - padding.right,
+        top: padding.top,
+        bottom: height - padding.bottom,
+      };
+      const xFor = value => area.left + (value / 720) * (area.right - area.left);
+      const yFor = value => area.bottom - (value / 0.85) * (area.bottom - area.top);
+      const xMid = xFor(COMPETITION_X_MID);
+      const yMid = yFor(COMPETITION_Y_MID);
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = 'rgba(220,38,38,0.06)';
+      ctx.fillRect(xMid, area.top, area.right - xMid, yMid - area.top);
+      ctx.fillStyle = 'rgba(245,158,11,0.06)';
+      ctx.fillRect(area.left, area.top, xMid - area.left, yMid - area.top);
+      ctx.fillStyle = 'rgba(124,58,237,0.06)';
+      ctx.fillRect(xMid, yMid, area.right - xMid, area.bottom - yMid);
+      ctx.fillStyle = 'rgba(37,99,235,0.06)';
+      ctx.fillRect(area.left, yMid, xMid - area.left, area.bottom - yMid);
+
+      ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= 720; x += 120) {
+        const px = xFor(x);
+        ctx.beginPath();
+        ctx.moveTo(px, area.top);
+        ctx.lineTo(px, area.bottom);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= 0.8; y += 0.2) {
+        const py = yFor(y);
+        ctx.beginPath();
+        ctx.moveTo(area.left, py);
+        ctx.lineTo(area.right, py);
+        ctx.stroke();
+      }
+
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(0,0,0,0.24)';
+      ctx.beginPath();
+      ctx.moveTo(xMid, area.top);
+      ctx.lineTo(xMid, area.bottom);
+      ctx.moveTo(area.left, yMid);
+      ctx.lineTo(area.right, yMid);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = 'rgba(16,37,58,0.62)';
+      ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+      ctx.textBaseline = 'top';
+      ctx.fillText('成長競爭者', area.left + 10, area.top + 10);
+      ctx.fillText('主戰場領導者', xMid + 10, area.top + 10);
+      ctx.fillText('藍海探索者', area.left + 10, yMid + 10);
+      ctx.fillText('利基深耕者', xMid + 10, yMid + 10);
+
+      ctx.font = '11px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = '#667085';
+      ctx.textAlign = 'center';
+      ctx.fillText('市場規模（方案數）', (area.left + area.right) / 2, height - 16);
+      ctx.save();
+      ctx.translate(18, (area.top + area.bottom) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('競爭密度 ↑', 0, 0);
+      ctx.restore();
+
+      COMPETITION_DATA.forEach(item => {
+        const color = ZONE_COLOR[item.zone] || ZONE_COLOR.blue;
+        const x = xFor(item.sol);
+        const y = yFor(item.co / item.sol);
+        const radius = Math.max(8, Math.min(28, item.sol / 28));
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = color.bg;
+        ctx.strokeStyle = color.bd;
+        ctx.lineWidth = 2;
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = color.bd;
+        ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.label, Math.min(x + radius + 6, area.right - 58), Math.max(area.top + 8, Math.min(y, area.bottom - 8)));
+      });
+    }
+
+    function renderCompetitionGrid() {
+      const canvas = document.getElementById('competitionGrid');
+      if (!canvas) return;
+      if (typeof Chart === 'undefined') {
+        drawCompetitionFallback(canvas);
+        return;
+      }
+      if (competitionChart) {
+        competitionChart.destroy();
+      }
+      const datasets = COMPETITION_DATA.map(item => {
+        const color = ZONE_COLOR[item.zone] || ZONE_COLOR.blue;
+        return {
+          label: item.label,
+          data: [{ x: item.sol, y: item.co / item.sol, r: Math.max(8, Math.min(28, item.sol / 28)) }],
+          backgroundColor: color.bg,
+          borderColor: color.bd,
+          borderWidth: 2,
+          hoverBorderWidth: 3,
+          _sol: item.sol,
+          _co: item.co,
+        };
+      });
+      competitionChart = new Chart(canvas, {
+        type: 'bubble',
+        data: { datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 30, right: 40, bottom: 10, left: 10 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: ctx => [ctx[0].dataset.label],
+                label: ctx => [
+                  `方案數：${formatNumber(ctx.dataset._sol)} 筆`,
+                  `公司數：${formatNumber(ctx.dataset._co)} 家`,
+                  `競爭密度：${(ctx.dataset._co / ctx.dataset._sol * 100).toFixed(0)}%`,
+                ],
+              },
+            },
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 720,
+              title: { display: true, text: '市場規模（方案數）', font: { size: 11 } },
+              grid: { color: 'rgba(0,0,0,0.08)' },
+            },
+            y: {
+              min: 0,
+              max: 0.85,
+              title: { display: true, text: '競爭密度 ↑', font: { size: 11 } },
+              ticks: { callback: value => `${(value * 100).toFixed(0)}%` },
+              grid: { color: 'rgba(0,0,0,0.08)' },
+            },
+          },
+        },
+        plugins: [quadrantPlugin],
+      });
+    }
+
+    const cityNameMap = {
+      'Taipei City': '台北市',
+      'New Taipei City': '新北市',
+      'Taichung City': '台中市',
+      'Tainan City': '台南市',
+      'Kaohsiung City': '高雄市',
+      'Taoyuan City': '桃園市',
+      'Hsinchu City': '新竹市',
+      'Hsinchu County': '新竹縣',
+      'Miaoli County': '苗栗縣',
+      'Changhua County': '彰化縣',
+      'Nantou County': '南投縣',
+      'Yunlin County': '雲林縣',
+      'Chiayi City': '嘉義市',
+      'Chiayi County': '嘉義縣',
+      'Pingtung County': '屏東縣',
+      'Yilan County': '宜蘭縣',
+      'Hualien County': '花蓮縣',
+      'Taitung County': '台東縣',
+      'Keelung City': '基隆市',
+      'Penghu County': '澎湖縣',
+      'Kinmen County': '金門縣',
+      'Lienchiang County': '連江縣',
+    };
+
+    function normalizeCityName(name) {
+      const normalized = String(name || '').trim().replace(/臺/g, '台');
+      return cityNameMap[normalized] || normalized;
+    }
+
+    function getCountyName(feature) {
+      const props = feature.properties || {};
+      return normalizeCityName(
+        props.name ||
+        props.NAME ||
+        props.Name ||
+        props.COUNTYNAME ||
+        props.COUNTYENG ||
+        props.C_Name ||
+        props.city ||
+        props.county
+      );
+    }
+
+    async function renderTaiwanMap(byCity) {
+      const mapWrap = document.querySelector('.map-wrap');
+      const svg = d3.select('#taiwanMap');
+      const tooltip = d3.select('#mapTooltip');
+      const width = mapWrap.clientWidth;
+      const height = mapWrap.clientHeight;
+      const geoUrl = 'https://raw.githubusercontent.com/codeforgermany/click_that_hood/main/public/data/taiwan.geojson';
+      const geojson = await d3.json(geoUrl);
+      const values = Object.values(byCity || {});
+      const maxValue = d3.max(values) || 0;
+      const safeMax = Math.max(maxValue, 1);
+      const color = d3.scaleLinear()
+        .domain([0, safeMax / 2, safeMax])
+        .range(['#E6F4F1', '#0BA08C', '#06564B']);
+      const outliers = ['金門縣', '連江縣', '澎湖縣'];
+      const mainlandFeatures = {
+        type: 'FeatureCollection',
+        features: (geojson.features || []).filter(feature => {
+          const name = getCountyName(feature);
+          return !outliers.includes(name);
+        }),
+      };
+      const projection = d3.geoMercator()
+        .fitExtent([[width * 0.1, 20], [width * 0.9, height - 20]], mainlandFeatures);
+      const path = d3.geoPath(projection);
+
+      document.getElementById('legendMax').textContent = formatNumber(maxValue);
+      svg.attr('viewBox', `0 0 ${width} ${height}`);
+      svg.selectAll('*').remove();
+
+      svg.selectAll('path')
+        .data(geojson.features || [])
+        .join('path')
+        .attr('class', 'county')
+        .attr('d', path)
+        .attr('fill', feature => {
+          const city = getCountyName(feature);
+          const count = byCity[city] || 0;
+          return count > 0 ? color(count) : MAP_NO_DATA;
+        })
+        .on('mousemove', (event, feature) => {
+          const city = getCountyName(feature);
+          const count = byCity[city] || 0;
+          tooltip
+            .style('display', 'block')
+            .style('left', `${event.offsetX}px`)
+            .style('top', `${event.offsetY}px`)
+            .text(`${city} ${formatNumber(count)} 家業者`);
+        })
+        .on('mouseleave', () => {
+          tooltip.style('display', 'none');
+        })
+        .on('click', (event, feature) => {
+          const city = getCountyName(feature);
+          window.location.href = `/?region=${encodeURIComponent(city)}`;
+        });
+    }
+
+    async function loadDashboard() {
+      const status = document.getElementById('status');
+      const error = document.getElementById('error');
+      try {
+        renderCategories();
+        renderCompetitionGrid();
+        await loadCompanies();
+        const response = await fetch('/api/stats');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        updateKpis(data);
+        updateRecentActivity(data);
+        renderBar('categoryChart', topWithOther(data.byCategory, 8), { horizontal: true, colors: CHART_COLORS });
+        renderPie('programChart', toEntries(data.byProgramType));
+        renderBar('priceTierChart', toEntries(data.byPriceTier), { colors: TEAL });
+        renderBar('regionChart', toEntries(data.byRegion), { horizontal: true, colors: TEAL });
+        await renderTaiwanMap(data.byCity || {});
+        await loadCrossAnalysis();
+        status.textContent = '已更新';
+      } catch (err) {
+        status.textContent = '載入失敗';
+        error.textContent = `儀表板資料載入失敗：${err.message}`;
+        error.style.display = 'block';
+      }
+    }
+
+    window.addEventListener('resize', () => renderBubbles());
+    setupCaseLazyLoad();
+    loadDashboard();
+  </script>
+  <script src="/global-nav.js"></script>
+</body>
+</html>

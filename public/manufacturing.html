@@ -1,0 +1,3052 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>AI 方案分析｜顧問智援</title>
+  <script src="/auth-gate.js"></script>
+  <script src="/solution-name.js"></script>
+  <link rel="stylesheet" href="/solution-name.css">
+  <script src="/company-avatar.js"></script>
+  <script src="/target-scale.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: 'var(--sf-accent-50)',
+              100: 'var(--sf-accent-100)',
+              200: 'var(--sf-accent-200)',
+              400: 'var(--sf-accent-400)',
+              500: 'var(--sf-accent-500)',
+              600: 'var(--sf-accent-600)',
+              700: 'var(--sf-accent-700)',
+              800: 'var(--sf-accent-800)',
+            },
+            'on-brand': 'var(--sf-on-accent)',
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    body { font-family: -apple-system, "Microsoft JhengHei", sans-serif; background: #f7faf9; color: #10253a; }
+    #global-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    .global-nav-brand { display: flex; align-items: center; gap: 10px; line-height: 1.25; }
+    .global-nav-logo { width: 36px; height: 36px; flex: 0 0 36px; display: flex; align-items: center; justify-content: center; }
+    .global-nav-kicker { font-size: 10px; color: #6b7280; letter-spacing: 0.1em; }
+    .global-nav-title { font-size: 14px; font-weight: 600; color: #111827; }
+    .global-nav-actions { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 8px; }
+    .global-nav-more { position: relative; }
+    .global-nav-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid var(--sf-accent-200);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--sf-accent-700);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .global-nav-toggle:hover,
+    .global-nav-toggle[aria-expanded="true"] { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .global-nav-toggle::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    .global-nav-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+    .global-nav-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 1;
+      box-sizing: border-box;
+      width: min(176px, calc(100vw - 32px));
+      padding: 6px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    .global-nav-menu[hidden] { display: none; }
+    .global-nav-link {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: var(--sf-accent-700);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .global-nav-link:hover,
+    .global-nav-link[aria-current="page"] { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .global-nav-toggle:focus-visible,
+    .global-nav-link:focus-visible { outline: 2px solid var(--sf-accent-400); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      #global-nav { padding-inline: 16px; }
+    }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06); }
+    .btn-primary { background: var(--sf-accent-500); color: var(--sf-on-accent); border-radius: 12px; font-weight: 900; padding: 11px 15px; transition: 0.16s; }
+    .btn-primary:hover { background: var(--sf-accent-600); }
+    .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; }
+    #agentInput:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; opacity: 0.5; }
+    .badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .badge-teal { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .badge-brand { background: var(--sf-accent-50); color: var(--sf-accent-800); border: 1px solid var(--sf-accent-200); }
+    .badge-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-slate { background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; }
+    .badge-indigo { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+    .badge-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .badge-violet { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+    .badge-muted { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+    .dropzone { border: 2px dashed var(--sf-accent-200); background: var(--sf-accent-50); border-radius: 16px; padding: 22px; text-align: center; cursor: pointer; transition: 0.16s; }
+    .dropzone.dragover { border-color: var(--sf-accent-400); background: var(--sf-accent-100); }
+    #dropzoneAssessment { border-color: var(--sf-accent-400); background: var(--sf-accent-50); }
+    #dropzoneAssessment.dragover { border-color: var(--sf-accent-400); background: var(--sf-accent-100); }
+    .dropzone-indigo { border: 2px dashed #818cf8; background: #eef2ff; border-radius: 16px; padding: 22px; text-align: center; cursor: pointer; transition: 0.16s; }
+    .dropzone-indigo.dragover { border-color: #6366f1; background: #e0e7ff; }
+    .upload-zone-wrap { position: relative; }
+    .upload-zone-wrap.upload-locked > label { opacity: 0.45; }
+    .upload-lock-overlay {
+      position: absolute; inset: 0; z-index: 20; display: none;
+      align-items: center; justify-content: center; padding: 16px;
+      border-radius: 16px; background: rgba(248, 250, 252, 0.58);
+      cursor: not-allowed;
+    }
+    .upload-zone-wrap.upload-locked .upload-lock-overlay { display: flex; }
+    .upload-lock-message {
+      opacity: 0; transform: translateY(4px);
+      max-width: 290px; padding: 9px 12px; border-radius: 10px;
+      background: #0f172a; color: #f8fafc;
+      font-size: 12px; line-height: 1.55; font-weight: 700; text-align: center;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      pointer-events: none;
+    }
+    .upload-lock-message.show { opacity: 1; transform: translateY(0); }
+    .agent-card { display: flex; flex-direction: column; }
+    .agent-card-fixed { flex-shrink: 0; }
+    .diagnosis-workspace { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+    .analysis-result-sticky {
+      background: var(--surface-2, #ffffff);
+    }
+    .chat-panel {
+      min-height: 220px;
+      max-height: min(360px, calc(100vh - 430px));
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .chat-message { display: flex; margin-bottom: 12px; }
+    .chat-message.assistant { justify-content: flex-start; }
+    .chat-message.user { justify-content: flex-end; }
+    .chat-bubble { max-width: 90%; border-radius: 16px; padding: 10px 12px; font-size: 14px; line-height: 1.55; }
+    .chat-message.assistant .chat-bubble { background: var(--sf-accent-50); color: #0f172a; border: 1px solid var(--sf-accent-200); border-bottom-left-radius: 6px; }
+    .chat-message.user .chat-bubble { background: var(--sf-accent-500); color: var(--sf-on-accent); border-bottom-right-radius: 6px; }
+    .option-chip { border: 1px solid #dbe3ea; border-radius: 999px; padding: 7px 10px; font-size: 12px; font-weight: 800; color: #334155; background: #ffffff; transition: 0.16s; }
+    .option-chip:hover { border-color: var(--sf-accent-400); color: var(--sf-accent-800); background: var(--sf-accent-50); }
+    .cat-tag { font-size: 13px; padding: 5px 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: #475569; cursor: pointer; transition: all .12s; font-weight: 800; }
+    .cat-tag:hover { border-color: var(--sf-accent-400); }
+    .cat-tag.active { background: var(--sf-accent-500); color: var(--sf-on-accent); border-color: var(--sf-accent-500); }
+    .info-tip { position: relative; display: inline-flex; align-items: center; }
+    .info-tip > .info-icon { color: #94a3b8; cursor: pointer; font-size: 14px; transition: color .15s; }
+    .info-tip:hover > .info-icon,
+    .info-tip:focus-within > .info-icon { color: var(--sf-accent-700); }
+    .info-tip > .info-bubble {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      width: 260px; background: #0f172a; color: #f8fafc;
+      font-size: 12px; line-height: 1.6; font-weight: 500;
+      padding: 10px 12px; border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(15,23,42,.25);
+      opacity: 0; visibility: hidden; transform: translateY(-4px);
+      transition: opacity .15s, transform .15s, visibility .15s;
+      z-index: 40; text-align: left;
+    }
+    .info-tip:hover > .info-bubble,
+    .info-tip:focus-within > .info-bubble { opacity: 1; visibility: visible; transform: translateY(0); }
+    .solution-card { border-radius: 0 0.75rem 0.75rem 0; cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease; }
+    .solution-card-official { border-left: 3px solid #1D9E75 !important; }
+    .solution-card-other { border-left: 3px solid #EF9F27 !important; }
+    .solution-card:hover { box-shadow: 0 16px 34px rgba(15, 23, 42, 0.12); transform: translateY(-2px); }
+    .solution-card.is-expanded { border-color: var(--sf-accent-400); box-shadow: 0 8px 24px color-mix(in srgb, var(--sf-accent-500) 8%, transparent); }
+    .run-btn-pulse { animation: runBtnPulse 0.72s ease-out 3; }
+    @keyframes runBtnPulse {
+      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sf-accent-500) 48%, transparent); transform: scale(1); }
+      48% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--sf-accent-500) 12%, transparent); transform: scale(1.03); }
+      100% { box-shadow: 0 0 0 16px transparent; transform: scale(1); }
+    }
+    .reference-case-card { border-left: 3px solid #185FA5; border-radius: 0 14px 14px 0; background: #ffffff; cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease; }
+    .reference-case-card:hover { box-shadow: 0 16px 34px rgba(15, 23, 42, 0.12); transform: translateY(-2px); }
+    .reference-case-card.is-expanded { border-color: #185FA5; box-shadow: 0 8px 24px rgba(24, 95, 165, 0.12); }
+    .reference-case-chip { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 900; }
+    .reference-case-chip.industry { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
+    .reference-case-chip.solution { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .reference-case-chip.size { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+    .reference-case-result-badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 900; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; }
+    .reference-case-media {
+      position: relative; width: 100%;
+      margin: 0 0 12px;
+    }
+    .reference-case-media-thumbs {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 6px;
+      height: 210px;
+    }
+    .reference-case-media-thumb {
+      position: relative; overflow: hidden; border-radius: 10px;
+      width: 100%; height: 100%;
+      padding: 0; cursor: zoom-in;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      transition: border-color .14s ease, box-shadow .14s ease, transform .14s ease;
+    }
+    .reference-case-media-thumb.primary {
+      grid-row: 1 / 3;
+    }
+    .reference-case-media-thumb:hover,
+    .reference-case-media-thumb:focus-visible {
+      border-color: #185FA5; box-shadow: 0 8px 18px rgba(24, 95, 165, 0.16);
+      transform: translateY(-1px); outline: none;
+    }
+    .reference-case-media-thumb img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .reference-case-media-caption {
+      color: #64748b; margin-top: 6px;
+      font-size: 11px; font-weight: 700; line-height: 1.45;
+    }
+    .reference-case-lightbox {
+      position: fixed; inset: 0; z-index: 200;
+      display: none; align-items: center; justify-content: center;
+      padding: 58px 20px 24px;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+    }
+    .reference-case-lightbox.is-open { display: flex; }
+    .reference-case-lightbox-panel {
+      position: relative; width: min(92vw, 760px);
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .reference-case-lightbox-image-wrap {
+      position: relative;
+      width: min(480px, 80vw);
+      height: min(480px, 60vh);
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 12px; overflow: hidden;
+      background: rgba(15, 23, 42, 0.82);
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.45);
+    }
+    .reference-case-lightbox-image {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+      padding: 16px;
+    }
+    .reference-case-lightbox-close {
+      position: fixed; top: 16px; right: 16px;
+      width: 40px; height: 40px; border-radius: 999px; border: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #ffffff; background: rgba(15, 23, 42, 0.72);
+      cursor: pointer;
+    }
+    .reference-case-lightbox-nav {
+      position: absolute; top: calc(50% - 42px);
+      width: 42px; height: 42px; border-radius: 999px; border: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #ffffff; background: rgba(15, 23, 42, 0.66);
+      cursor: pointer;
+    }
+    .reference-case-lightbox-nav:hover,
+    .reference-case-lightbox-close:hover { background: rgba(24, 95, 165, 0.9); }
+    .reference-case-lightbox-prev { left: max(20px, calc(50% - 310px)); }
+    .reference-case-lightbox-next { right: max(20px, calc(50% - 310px)); }
+    .reference-case-lightbox-strip {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      max-width: min(520px, 86vw);
+    }
+    .reference-case-lightbox-thumb {
+      position: relative; width: 62px; height: 62px; border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.38);
+      background: rgba(15, 23, 42, 0.7); overflow: hidden; padding: 0;
+      cursor: pointer;
+    }
+    .reference-case-lightbox-thumb.is-active { border-color: var(--sf-accent-400); }
+    .reference-case-lightbox-thumb img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .ref-case-detail { border: 0.5px solid var(--border, #e5e7eb); border-radius: 12px; margin-top: 8px; overflow: hidden; animation: inlineDetailIn 160ms ease-out; background: #ffffff; }
+    .ref-case-detail.no-animation { animation: none; }
+    .ref-case-detail-preview { position: relative; }
+    .ref-case-detail.is-locked { position: relative; }
+    .ref-case-detail.is-locked .ref-case-detail-preview { max-height: 132px; overflow: hidden; }
+    .ref-case-detail-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-bottom: 0.5px solid var(--border, #e5e7eb); }
+    .ref-case-detail-row-last { border-bottom: none; }
+    .ref-case-detail-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+    .ref-case-icon-diag { background: #E6F1FB; color: #185FA5; }
+    .ref-case-icon-resist { background: #FAEEDA; color: #633806; }
+    .ref-case-icon-resolve { background: #EAF3DE; color: #27500A; }
+    .ref-case-icon-replic { background: #EEEDFE; color: #3C3489; }
+    .ref-case-detail-label { font-size: 11px; font-weight: 500; color: var(--text-muted, #888780); margin-bottom: 3px; }
+    .ref-case-detail-text { font-size: 13px; color: var(--text-secondary, #5f5e5a); line-height: 1.65; word-break: break-word; overflow-wrap: break-word; }
+    .reference-case-fade-mask {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 120px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.92) 62%, rgba(255,255,255,1) 100%);
+      pointer-events: none;
+    }
+    .ref-case-subscribe-cta {
+      width: auto; min-width: min(360px, calc(100% - 32px)); max-width: calc(100% - 32px); margin: -48px auto 14px;
+      position: relative; z-index: 2;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.98);
+      color: #334155; cursor: pointer; text-align: left;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+      transition: background .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease;
+    }
+    .ref-case-subscribe-cta:hover { background: #f8fafc; color: #0f172a; box-shadow: 0 18px 36px rgba(15, 23, 42, 0.16); transform: translateY(-1px); }
+    .ref-case-subscribe-cta-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .ref-case-subscribe-lock {
+      width: 28px; height: 28px; flex: 0 0 auto;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 999px; background: var(--sf-accent-500); color: var(--sf-on-accent);
+      box-shadow: 0 8px 18px color-mix(in srgb, var(--sf-accent-500) 22%, transparent);
+    }
+    .ref-case-subscribe-title { display: block; font-size: 13px; font-weight: 900; line-height: 1.4; }
+    .ref-case-subscribe-note { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: #64748b; line-height: 1.45; }
+    .subscription-toast {
+      position: fixed; right: 24px; bottom: 24px; z-index: 1200;
+      width: min(360px, calc(100vw - 32px)); display: flex; align-items: flex-start; gap: 12px;
+      padding: 14px 16px; border-radius: 16px;
+      background: #0f172a; color: #f8fafc;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.24);
+      opacity: 0; visibility: hidden; transform: translateY(12px);
+      transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+    }
+    .subscription-toast.show { opacity: 1; visibility: visible; transform: translateY(0); }
+    .subscription-toast-icon {
+      width: 30px; height: 30px; flex: 0 0 auto;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 999px; background: rgba(245, 158, 11, 0.18); color: #fbbf24;
+    }
+    .subscription-toast-title { font-size: 13px; font-weight: 900; margin-bottom: 3px; }
+    .subscription-toast-text { font-size: 12px; line-height: 1.6; color: #cbd5e1; }
+    .subscription-toast-close {
+      margin-left: auto; border: none; background: transparent; color: #94a3b8;
+      cursor: pointer; padding: 2px; line-height: 1;
+    }
+    .subscription-toast-close:hover { color: #ffffff; }
+    .inline-detail {
+      margin-top: 12px; padding: 20px; border-radius: 16px;
+      border: 1px solid #dbe7ef; background: var(--sf-accent-50);
+      animation: inlineDetailIn 160ms ease-out;
+    }
+    .inline-detail.no-animation { animation: none; }
+    .solution-detail-tabs {
+      display: flex; gap: 4px; overflow-x: auto;
+      margin: 0 -2px 18px; padding: 0 2px 8px;
+      border-bottom: 1px solid #dbe7ef;
+    }
+    .solution-detail-tab {
+      flex: 0 0 auto; border: none; border-radius: 7px;
+      padding: 8px 12px; background: transparent; color: #64748b;
+      cursor: pointer; font-size: 13px; font-weight: 800;
+      transition: background .15s ease, color .15s ease;
+    }
+    .solution-detail-tab:hover { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .solution-detail-tab.is-active { background: var(--sf-accent-500); color: var(--sf-on-accent); }
+    .solution-detail-panel { min-width: 0; }
+    .company-profile-heading {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+    }
+    .company-profile-name { color: #0f172a; font-size: 16px; font-weight: 900; }
+    .company-detail-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .company-detail-item { min-width: 0; }
+    .company-detail-label { color: #94a3b8; font-size: 11px; font-weight: 800; }
+    .company-detail-value { color: #334155; font-size: 13px; font-weight: 700; overflow-wrap: break-word; word-break: break-word; }
+    .company-detail-section { margin-top: 18px; }
+    .company-detail-section-title { color: #1e293b; font-size: 14px; font-weight: 900; margin-bottom: 8px; }
+    .company-contact-list, .company-award-list { display: grid; gap: 8px; }
+    .company-contact-item, .company-award-item {
+      border: 1px solid #e2e8f0; border-radius: 8px; background: #ffffff; padding: 10px 12px;
+    }
+    .company-contact-name, .company-award-name { color: #334155; font-size: 13px; font-weight: 900; }
+    .company-contact-meta, .company-award-meta { color: #64748b; font-size: 12px; line-height: 1.55; }
+    .company-award-source { color: #0f766e; font-size: 11px; font-weight: 800; }
+    .detail-empty-state {
+      padding: 22px 16px; border: 1px dashed #cbd5e1; border-radius: 10px;
+      background: #f8fafc; color: #64748b; font-size: 13px; text-align: center;
+    }
+    .detail-case-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .inline-detail,
+    .inline-detail p,
+    .inline-detail li {
+      line-height: 1.7; white-space: normal;
+      overflow-wrap: break-word; word-break: break-word;
+    }
+    @keyframes inlineDetailIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 767px) {
+      .reference-case-media-thumbs { height: 176px; }
+      .reference-case-lightbox-nav { top: auto; bottom: 92px; }
+      .reference-case-lightbox-prev { left: calc(50% - 54px); }
+      .reference-case-lightbox-next { right: calc(50% - 54px); }
+      .company-detail-grid { grid-template-columns: 1fr; }
+      .solution-detail-tab { padding: 8px 10px; font-size: 12px; }
+    }
+    @media (min-width: 1024px) {
+      .diagnosis-workspace {
+        display: flex;
+        gap: 24px;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+        align-items: flex-start;
+      }
+      .diagnosis-input-panel {
+        display: flex;
+        flex-direction: column;
+        width: 390px;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+        flex-shrink: 0;
+      }
+      .diagnosis-upload-card {
+        flex-shrink: 0;
+        padding: 10px 14px;
+      }
+      .diagnosis-upload-card h2 {
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+      .diagnosis-upload-card .dropzone,
+      .diagnosis-upload-card .dropzone-indigo {
+        padding: 8px 10px;
+      }
+      .diagnosis-upload-card .dropzone > i,
+      .diagnosis-upload-card .dropzone-indigo > i {
+        display: none;
+      }
+      .diagnosis-upload-card label .text-xs {
+        display: none;
+      }
+      .agent-card {
+        display: flex;
+        flex-direction: column;
+        flex: 0 0 auto;
+        min-height: 0;
+        overflow: visible;
+      }
+      .agent-card .chat-panel {
+        flex: 1 1 auto;
+        min-height: 220px;
+        max-height: none;
+        height: auto;
+        overflow: visible;
+      }
+      .agent-card .agent-card-fixed {
+        flex-shrink: 0;
+      }
+      .diagnosis-results-panel {
+        flex: 1;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+        padding-right: 0;
+      }
+    }
+    .markdown-body h1, .markdown-body h2, .markdown-body h3 { color: #0f172a; font-weight: 900; margin: 0.75em 0 0.35em; }
+    .markdown-body h1 { font-size: 1.25rem; }
+    .markdown-body h2 { font-size: 1.15rem; }
+    .markdown-body h3 { font-size: 1.05rem; }
+    .markdown-body ul, .markdown-body ol { margin: 0.5em 0 0.5em 1.25em; }
+    .markdown-body ul { list-style: disc; }
+    .markdown-body ol { list-style: decimal; }
+    .markdown-body p { margin: 0.45em 0; }
+    .markdown-body strong { font-weight: 900; color: var(--sf-accent-700); }
+    .profile-tags { display: grid; gap: 8px; }
+    .profile-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; align-items: start; }
+    .profile-row .label { color: #64748b; font-weight: 900; white-space: nowrap; }
+    .profile-row .value { color: #0f172a; font-weight: 700; min-width: 0; overflow-wrap: break-word; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <nav id="global-nav">
+    <a class="global-nav-brand" href="/" style="text-decoration:none;">
+      <div class="global-nav-logo"><img src="/brand/logo-mark.svg" alt="" width="36" height="36"></div>
+      <div>
+        <div class="global-nav-title">顧問智援</div>
+        <div class="global-nav-kicker">CONSULTANT + AGENT · 資服產業資料庫</div>
+      </div>
+    </a>
+    <div class="global-nav-bar">
+      <a class="global-nav-bar-link" href="/">找方案</a>
+      <a class="global-nav-bar-link" href="/?tab=company">找公司</a>
+      <a class="global-nav-bar-link" href="/dashboard.html">知識庫</a>
+      <a class="global-nav-bar-link" href="/sources.html">資料來源</a>
+    </div>
+    <div class="global-nav-actions">
+      <a class="global-nav-cta" href="/manufacturing.html" aria-current="page">開始 AI 分析</a>
+      <div class="global-nav-more">
+        <button type="button" class="global-nav-toggle" aria-label="選單" aria-expanded="false" aria-controls="global-nav-menu">
+          <svg class="global-nav-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+          <span class="global-nav-avatar" data-sf-account-avatar></span>
+        </button>
+        <div id="global-nav-menu" class="global-nav-menu" hidden>
+          <div class="global-nav-account" data-sf-account-identity></div>
+          <p class="global-nav-section">功能</p>
+          <a class="global-nav-link" href="/">首頁搜尋</a>
+          <a class="global-nav-link" href="/sources.html">資料來源</a>
+          <a class="global-nav-link" href="/dashboard.html">知識庫</a>
+          <a class="global-nav-link" href="/manufacturing.html" aria-current="page">AI 方案分析</a>
+          <div class="global-nav-account-actions" data-sf-account-actions></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="w-[calc(100%_-_32px)] max-w-[1240px] mx-auto py-8">
+    <header class="mb-6">
+      <p class="text-xs tracking-[0.18em] uppercase text-brand-700 font-black mb-2">MANUFACTURING SOLUTION EXPLORER</p>
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-black text-slate-900">AI分析 幫你找出適合方案</h1>
+          <p class="text-sm text-slate-500 mt-2">上傳需求文件或逐步回答問題，快速找出製造業可用的 AI 與數位化方案。</p>
+        </div>
+        <div id="dataStatus" class="text-xs text-slate-400">正在讀取方案資料...</div>
+      </div>
+    </header>
+
+    <section class="diagnosis-workspace">
+      <aside class="space-y-4 diagnosis-input-panel">
+        <section class="card p-5 diagnosis-upload-card">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-black text-slate-900">方法 1　上傳文件</h2>
+            <span class="badge badge-blue">PDF</span>
+          </div>
+          <div id="assessmentUploadWrap" class="upload-zone-wrap mb-3">
+            <label id="dropzoneAssessment" class="dropzone block" for="fileInputAssessment">
+              <i class="fa-solid fa-cloud-arrow-up text-2xl text-brand-700 mb-2"></i>
+              <div class="flex items-center justify-center gap-2">
+                <p class="font-black text-slate-700">評量表上傳</p>
+                <span class="badge badge-brand">PDF</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">請上傳顧問實地訪談後的製造業 AI 評量表 PDF，系統會讀取內容並納入推薦。</p>
+            </label>
+            <input id="fileInputAssessment" type="file" class="hidden" accept=".pdf">
+            <div class="upload-lock-overlay" data-upload-lock>
+              <div class="upload-lock-message">💬 已有問答紀錄，請先按「清空重填」清除後再使用文件上傳</div>
+            </div>
+          </div>
+          <div id="progressAssessment" class="mt-3 mb-4 hidden">
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+              <span id="progressAssessmentLabel">讀取中...</span>
+              <span id="progressAssessmentPct">0%</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-1.5">
+              <div id="progressAssessmentBar" class="bg-brand-500 h-1.5 rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+          <div id="diagnosisUploadWrap" class="upload-zone-wrap">
+            <label id="dropzoneDiagnosis" class="dropzone-indigo block" for="fileInputDiagnosis">
+              <i class="fa-solid fa-file-circle-check text-2xl text-indigo-500 mb-2"></i>
+              <div class="flex items-center justify-center gap-2">
+                <p class="font-black text-slate-700">診斷報告上傳</p>
+                <span class="badge badge-indigo">PDF</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">請上傳顧問完成診斷後的報告或補充資料 PDF，系統會讀取內容並納入推薦。</p>
+            </label>
+            <input id="fileInputDiagnosis" type="file" class="hidden" accept=".pdf">
+            <div class="upload-lock-overlay" data-upload-lock>
+              <div class="upload-lock-message">💬 已有問答紀錄，請先按「清空重填」清除後再使用文件上傳</div>
+            </div>
+          </div>
+          <div id="progressDiagnosis" class="mt-3 hidden">
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+              <span id="progressDiagnosisLabel">讀取中...</span>
+              <span id="progressDiagnosisPct">0%</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-1.5">
+              <div id="progressDiagnosisBar" class="bg-indigo-500 h-1.5 rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="mt-3 flex items-center justify-between gap-2">
+            <div id="fileInfo" class="text-xs text-slate-500 flex-1 min-w-0"></div>
+            <button id="clearFilesBtn" class="hidden text-xs text-slate-400 hover:text-red-500 flex-shrink-0 flex items-center gap-1 transition-colors" type="button">
+              <i class="fa-solid fa-trash-can"></i> 清除文件
+            </button>
+          </div>
+        </section>
+
+        <section class="card p-5 agent-card">
+          <div class="agent-card-fixed flex items-center justify-between mb-4">
+            <h2 class="text-lg font-black text-slate-900">方法 2　輸入公司條件給 AI 分析</h2>
+            <span class="badge badge-brand">Haiku flow</span>
+          </div>
+          <div id="agentChat" class="chat-panel mb-4" aria-live="polite"></div>
+          <div id="agentOptions" class="agent-card-fixed flex flex-wrap gap-2 mb-4"></div>
+          <div class="agent-card-fixed flex gap-2">
+            <input id="agentInput" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand-400" type="text" placeholder="也可以直接輸入回答...">
+            <button id="agentSendBtn" class="btn-primary px-4" type="button"><i class="fa-solid fa-paper-plane"></i></button>
+          </div>
+          <div class="agent-card-fixed flex items-center justify-end mt-4">
+            <span id="agentProgress" class="text-xs text-slate-400">1 / 5</span>
+          </div>
+        </section>
+      </aside>
+
+      <section id="resultView" class="space-y-4 diagnosis-results-panel">
+        <section class="card p-5 analysis-result-sticky">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-black text-slate-900">您的需求條件</h2>
+              <p id="queryPreview" class="text-xs text-slate-400 mt-1">完成左側問答後產生官方推薦與其他候選方案。</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button id="restartBtn" class="text-sm text-slate-600 font-bold border border-slate-300 rounded-xl px-3 py-2 hover:bg-slate-50 hover:border-brand-400 hover:text-brand-700 transition-colors flex items-center gap-1.5" type="button">
+                <i class="fa-solid fa-arrow-rotate-left"></i>清空重填
+              </button>
+              <button id="runBtn" class="btn-primary" type="button" disabled>
+                <i class="fa-solid fa-magnifying-glass-chart mr-2"></i>產生推薦
+              </button>
+            </div>
+          </div>
+          <div id="profilePreview" class="mt-4 text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3">尚未取得完整條件。</div>
+        </section>
+
+        <section id="loadingState" class="card p-8 text-center text-slate-500 hidden">
+          <i class="fa-solid fa-circle-notch animate-spin text-brand-700 mr-2"></i>
+          正在分析製造業需求並篩選方案...
+        </section>
+
+        <section class="card p-5">
+          <h3 class="font-black text-slate-900 mb-4">AI分析結果</h3>
+          <div id="advisorConclusionContent" class="markdown-body text-sm text-slate-600 leading-relaxed">
+            <p>完成左側資料與推薦後，系統會在這裡產生 AI 分析結果。</p>
+          </div>
+        </section>
+
+        <section class="card p-5" id="categoryFilterCard" style="display:none">
+          <div class="flex items-center gap-2 mb-3">
+            <h3 class="font-black text-slate-900">分類篩選</h3>
+            <span class="text-xs text-slate-400">點類別只看該類方案，可多選</span>
+          </div>
+          <div id="categoryFilterTags" class="flex flex-wrap gap-2"></div>
+        </section>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-sm font-black text-slate-800">推薦方案</h3>
+          <div class="flex items-center gap-3">
+            <span id="expandedStatus" class="text-xs font-bold text-slate-500">已展開 0 / 3</span>
+            <button id="collapseAllBtn" class="text-xs font-bold text-brand-700 border border-brand-200 rounded-lg px-3 py-1.5 hover:bg-brand-50 hover:text-brand-800 disabled:opacity-40 disabled:cursor-not-allowed" type="button" disabled>
+              全部收合
+            </button>
+          </div>
+        </div>
+
+        <section class="grid grid-cols-1 gap-4">
+          <div class="card p-5">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-1.5">
+                <h3 class="font-black text-slate-900">AI工具庫(產發署)推薦方案</h3>
+                <span class="info-tip" tabindex="0" aria-label="排序說明">
+                  <i class="fa-solid fa-circle-info info-icon"></i>
+                  <span class="info-bubble">排序依據企業條件與方案內容的適配程度，優先考量主要痛點、產業場景、功能描述、AI 應用與官方來源等訊號。</span>
+                </span>
+              </div>
+              <span id="officialCount" class="badge badge-teal">0 筆</span>
+            </div>
+            <div id="officialList" class="space-y-3 text-sm text-slate-500">尚未產生推薦。</div>
+          </div>
+          <div class="card p-5">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-1.5">
+                <h3 class="font-black text-slate-900">其他合適的解決方案</h3>
+                <span class="info-tip" tabindex="0" aria-label="排序說明">
+                  <i class="fa-solid fa-circle-info info-icon"></i>
+                  <span class="info-bubble">排序依據企業條件與方案內容的適配程度，優先考量主要痛點、產業場景、功能描述、AI 應用與資料完整度等訊號。</span>
+                </span>
+              </div>
+              <span id="otherCount" class="badge badge-muted">0 筆</span>
+            </div>
+            <div id="otherList" class="space-y-3 text-sm text-slate-500">尚未產生推薦。</div>
+          </div>
+        </section>
+
+        <section class="card p-5" id="referenceCasesCard" style="display:none">
+          <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3 mb-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 id="referenceCaseTitle" class="font-black text-slate-900">參考案例</h3>
+                <span id="referenceCaseCount" class="badge badge-blue">0 筆</span>
+              </div>
+              <p id="referenceCaseSubtitle" class="text-xs text-slate-400 mt-1">以下為輔導實績與規劃案例，供導入評估參考；標示「預期成效」者為規劃目標，非實際驗收數據。</p>
+            </div>
+          </div>
+          <div id="referenceCaseList" class="grid grid-cols-1 gap-3"></div>
+        </section>
+
+      </section>
+      <section id="detailView" class="hidden"></section>
+    </section>
+  </main>
+
+  <div id="subscriptionToast" class="subscription-toast" role="status" aria-live="polite">
+    <span class="subscription-toast-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+    <span>
+      <span class="subscription-toast-title">訂閱功能規劃中</span>
+      <span class="subscription-toast-text">完整案例內容開放訂閱會員查看（功能規劃中）。</span>
+    </span>
+    <button id="subscriptionToastClose" class="subscription-toast-close" type="button" aria-label="關閉提示">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <div id="referenceCaseLightbox" class="reference-case-lightbox" role="dialog" aria-modal="true" aria-label="案例圖片檢視器">
+    <button id="referenceCaseLightboxClose" class="reference-case-lightbox-close" type="button" aria-label="關閉圖片檢視器">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <button id="referenceCaseLightboxPrev" class="reference-case-lightbox-nav reference-case-lightbox-prev" type="button" aria-label="上一張圖片">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    <div class="reference-case-lightbox-panel">
+      <div class="reference-case-lightbox-image-wrap">
+        <img id="referenceCaseLightboxImage" class="reference-case-lightbox-image" src="" alt="">
+      </div>
+      <div id="referenceCaseLightboxStrip" class="reference-case-lightbox-strip" aria-label="案例圖片縮圖切換"></div>
+    </div>
+    <button id="referenceCaseLightboxNext" class="reference-case-lightbox-nav reference-case-lightbox-next" type="button" aria-label="下一張圖片">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+  </div>
+
+  <script>
+    const refs = {
+      dataStatus: document.getElementById("dataStatus"),
+      dropzoneAssessment: document.getElementById("dropzoneAssessment"),
+      fileInputAssessment: document.getElementById("fileInputAssessment"),
+      assessmentUploadWrap: document.getElementById("assessmentUploadWrap"),
+      dropzoneDiagnosis: document.getElementById("dropzoneDiagnosis"),
+      fileInputDiagnosis: document.getElementById("fileInputDiagnosis"),
+      diagnosisUploadWrap: document.getElementById("diagnosisUploadWrap"),
+      progressAssessment: document.getElementById("progressAssessment"),
+      progressAssessmentLabel: document.getElementById("progressAssessmentLabel"),
+      progressAssessmentPct: document.getElementById("progressAssessmentPct"),
+      progressAssessmentBar: document.getElementById("progressAssessmentBar"),
+      progressDiagnosis: document.getElementById("progressDiagnosis"),
+      progressDiagnosisLabel: document.getElementById("progressDiagnosisLabel"),
+      progressDiagnosisPct: document.getElementById("progressDiagnosisPct"),
+      progressDiagnosisBar: document.getElementById("progressDiagnosisBar"),
+      fileInfo: document.getElementById("fileInfo"),
+      clearFilesBtn: document.getElementById("clearFilesBtn"),
+      agentChat: document.getElementById("agentChat"),
+      agentOptions: document.getElementById("agentOptions"),
+      agentInput: document.getElementById("agentInput"),
+      agentSendBtn: document.getElementById("agentSendBtn"),
+      restartBtn: document.getElementById("restartBtn"),
+      agentProgress: document.getElementById("agentProgress"),
+      runBtn: document.getElementById("runBtn"),
+      queryPreview: document.getElementById("queryPreview"),
+      profilePreview: document.getElementById("profilePreview"),
+      loadingState: document.getElementById("loadingState"),
+      advisorConclusionContent: document.getElementById("advisorConclusionContent"),
+      categoryFilterCard: document.getElementById("categoryFilterCard"),
+      categoryFilterTags: document.getElementById("categoryFilterTags"),
+      referenceCasesCard: document.getElementById("referenceCasesCard"),
+      referenceCaseTitle: document.getElementById("referenceCaseTitle"),
+      referenceCaseSubtitle: document.getElementById("referenceCaseSubtitle"),
+      referenceCaseList: document.getElementById("referenceCaseList"),
+      referenceCaseCount: document.getElementById("referenceCaseCount"),
+      officialList: document.getElementById("officialList"),
+      otherList: document.getElementById("otherList"),
+      officialCount: document.getElementById("officialCount"),
+      otherCount: document.getElementById("otherCount"),
+      expandedStatus: document.getElementById("expandedStatus"),
+      collapseAllBtn: document.getElementById("collapseAllBtn"),
+      resultView: document.getElementById("resultView"),
+      detailView: document.getElementById("detailView"),
+      subscriptionToast: document.getElementById("subscriptionToast"),
+      subscriptionToastClose: document.getElementById("subscriptionToastClose"),
+      referenceCaseLightbox: document.getElementById("referenceCaseLightbox"),
+      referenceCaseLightboxClose: document.getElementById("referenceCaseLightboxClose"),
+      referenceCaseLightboxPrev: document.getElementById("referenceCaseLightboxPrev"),
+      referenceCaseLightboxNext: document.getElementById("referenceCaseLightboxNext"),
+      referenceCaseLightboxImage: document.getElementById("referenceCaseLightboxImage"),
+      referenceCaseLightboxStrip: document.getElementById("referenceCaseLightboxStrip"),
+    };
+
+    const officialPrograms = ["雲市集工業館"];
+    const manufacturingTerms = ["製造", "工廠", "生產", "機台", "設備", "品管", "排程", "MES", "ERP", "WMS", "倉儲", "IoT", "AI"];
+    const issueTerms = {
+      "生產排程": ["排程", "生產", "工單", "產線", "製程"],
+      "品管檢測": ["品管", "檢測", "瑕疵", "影像", "品質"],
+      "設備維護": ["設備", "機台", "維護", "保養", "預測"],
+      "庫存物流": ["庫存", "倉儲", "物流", "WMS", "進銷存"],
+      "資料整合": ["ERP", "MES", "資料", "儀表板", "整合"],
+    };
+    const INDUSTRY_BRIDGE = {
+      "金屬加工": ["C24 基本金屬", "C25 金屬製品製造業"],
+      "電子零組件": ["C26 電子零組件製造業", "C27 電腦電子產品及光學製品製造業"],
+      "食品製造": ["C08 食品及飼品製造業", "C09 飲料製造業"],
+      "機械設備": ["C29 機械設備製造業", "C34 產業用機械設備製造業", "C28 電力設備及配備製造業"],
+      "化學材料": ["C18 化學材料及肥料製造業", "C19 其他化學製品製造業", "C20 藥品及醫用化學製品製造業"],
+      "其他製造": [],
+    };
+    const PAIN_BRIDGE = {
+      "生產排程": ["生產製程", "供應鏈管理"],
+      "品管檢測": ["品質檢測"],
+      "設備維護": ["設備維護"],
+      "庫存物流": ["物流倉儲", "供應鏈管理"],
+      "資料整合": ["營運管理行銷", "廠務管理"],
+    };
+    const KNOWN_INDUSTRY_CATEGORIES = new Set(Object.entries(INDUSTRY_BRIDGE)
+      .filter(([key]) => key !== "其他製造")
+      .flatMap(([, values]) => values));
+
+    const agentSteps = [
+      { key: "subIndustry", question: "先確認製造領域。比較接近哪一類？", options: ["金屬加工", "電子零組件", "食品製造", "機械設備", "化學材料", "其他製造"] },
+      { key: "size", question: "工廠或公司規模大約是？", options: ["10人以下", "10-50人", "50-200人", "200人以上"] },
+      { key: "maturity", question: "目前數位化程度比較接近哪一種？", options: ["剛起步", "已有 ERP/MES", "有資料但未整合", "已有 AI/IoT 專案"] },
+      { key: "pain", question: "主要想先解決哪個問題？", options: Object.keys(issueTerms) },
+      { key: "budget", question: "預算或導入規模大約在哪裡？", options: ["30萬以下", "30-100萬", "100萬以上", "尚未確定"] },
+    ];
+
+    let referenceCases = [];
+    let referenceCasesLoadError = "";
+    let referenceCasesLoading = false;
+    let referenceCaseLightboxImages = [];
+    let referenceCaseLightboxIndex = 0;
+    let referenceCaseLightboxTitle = "";
+    const referenceCaseImageMap = {
+      37: [
+        { src: "case-images/case37_zhentian_01.jpg", illustrative: true },
+        { src: "case-images/case37_zhentian_02.jpg", illustrative: true },
+        { src: "case-images/case37_zhentian_03.jpg", illustrative: true },
+      ],
+      38: [
+        { src: "case-images/case38_taichungseiki_01.jpg", illustrative: false },
+        { src: "case-images/case38_taichungseiki_02.jpg", illustrative: false },
+        { src: "case-images/case38_taichungseiki_03.jpg", illustrative: false },
+      ],
+      39: [
+        { src: "case-images/case39_chimei_01.jpg", illustrative: false },
+        { src: "case-images/case39_chimei_02.jpg", illustrative: false },
+        { src: "case-images/case39_chimei_03.jpg", illustrative: false },
+      ],
+      40: [
+        { src: "case-images/case40_shude_01.jpg", illustrative: false },
+        { src: "case-images/case40_shude_02.jpg", illustrative: true },
+        { src: "case-images/case40_shude_03.jpg", illustrative: true },
+      ],
+      41: [
+        { src: "case-images/case41_mengchuang_01.jpg", illustrative: false },
+        { src: "case-images/case41_mengchuang_02.jpg", illustrative: false },
+        { src: "case-images/case41_mengchuang_03.jpg", illustrative: true },
+      ],
+    };
+    const referenceCaseTitleToImageId = new Map([
+      ["振添股份", 37],
+      ["台中精機", 38],
+      ["奇美食品", 39],
+      ["樹德企業", 40],
+      ["盟創科技", 41],
+    ]);
+    let allSolutions = [];
+    let profile = { subIndustry: "", size: "", maturity: "", pain: "", budget: "", documentNote: "" };
+    let extractedData = null;
+    let extractedDataAssessment = null;
+    let extractedDataDiagnosis = null;
+    let documentText = "";
+    let uploadedDocuments = [];
+    let isAgentMode = false;
+    let isDocumentMode = false;
+    let isDocumentParsing = false;
+    let activeDocumentName = "";
+    let activeDocumentNames = new Set();
+    let companyNameConflictIgnored = false;
+    let uploadChatNoticeShown = false;
+    let hasGenerated = false;
+    let isGenerating = false;
+    let currentOfficial = [];
+    let currentOthers = [];
+    let selectedCategories = new Set();
+    let expandedReferenceCaseTitles = [];
+    let referenceCaseMode = "browse";
+    let referenceCaseFunnelProfile = null;
+    let lastToggledCaseTitle = null;
+    let expandedIds = [];
+    let lastToggledId = null;
+    let subscriptionToastTimer = null;
+    let runBtnWasReady = false;
+    const DESKTOP_MAX_EXPANDED = 1;
+    const MOBILE_MAX_EXPANDED = 1;
+    const CASE_DESKTOP_MAX = 3;
+    const CASE_MOBILE_MAX = 1;
+    let currentView = "result";
+    let selectedSolution = null;
+    const detailTabsBySolutionId = new Map();
+    const companyDetailCache = new Map();
+    let detailExpandedCaseTitles = [];
+    let detailLastToggledCaseTitle = null;
+    let stepIndex = 0;
+    let conversationHistory = [];
+
+    const safeStr = value => {
+      if (value === null || value === undefined) return "";
+      if (Array.isArray(value)) return value.join(" ");
+      return String(value);
+    };
+
+    function getScaleBadgesHtml(value) {
+      return window.compressTargetScale(value).labels
+        .map(label => `<span class="badge badge-muted">${escapeHtml(label)}</span>`).join(" ");
+    }
+
+    const escapeHtml = value => safeStr(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+
+    function referenceCaseChipHtml(className, value) {
+      const text = safeStr(value).trim();
+      return text ? `<span class="reference-case-chip ${className}">${escapeHtml(text)}</span>` : "";
+    }
+
+    function sortReferenceCases(cases) {
+      return [...cases].map((item, index) => ({ item, index }))
+        .sort((a, b) => {
+          const realDiff = Number(b.item.isReal === true) - Number(a.item.isReal === true);
+          return realDiff || a.index - b.index;
+        })
+        .map(entry => entry.item);
+    }
+
+    function normalizeReferenceCase(item) {
+      return {
+        ...item,
+        caseId: item.caseId ?? item.case_id ?? "",
+        title: item.title ?? item.case_name ?? "",
+        industry: item.industry ?? item.industry_code ?? "",
+        size: item.size ?? item.company_size ?? "",
+        solutionType: item.solutionType ?? item.case_type ?? item.industry_code ?? "",
+        pain: item.pain ?? item.pain_points ?? "",
+        result: item.result ?? item.outcome ?? "",
+        replicable: item.replicable ?? item.replicable_condition ?? "",
+        case_type: item.case_type ?? item.solutionType ?? "",
+        industry_code: item.industry_code ?? item.industry ?? "",
+        pain_point_domain: item.pain_point_domain ?? item.painPointDomain ?? "",
+        isReal: item.isReal ?? item.is_real === true,
+      };
+    }
+
+    function splitCaseValues(value) {
+      if (Array.isArray(value)) {
+        return value.map(item => safeStr(item).trim()).filter(Boolean);
+      }
+      return safeStr(value)
+        .split(/[、,，;；\/|]/)
+        .map(item => item.trim())
+        .filter(Boolean);
+    }
+
+    function getCaseNumericSortId(item) {
+      const rawId = item?.case_id ?? item?.caseId ?? item?.record_id ?? "";
+      const match = safeStr(rawId).match(/\d+/);
+      const numericId = match ? Number(match[0]) : Number.MAX_SAFE_INTEGER;
+      return Number.isFinite(numericId) ? numericId : Number.MAX_SAFE_INTEGER;
+    }
+
+    function matchesReferenceCaseIndustry(item, subIndustry) {
+      if (!subIndustry) return false;
+      const category = safeStr(item.industry_code || item.industry).trim();
+      if (!category) return false;
+      if (subIndustry === "其他製造") {
+        return !KNOWN_INDUSTRY_CATEGORIES.has(category);
+      }
+      return (INDUSTRY_BRIDGE[subIndustry] || []).includes(category);
+    }
+
+    function matchesReferenceCasePain(item, pain) {
+      if (!pain) return false;
+      const targetDomains = PAIN_BRIDGE[pain] || [];
+      if (!targetDomains.length) return false;
+      const domains = splitCaseValues(item.pain_point_domain || item.painPointDomain || item.pain);
+      return domains.some(domain => targetDomains.includes(domain));
+    }
+
+    function getReferenceCaseTier(item, funnelProfile) {
+      const subIndustry = safeStr(funnelProfile?.subIndustry).trim();
+      const pain = safeStr(funnelProfile?.pain).trim();
+      const hasIndustrySignal = Boolean(subIndustry);
+      const hasPainSignal = Boolean(pain);
+      const industryMatch = hasIndustrySignal && matchesReferenceCaseIndustry(item, subIndustry);
+      const painMatch = hasPainSignal && matchesReferenceCasePain(item, pain);
+
+      if (industryMatch && painMatch) return 1;
+      if (industryMatch) return 2;
+      if (painMatch) return 3;
+      return 4;
+    }
+
+    function rankCases(cases, funnelProfile) {
+      const subIndustry = safeStr(funnelProfile?.subIndustry).trim();
+      const pain = safeStr(funnelProfile?.pain).trim();
+      const hasSignal = Boolean(subIndustry || pain);
+      const candidates = cases.filter(item => safeStr(item.case_type || item.solutionType).trim() !== "AI模擬示範");
+      if (!hasSignal) return sortReferenceCases(candidates);
+
+      return candidates.map((item, index) => ({
+        item,
+        index,
+        tier: getReferenceCaseTier(item, funnelProfile),
+        caseTypeRank: safeStr(item.case_type || item.solutionType).trim() === "實績案例" ? 0 : 1,
+        numericId: getCaseNumericSortId(item),
+      })).sort((a, b) =>
+        a.tier - b.tier ||
+        a.caseTypeRank - b.caseTypeRank ||
+        a.numericId - b.numericId ||
+        a.index - b.index
+      ).map(entry => entry.item);
+    }
+
+    function getReferenceCaseFunnelBasis(funnelProfile) {
+      const parts = [funnelProfile?.subIndustry, funnelProfile?.pain]
+        .map(value => safeStr(value).trim())
+        .filter(Boolean);
+      return parts.length ? parts.join(" × ") : "";
+    }
+
+    function renderMarkdown(text) {
+      const raw = safeStr(text);
+      if (window.marked && typeof window.marked.parse === "function") {
+        return window.marked.parse(raw);
+      }
+      return `<p>${escapeHtml(raw)}</p>`;
+    }
+
+    const formatCurrency = value => {
+      const n = Number(value);
+      return Number.isFinite(n) && n > 0 ? `NT$ ${n.toLocaleString("zh-TW")}` : "未提供";
+    };
+
+    function updateView() {
+      const showingDetail = currentView === "detail" && selectedSolution;
+      refs.resultView.classList.toggle("hidden", !!showingDetail);
+      refs.detailView.classList.toggle("hidden", !showingDetail);
+    }
+
+    function solutionField(item, shortName, fullName) {
+      return item?.[shortName] ?? item?.[fullName] ?? "";
+    }
+
+    function getTrustSignalState(item) {
+      const awardTier = ["國際級", "國家級", "產業級"].includes(item?.awdTier) ? item.awdTier : null;
+      const awardLabel = awardTier ? `${awardTier}獲獎` : "獲獎肯定";
+      return {
+        gov: item?.gov === true,
+        cdm: item?.cdm === true,
+        cs: item?.cs === true,
+        awd: item?.awd === true,
+        awardTier,
+        awardLabel,
+      };
+    }
+
+    function getTrustBadgeHtml(item) {
+      const trust = getTrustSignalState(item);
+      const badges = [];
+      if (trust.gov) badges.push(`<span class="badge badge-teal"><i class="fa-solid fa-circle-check mr-1"></i>官方認證</span>`);
+      if (trust.cdm) badges.push(`<span class="badge badge-blue"><i class="fa-solid fa-shield-halved mr-1"></i>資安分級</span>`);
+      if (trust.awd) badges.push(`<span class="badge badge-amber"><i class="fa-solid fa-award mr-1"></i>${trust.awardLabel}</span>`);
+      if (Number(item?.pgc) >= 2) badges.push(`<span class="badge badge-violet"><i class="fa-solid fa-building-columns mr-1"></i>跨${item.pgc}種計畫</span>`);
+      return badges.join("");
+    }
+
+    function getTaxBadgeHtml(item) {
+      const out = [];
+      if (item?.tax) out.push(`<span class="badge badge-slate" title="財政部營業（稅籍）登記的第 1 個行業代號，由營業人自行申報、不常更新；僅供參考，非品質評分"><i class="fa-solid fa-file-invoice mr-1"></i>稅籍主業：${escapeHtml(item.tax)}</span>`);
+      if (Number(item?.itr) === 1) out.push(`<span class="badge badge-indigo" title="稅籍登記的第 1 個行業代號屬資訊服務業（62／63）"><i class="fa-solid fa-desktop mr-1"></i>資訊服務為主要登記項目</span>`);
+      return out.join("");
+    }
+
+    function getTrustVerificationHtml(item) {
+      const trust = getTrustSignalState(item);
+      const allSignals = [
+        { label: "官方能量登錄", hasData: true, passed: trust.gov, passedLabel: "已登錄" },
+        { label: "資安 CDM 分類", hasData: true, passed: trust.cdm, passedLabel: "已分類" },
+        { label: "政府獎項", hasData: true, passed: trust.awd, passedLabel: trust.awardLabel },
+        { label: "案例實績佐證", hasData: trust.cs === true, passed: trust.cs === true, passedLabel: "已佐證" },
+      ];
+      const verifiedItems = allSignals.filter(signal => signal.hasData);
+      const score = verifiedItems.filter(signal => signal.passed).length;
+      const total = verifiedItems.length;
+      const scoreClass = score === total ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-slate-50 text-slate-600";
+
+      return `
+        <section class="mt-4 border border-slate-200 rounded-xl bg-white p-4">
+          <div class="flex items-center justify-between gap-4 mb-3">
+            <div>
+              <h5 class="text-sm font-black text-slate-800 flex items-center gap-2"><i class="fa-solid fa-shield-heart text-teal-600"></i>信任驗證</h5>
+              <p class="text-xs text-slate-400 mt-1">依公開資料與案例佐證彙整</p>
+            </div>
+            
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${allSignals.map(signal => `
+              <div class="flex items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2">
+                <span class="text-sm font-bold text-slate-700">${signal.label}</span>
+                ${signal.passed
+                  ? `<span class="text-xs font-black text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>${signal.passedLabel}</span>`
+                  : `<span class="text-xs font-bold text-slate-400">累積中</span>`}
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function getProgramParticipationHtml(item) {
+      const programTypes = Array.isArray(item?.pgList)
+        ? item.pgList.map(value => safeStr(value).trim()).filter(Boolean)
+        : [];
+      if (Number(item?.pgc) < 2 || !programTypes.length) return "";
+
+      return `
+        <section class="mt-4 border border-violet-200 rounded-xl bg-violet-50/60 p-4">
+          <div class="flex items-center gap-2 mb-3">
+            <i class="fa-solid fa-building-columns text-violet-700"></i>
+            <div>
+              <h5 class="text-sm font-black text-violet-900">跨${Number(item.pgc)}種計畫</h5>
+              <p class="text-xs text-violet-700/80 mt-1">依公司名下方案的資料來源計畫彙整</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${programTypes.map(programType => `<span class="badge badge-violet">${escapeHtml(programType)}</span>`).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function getAwardDetailsHtml(item) {
+      const awards = Array.isArray(item?.awdList)
+        ? item.awdList.filter(award => award && (award.name || award.year || award.category))
+        : [];
+      if (!awards.length) return "";
+
+      const formatYear = value => {
+        const year = safeStr(value).trim();
+        return year && !year.includes("年") ? `${year}年` : year;
+      };
+      const TIER_COLOR_CLASS = {
+        "國際級": "text-violet-700 bg-violet-100 border-violet-200",
+        "國家級": "text-emerald-700 bg-emerald-100 border-emerald-200",
+        "產業級": "text-slate-600 bg-slate-100 border-slate-200",
+      };
+      const DEFAULT_TIER_COLOR_CLASS = "text-slate-600 bg-slate-100 border-slate-200";
+
+      return `
+        <section class="mt-4 border border-amber-200 rounded-xl bg-amber-50/60 p-4">
+          <div class="flex items-center gap-2 mb-3">
+            <i class="fa-solid fa-award text-amber-700"></i>
+            <div>
+              <h5 class="text-sm font-black text-amber-900">獲獎紀錄</h5>
+              <p class="text-xs text-amber-700/80 mt-1">依公開政府獎項資料彙整</p>
+            </div>
+          </div>
+          <div class="space-y-2">
+            ${awards.map(award => {
+              const yearText = formatYear(award.year);
+              const categoryText = safeStr(award.category).trim();
+              const categoryClass = TIER_COLOR_CLASS[categoryText] || DEFAULT_TIER_COLOR_CLASS;
+              return `
+                <div class="rounded-xl border border-amber-100 bg-white px-3 py-2">
+                  <p class="text-sm font-black text-slate-800">${escapeHtml(safeStr(award.name).trim() || "未命名獎項")}</p>
+                  ${(yearText || categoryText) ? `<div class="mt-1 flex flex-wrap items-center gap-2 text-xs">${yearText ? `<span class="text-amber-800">${escapeHtml(yearText)}</span>` : ""}${categoryText ? `<span class="inline-flex items-center rounded-full border px-2 py-0.5 font-bold ${categoryClass}">${escapeHtml(categoryText)}</span>` : ""}</div>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function getSolutionDetailKey(item) {
+      return safeStr(solutionField(item, "id", "id") || solutionField(item, "s", "name")).trim();
+    }
+
+    function getSolutionCompanyId(item) {
+      return safeStr(solutionField(item, "cid", "company_id")).trim();
+    }
+
+    function getActiveDetailTab(item) {
+      return detailTabsBySolutionId.get(getSolutionDetailKey(item)) || "solution";
+    }
+
+    function setActiveDetailTab(item, tab) {
+      detailTabsBySolutionId.set(getSolutionDetailKey(item), tab);
+    }
+
+    function getDetailTabsHtml(item, activeTab) {
+      const tabs = [
+        ["solution", "方案介紹"],
+        ["company", "公司介紹"],
+        ["cases", "案例文章"],
+      ];
+      return `
+        <div class="solution-detail-tabs" role="tablist" aria-label="方案詳細資訊分頁">
+          ${tabs.map(([key, label]) => `
+            <button class="solution-detail-tab ${activeTab === key ? "is-active" : ""}" type="button" data-solution-detail-tab="${key}" role="tab" aria-selected="${activeTab === key}">${label}</button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function providedCompanyValue(value) {
+      const text = safeStr(value).trim();
+      return text || "未提供";
+    }
+
+    function companyCapitalValue(value) {
+      if (value === null || value === undefined || value === "") return "未提供";
+      const capital = Number(value);
+      return Number.isFinite(capital) ? `NT$ ${capital.toLocaleString("zh-TW")}` : providedCompanyValue(value);
+    }
+
+    function getCompanyDetailTabHtml(item) {
+      const companyId = getSolutionCompanyId(item);
+      if (!companyId) {
+        return '<div class="detail-empty-state">暫無公司資料</div>';
+      }
+
+      const entry = companyDetailCache.get(companyId);
+      if (!entry || entry.status === "loading") {
+        return '<div class="detail-empty-state"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>正在載入公司資料...</div>';
+      }
+      if (entry.status === "error") {
+        return '<div class="detail-empty-state">暫無公司資料</div>';
+      }
+
+      const company = entry.data;
+      const companyName = providedCompanyValue(company.company_name || solutionField(item, "c", "vendor"));
+      const website = safeStr(company.website).trim();
+      const websiteHtml = /^https?:\/\//i.test(website)
+        ? `<a class="text-brand-700 underline underline-offset-2" href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer">${escapeHtml(website)}</a>`
+        : escapeHtml(providedCompanyValue(website));
+      const details = [
+        ["負責人", providedCompanyValue(company.ceo_name)],
+        ["資本額", companyCapitalValue(company.capital)],
+        ["成立時間", providedCompanyValue(company.established_date)],
+        ["員工規模", providedCompanyValue(company.employee_range)],
+        ["公司類型", providedCompanyValue(company.company_type)],
+      ];
+      const contacts = Array.isArray(company.contacts) ? company.contacts : [];
+      const awards = Array.isArray(company.awards) ? company.awards : [];
+
+      return `
+        <div class="solution-detail-panel">
+          <div class="company-profile-heading">
+            ${window.renderCompanyAvatar(companyName, company.logo_url)}
+            <div>
+              <div class="company-profile-name">${escapeHtml(companyName)}</div>
+              <div class="text-xs text-slate-500 mt-1">公司基本資料</div>
+            </div>
+          </div>
+          <div class="company-detail-grid">
+            ${details.map(([label, value]) => `
+              <div class="company-detail-item">
+                <div class="company-detail-label">${label}</div>
+                <div class="company-detail-value">${escapeHtml(value)}</div>
+              </div>
+            `).join("")}
+            <div class="company-detail-item">
+              <div class="company-detail-label">官方網站</div>
+              <div class="company-detail-value">${websiteHtml}</div>
+            </div>
+          </div>
+          <section class="company-detail-section">
+            <h4 class="company-detail-section-title">公司介紹</h4>
+            <p class="text-sm text-slate-600" style="white-space:pre-line; overflow-wrap:break-word; word-break:break-word;">${escapeHtml(providedCompanyValue(company.company_intro))}</p>
+          </section>
+          ${contacts.length ? `
+            <section class="company-detail-section">
+              <h4 class="company-detail-section-title">聯絡窗口</h4>
+              <div class="company-contact-list">
+                ${contacts.map(contact => {
+                  const lines = [
+                    contact.contact_name,
+                    contact.title,
+                    contact.office_phone,
+                  ].map(value => safeStr(value).trim()).filter(Boolean);
+                  return `
+                    <div class="company-contact-item">
+                      <div class="company-contact-name">${escapeHtml(lines[0] || "未提供")}</div>
+                      ${lines.slice(1).map(value => `<div class="company-contact-meta">${escapeHtml(value)}</div>`).join("")}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </section>
+          ` : ""}
+          ${awards.length ? `
+            <section class="company-detail-section">
+              <h4 class="company-detail-section-title">獲獎紀錄</h4>
+              <div class="company-award-list">
+                ${awards.map(award => `
+                  <div class="company-award-item">
+                    <div class="company-award-name">${escapeHtml(providedCompanyValue(award.award_name))}</div>
+                    <div class="company-award-meta">${escapeHtml([award.award_level, award.host_org, award.award_year].map(safeStr).filter(Boolean).join(" · "))}</div>
+                    ${award.confidence === "ai_extracted" ? '<div class="company-award-source">資料來源：文章萃取</div>' : ""}
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function isVendorReferenceCase(item) {
+      const relationshipType = safeStr(item.case_relationship_type).trim();
+      return relationshipType === "廠商" || relationshipType === "廠商案例";
+    }
+
+    function getVendorReferenceCases(item) {
+      const companyId = getSolutionCompanyId(item);
+      if (!companyId) return [];
+      return referenceCases.filter(caseItem =>
+        safeStr(caseItem.provider_linked_company_id).trim() === companyId && isVendorReferenceCase(caseItem)
+      );
+    }
+
+    function getDetailCasesTabHtml(item) {
+      if (referenceCasesLoading) {
+        return '<div class="detail-empty-state"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>案例資料載入中...</div>';
+      }
+      const cases = getVendorReferenceCases(item);
+      if (!cases.length) {
+        return '<div class="detail-empty-state">暫無案例資料</div>';
+      }
+      return `
+        <div class="solution-detail-panel">
+          <p class="text-xs text-slate-500 mb-3">共 ${cases.length} 筆廠商案例</p>
+          <div class="detail-case-list" data-detail-case-list>
+            ${getReferenceCaseCardsHtml(cases, detailExpandedCaseTitles, detailLastToggledCaseTitle, "暫無案例資料")}
+          </div>
+        </div>
+      `;
+    }
+
+    function loadCompanyDetail(item, rerender) {
+      const companyId = getSolutionCompanyId(item);
+      if (!companyId || companyDetailCache.has(companyId)) return;
+      companyDetailCache.set(companyId, { status: "loading" });
+      fetch(`/api/company-detail?company_id=${encodeURIComponent(companyId)}`)
+        .then(async response => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.json();
+        })
+        .then(data => companyDetailCache.set(companyId, { status: "ready", data }))
+        .catch(() => companyDetailCache.set(companyId, { status: "error" }))
+        .finally(() => {
+          if (getActiveDetailTab(item) === "company") rerender();
+        });
+    }
+
+    function toggleDetailReferenceCase(item) {
+      const title = safeStr(item?.title).trim();
+      if (!title) return;
+      const index = detailExpandedCaseTitles.indexOf(title);
+      if (index >= 0) {
+        detailExpandedCaseTitles.splice(index, 1);
+        detailLastToggledCaseTitle = null;
+      } else {
+        detailExpandedCaseTitles = [title];
+        detailLastToggledCaseTitle = title;
+      }
+    }
+
+    function bindDetailPanelInteractions(container, item, rerender) {
+      container.querySelectorAll("[data-solution-detail-tab]").forEach(button => {
+        button.addEventListener("click", () => {
+          const tab = button.dataset.solutionDetailTab;
+          setActiveDetailTab(item, tab);
+          if (tab === "company") loadCompanyDetail(item, rerender);
+          rerender();
+        });
+      });
+      const caseList = container.querySelector("[data-detail-case-list]");
+      if (caseList) {
+        const cases = getVendorReferenceCases(item);
+        bindReferenceCaseCardInteractions(caseList, cases, caseItem => {
+          toggleDetailReferenceCase(caseItem);
+          rerender();
+        });
+      }
+    }
+
+    function getInlineDetailHtml(item, shouldAnimate) {
+      const price = solutionField(item, "pr", "price");
+      const monthlyPrice = solutionField(item, "mo", "monthly_price");
+      const descriptionShort = solutionField(item, "ds", "description_short");
+      const description = solutionField(item, "desc", "description");
+      const features = solutionField(item, "feat", "features");
+      const category = solutionField(item, "cat", "category");
+      const targetIndustry = solutionField(item, "d", "target_industry");
+      const scale = solutionField(item, "scale", "scale");
+      const scaleDisplay = window.compressTargetScale(scale).display;
+      const featureLines = safeStr(features)
+        .split(/\n|；|;/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .slice(0, 5);
+      const descShort = safeStr(descriptionShort).trim();
+      const descFull = safeStr(description).trim();
+      const displayDesc = descShort || (descFull.length > 100 ? `${descFull.slice(0, 100)}…` : descFull);
+      const hasPrice = Number.isFinite(Number(price)) && Number(price) > 0;
+      const hasMonthlyPrice = Number.isFinite(Number(monthlyPrice)) && Number(monthlyPrice) > 0;
+      const propertyItems = [
+        ["服務類別", category],
+        ["適用產業", targetIndustry],
+        ["適用規模", scaleDisplay],
+      ].filter(([, value]) => safeStr(value).trim());
+      const activeTab = getActiveDetailTab(item);
+
+      return `
+        <div class="inline-detail ${shouldAnimate ? "" : "no-animation"}">
+          ${getDetailTabsHtml(item, activeTab)}
+          ${activeTab === "solution" ? `
+          <div class="solution-detail-panel">
+            <section class="grid grid-cols-1 ${hasMonthlyPrice ? "sm:grid-cols-2" : ""} gap-3">
+            <div class="bg-white border border-slate-200 rounded-xl p-4">
+              <p class="text-xs text-slate-400 mb-1">方案總費用</p>
+              ${hasPrice
+                ? `<p class="text-xl font-black text-brand-700 font-mono">${formatCurrency(price)}</p>`
+                : `<p class="text-lg font-black text-brand-700" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">📞 洽詢報價</p>`}
+            </div>
+            ${hasMonthlyPrice ? `
+              <div class="bg-white border border-slate-200 rounded-xl p-4">
+                <p class="text-xs text-slate-400 mb-1">月費</p>
+                <p class="text-xl font-black text-slate-700 font-mono">${formatCurrency(monthlyPrice)}</p>
+              </div>
+            ` : ""}
+            </section>
+
+          ${displayDesc ? `
+            <section class="mt-4">
+              <h5 class="text-sm font-black text-slate-800 mb-2 flex items-center gap-2">
+                <i class="fa-regular fa-file-lines text-slate-400"></i> 方案介紹
+              </h5>
+              <p class="text-sm text-slate-600">${escapeHtml(displayDesc)}</p>
+            </section>
+          ` : ""}
+
+          ${featureLines.length ? `
+            <section class="mt-4">
+              <h5 class="text-sm font-black text-slate-800 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-slate-400"></i> 功能清單
+              </h5>
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+                ${featureLines.map(line => `
+                  <li class="flex items-start gap-2 text-sm text-slate-600">
+                    <i class="fa-solid fa-check text-brand-700 text-[10px] mt-1.5 shrink-0"></i>
+                    <span>${escapeHtml(line)}</span>
+                  </li>
+                `).join("")}
+              </ul>
+            </section>
+          ` : ""}
+
+            ${propertyItems.length ? `
+            <section class="mt-4">
+              <h5 class="text-sm font-black text-slate-800 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-tags text-slate-400"></i> 方案屬性
+              </h5>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                ${propertyItems.map(([label, value]) => `
+                  <div>
+                    <p class="text-xs text-slate-400 mb-1">${label}</p>
+                    <p class="text-sm text-slate-700 font-medium">${escapeHtml(value)}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+            ` : ""}
+            ${getTrustVerificationHtml(item)}
+            ${getProgramParticipationHtml(item)}
+            ${getAwardDetailsHtml(item)}
+          </div>
+          ` : activeTab === "company" ? getCompanyDetailTabHtml(item) : getDetailCasesTabHtml(item)}
+        </div>
+      `;
+    }
+
+    function renderDetail() {
+      const item = selectedSolution;
+      if (!item) {
+        refs.detailView.innerHTML = "";
+        return;
+      }
+
+      const name = solutionField(item, "s", "name");
+      const vendor = solutionField(item, "c", "vendor");
+      const programType = solutionField(item, "p", "program_type");
+      const dataSource = solutionField(item, "src", "data_source");
+      const sourceLabel = dataSource || programType;
+      const category = solutionField(item, "cat", "category");
+      const price = solutionField(item, "pr", "price");
+      const monthlyPrice = solutionField(item, "mo", "monthly_price");
+      const descriptionShort = solutionField(item, "ds", "description_short");
+      const description = solutionField(item, "desc", "description");
+      const features = solutionField(item, "feat", "features");
+      const targetIndustry = solutionField(item, "d", "target_industry");
+      const scale = solutionField(item, "scale", "scale");
+      const scaleDisplay = window.compressTargetScale(scale).display;
+      const region = solutionField(item, "r", "region");
+      const city = solutionField(item, "city", "city");
+      const isAi = item.ai === true || item.is_ai === true || item.is_ai === "有";
+      const featureLines = safeStr(features)
+        .split(/\n|；|;/)
+        .map(line => line.trim())
+        .filter(Boolean);
+      const visibleFeatureLines = featureLines.slice(0, 5);
+      const descShort = safeStr(descriptionShort).trim();
+      const descFull = safeStr(description).trim();
+      const displayDesc = descShort || (descFull.length > 100 ? `${descFull.slice(0, 100)}…` : descFull);
+      const hasPrice = Number.isFinite(Number(price)) && Number(price) > 0;
+      const hasMonthlyPrice = Number.isFinite(Number(monthlyPrice)) && Number(monthlyPrice) > 0;
+      const location = [region, city].map(value => safeStr(value).trim()).filter(Boolean).join(" · ");
+      const propertyItems = [
+        ["服務類別", category],
+        ["適用產業", targetIndustry],
+        ["適用規模", scaleDisplay],
+      ].filter(([, value]) => safeStr(value).trim());
+      const activeTab = getActiveDetailTab(item);
+
+      refs.detailView.innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-4">
+          <button id="backToResultBtn" class="flex items-center gap-2 text-sm text-slate-500 hover:text-brand-700 transition-colors" type="button">
+            <i class="fa-solid fa-arrow-left"></i> 返回分析結果
+          </button>
+
+          <section class="card p-6">
+            <div class="flex flex-wrap gap-2 mb-4">
+              ${sourceLabel ? `<span class="badge badge-muted">${escapeHtml(sourceLabel)}</span>` : ""}
+              ${location ? `<span class="badge badge-muted"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(location)}</span>` : ""}
+              ${getScaleBadgesHtml(scale)}
+              ${isAi ? '<span class="badge badge-teal"><i class="fa-solid fa-bolt mr-1"></i>AI 方案</span>' : ""}
+              ${getTaxBadgeHtml(item)}
+            </div>
+            ${programType === "資策會產業調查" ? '<p class="text-xs text-slate-500 mb-4">本方案源自資策會產業調查專案，未經政府計畫審核程序。</p>' : ""}
+            <h1 class="text-2xl font-black text-slate-900 ${isMissingSolutionName(name) ? "sf-name-missing" : ""}">${escapeHtml(displaySolutionName(name))}</h1>
+            ${vendor ? `<p class="text-base text-slate-600 font-semibold mt-2">${escapeHtml(vendor)}</p>` : ""}
+          </section>
+
+          <section class="card p-4">
+            ${getDetailTabsHtml(item, activeTab)}
+          </section>
+
+          ${activeTab === "solution" ? `
+          <section class="grid grid-cols-1 ${hasMonthlyPrice ? "sm:grid-cols-2" : ""} gap-4">
+            <div class="card p-5">
+              <p class="text-xs text-slate-400 mb-1">方案總費用</p>
+              ${hasPrice
+                ? `<p class="text-2xl font-black text-brand-700 font-mono">${formatCurrency(price)}</p>`
+                : `<p class="text-2xl font-black text-brand-700" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">📞 洽詢報價</p>`}
+            </div>
+              ${hasMonthlyPrice ? `
+                <div class="card p-5">
+                  <p class="text-xs text-slate-400 mb-1">月費</p>
+                  <p class="text-2xl font-black text-slate-700 font-mono">${formatCurrency(monthlyPrice)}</p>
+                </div>
+              ` : ""}
+          </section>
+
+          ${displayDesc ? `
+            <section class="card p-6">
+              <h2 class="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+                <i class="fa-regular fa-file-lines text-slate-400"></i> 方案介紹
+              </h2>
+              <p class="text-sm text-slate-600" style="word-break: break-word; overflow-wrap: break-word; line-height: 1.75;">${escapeHtml(displayDesc)}</p>
+            </section>
+          ` : ""}
+
+          ${featureLines.length ? `
+            <section class="card p-6">
+              <h2 class="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-slate-400"></i> 功能清單
+              </h2>
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+                ${visibleFeatureLines.map(line => `
+                  <li class="flex items-start gap-2 text-sm text-slate-600 py-1" style="word-break: break-word; overflow-wrap: break-word;">
+                    <i class="fa-solid fa-check text-brand-700 text-[10px] mt-1.5 shrink-0"></i>
+                    <span>${escapeHtml(line)}</span>
+                  </li>
+                `).join("")}
+              </ul>
+            </section>
+          ` : ""}
+
+          ${propertyItems.length ? `
+            <section class="card p-6">
+              <h2 class="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-tags text-slate-400"></i> 方案屬性
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${propertyItems.map(([label, value]) => `
+                  <div>
+                    <p class="text-xs text-slate-400 mb-1">${label}</p>
+                    <p class="text-sm text-slate-700 font-medium">${escapeHtml(value)}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+          ` : ""}
+
+          ${getTrustVerificationHtml(item)}
+            ${getProgramParticipationHtml(item)}
+            ${getAwardDetailsHtml(item)}
+          ` : `
+            <section class="card p-6">
+              ${activeTab === "company" ? getCompanyDetailTabHtml(item) : getDetailCasesTabHtml(item)}
+            </section>
+          `}
+        </div>
+      `;
+      document.getElementById("backToResultBtn")?.addEventListener("click", backToResult);
+      bindDetailPanelInteractions(refs.detailView, item, renderDetail);
+    }
+
+    function openDetail(item) {
+      if (!item) return;
+      selectedSolution = item;
+      setActiveDetailTab(item, "solution");
+      detailExpandedCaseTitles = [];
+      detailLastToggledCaseTitle = null;
+      currentView = "detail";
+      renderDetail();
+      updateView();
+      if (location.hash !== "#detail") {
+        history.pushState({ view: "detail" }, "", "#detail");
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function backToResult(fromPopstate = false) {
+      currentView = "result";
+      selectedSolution = null;
+      updateView();
+      if (!fromPopstate && location.hash === "#detail") {
+        history.replaceState({ view: "result" }, "", location.pathname);
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function saveResult(official, others, conclusion, recommendationJson) {
+      try {
+        sessionStorage.setItem("mfg_result", JSON.stringify({
+          official,
+          others,
+          conclusion,
+          recommendationJson,
+          extractedData,
+          extractedDataAssessment,
+          extractedDataDiagnosis,
+          profile,
+          documentText,
+          uploadedDocuments,
+          isAgentMode,
+          timestamp: Date.now(),
+        }));
+      } catch (err) {
+        console.warn("Unable to save manufacturing result:", err);
+      }
+    }
+
+    function restoreResult() {
+      try {
+        const raw = sessionStorage.getItem("mfg_result");
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data.timestamp || Date.now() - data.timestamp > 2 * 60 * 60 * 1000) {
+          sessionStorage.removeItem("mfg_result");
+          return false;
+        }
+        profile = data.profile || profile;
+        extractedData = data.extractedData || null;
+        extractedDataAssessment = data.extractedDataAssessment || null;
+        extractedDataDiagnosis = data.extractedDataDiagnosis || null;
+        documentText = data.documentText || "";
+        uploadedDocuments = Array.isArray(data.uploadedDocuments) ? data.uploadedDocuments : [];
+        isDocumentMode = !!extractedData || uploadedDocuments.length > 0;
+        isAgentMode = !isDocumentMode && (
+          data.isAgentMode === true ||
+          !!(profile.subIndustry || profile.size || profile.maturity || profile.pain || profile.budget)
+        );
+        isDocumentParsing = false;
+        activeDocumentName = "";
+        activeDocumentNames.clear();
+        hasGenerated = true;
+        isGenerating = false;
+        updateUploadLock();
+        refs.clearFilesBtn.classList.toggle("hidden", uploadedDocuments.length === 0);
+        if (uploadedDocuments.length) {
+          renderUploadStatus();
+          refs.agentProgress.textContent = `已讀取 ${uploadedDocuments.length} 份文件`;
+        }
+        renderResult(data.official || [], data.others || [], data.conclusion || data.summary || "");
+        updateProfilePreview();
+        addMessage("assistant", "已還原上一輪方案探索結果。若要重新開始，請按「清空重填」。");
+        return true;
+      } catch (err) {
+        sessionStorage.removeItem("mfg_result");
+        return false;
+      }
+    }
+
+    function addMessage(role, content) {
+      conversationHistory.push({ role, content });
+      refs.agentChat.innerHTML = conversationHistory.map(message => `
+        <div class="chat-message ${message.role}">
+          <div class="chat-bubble">${escapeHtml(message.content)}</div>
+        </div>
+      `).join("");
+      refs.agentChat.scrollTop = refs.agentChat.scrollHeight;
+    }
+
+    function showUploadLockMessage(overlay) {
+      const message = overlay.querySelector(".upload-lock-message");
+      if (!message) return;
+      message.classList.add("show");
+      clearTimeout(overlay._messageTimer);
+      overlay._messageTimer = setTimeout(() => message.classList.remove("show"), 2500);
+    }
+
+    function updateUploadLock() {
+      [refs.assessmentUploadWrap, refs.diagnosisUploadWrap].forEach(wrapper => {
+        wrapper.classList.toggle("upload-locked", isAgentMode);
+        const message = wrapper.querySelector(".upload-lock-message");
+        if (!isAgentMode && message) message.classList.remove("show");
+      });
+      refs.fileInputAssessment.disabled = isAgentMode;
+      refs.fileInputDiagnosis.disabled = isAgentMode;
+    }
+
+    function updateOptions() {
+      const step = agentSteps[stepIndex];
+      refs.agentProgress.textContent = `${Math.min(stepIndex + 1, agentSteps.length)} / ${agentSteps.length}`;
+      refs.agentOptions.innerHTML = step.options.map(option => `
+        <button type="button" class="option-chip" data-option="${escapeHtml(option)}">${escapeHtml(option)}</button>
+      `).join("");
+      refs.agentOptions.querySelectorAll("[data-option]").forEach(button => {
+        button.addEventListener("click", () => handleAnswer(button.dataset.option));
+      });
+    }
+
+    function updateProfilePreview() {
+      const items = [
+        extractedData && extractedData.company_name ? ["公司名稱", extractedData.company_name] : null,
+        profile.subIndustry ? ["產業", profile.subIndustry] : null,
+        profile.size ? ["規模", profile.size] : null,
+        profile.maturity ? ["數位成熟度", profile.maturity] : null,
+        profile.pain ? ["主要痛點", profile.pain] : null,
+        profile.budget ? ["預算", profile.budget] : null,
+        profile.documentNote ? ["需求文件", profile.documentNote] : null,
+        extractedData && extractedData.keyword ? ["文件關鍵字", extractedData.keyword] : null,
+      ].filter(Boolean);
+      refs.profilePreview.innerHTML = items.length
+        ? `<div class="profile-tags">${items.map(([label, value]) => `
+            <div class="profile-row">
+              <span class="label">${escapeHtml(label)}</span>
+              <span class="value">${escapeHtml(value)}</span>
+            </div>
+          `).join("")}</div>`
+        : "尚未取得完整條件。";
+      const ready = !!(profile.subIndustry && profile.size && profile.pain && allSolutions.length);
+      if (isGenerating) {
+        refs.runBtn.disabled = true;
+        refs.runBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i>生成中…';
+      } else if (hasGenerated) {
+        refs.runBtn.disabled = true;
+        refs.runBtn.innerHTML = '<i class="fa-solid fa-check mr-2"></i>已產生推薦';
+      } else {
+        refs.runBtn.disabled = !ready;
+        refs.runBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart mr-2"></i>產生推薦';
+      }
+      const runBtnReady = ready && !isGenerating && !hasGenerated;
+      if (runBtnReady && !runBtnWasReady) {
+        refs.runBtn.classList.remove("run-btn-pulse");
+        void refs.runBtn.offsetWidth;
+        refs.runBtn.classList.add("run-btn-pulse");
+      }
+      if (!runBtnReady) {
+        refs.runBtn.classList.remove("run-btn-pulse");
+      }
+      runBtnWasReady = runBtnReady;
+    }
+
+    function askCurrentQuestion() {
+      addMessage("assistant", agentSteps[stepIndex].question);
+      updateOptions();
+      updateProfilePreview();
+    }
+
+    function hardLockAgentInput(reason = "completed") {
+      refs.agentInput.dataset.inputLocked = "true";
+      refs.agentInput.disabled = true;
+      refs.agentSendBtn.disabled = true;
+      refs.agentInput.placeholder = "分析已完成，請點選『產生推薦』";
+      refs.agentInput.classList.add("opacity-50", "cursor-not-allowed");
+      refs.agentInput.setAttribute("aria-disabled", "true");
+      refs.agentSendBtn.setAttribute("aria-disabled", "true");
+      console.log("[mfg-input-lock:hard-lock]", {
+        reason,
+        inputElement: refs.agentInput ? `${refs.agentInput.tagName.toLowerCase()}#${refs.agentInput.id}` : null,
+        sendButtonElement: refs.agentSendBtn ? `${refs.agentSendBtn.tagName.toLowerCase()}#${refs.agentSendBtn.id}` : null,
+        actualInputDisabled: refs.agentInput?.disabled,
+        actualSendDisabled: refs.agentSendBtn?.disabled,
+      });
+    }
+
+    function unlockAgentInput() {
+      delete refs.agentInput.dataset.inputLocked;
+      refs.agentInput.disabled = false;
+      refs.agentSendBtn.disabled = false;
+      refs.agentInput.placeholder = "也可以直接輸入回答...";
+      refs.agentInput.classList.remove("opacity-50", "cursor-not-allowed");
+      refs.agentInput.setAttribute("aria-disabled", "false");
+      refs.agentSendBtn.setAttribute("aria-disabled", "false");
+    }
+
+    function resetAgent(clearSaved = true) {
+      profile = { subIndustry: "", size: "", maturity: "", pain: "", budget: "", documentNote: "" };
+      extractedData = null;
+      extractedDataAssessment = null;
+      extractedDataDiagnosis = null;
+      documentText = "";
+      uploadedDocuments = [];
+      isAgentMode = false;
+      isDocumentMode = false;
+      isDocumentParsing = false;
+      activeDocumentName = "";
+      activeDocumentNames.clear();
+      companyNameConflictIgnored = false;
+      uploadChatNoticeShown = false;
+      hasGenerated = false;
+      isGenerating = false;
+      currentView = "result";
+      selectedSolution = null;
+      updateView();
+      updateUploadLock();
+      refs.fileInfo.textContent = "";
+      refs.clearFilesBtn.classList.add("hidden");
+      refs.fileInputAssessment.value = "";
+      refs.fileInputDiagnosis.value = "";
+      resetUploadProgress();
+      if (clearSaved) sessionStorage.removeItem("mfg_result");
+      stepIndex = 0;
+      conversationHistory = [];
+      refs.officialList.textContent = "尚未產生推薦。";
+      refs.otherList.textContent = "尚未產生推薦。";
+      refs.officialCount.textContent = "0 筆";
+      refs.otherCount.textContent = "0 筆";
+      resetCategoryFilter();
+      hideReferenceCases();
+      refs.advisorConclusionContent.innerHTML = "<p>完成左側資料與推薦後，系統會在這裡產生 AI 分析結果。</p>";
+      askCurrentQuestion();
+    }
+
+    function normalizeOption(value, options) {
+      const text = safeStr(value).trim();
+      return options.find(option => option === text || text.includes(option) || option.includes(text)) || text;
+    }
+
+    function handleAnswer(value) {
+      const text = safeStr(value).trim();
+      if (!text) return;
+      if (isDocumentMode) {
+        addMessage("user", text);
+        if (isDocumentParsing) {
+          addMessage("assistant", `📄 正在讀取 ${activeDocumentName || "文件"} 文件分析期間，問答功能暫停，請稍候…`);
+        } else {
+          addMessage("assistant", "📄 已載入文件分析模式，問答功能暫停。如需使用問答，請先按「清除文件」。");
+          uploadChatNoticeShown = true;
+        }
+        refs.agentInput.value = "";
+        return;
+      }
+      if (stepIndex >= agentSteps.length) {
+        hardLockAgentInput("already-complete-submit");
+        addMessage("assistant", "已完成條件整理，可直接按「產生推薦」，或按「清空重填」重新開始。");
+        return;
+      }
+      const step = agentSteps[stepIndex];
+      addMessage("user", text);
+      if (!isAgentMode) {
+        isAgentMode = true;
+        updateUploadLock();
+      }
+      profile[step.key] = normalizeOption(text, step.options);
+      hasGenerated = false;
+      refs.agentInput.value = "";
+      stepIndex += 1;
+      updateProfilePreview();
+      if (stepIndex >= agentSteps.length) {
+        refs.agentOptions.innerHTML = "";
+        refs.agentProgress.textContent = "完成";
+        addMessage("assistant", "條件已整理完成。你可以產生官方推薦與其他候選方案。");
+        hardLockAgentInput("completion-message");
+        return;
+      }
+      askCurrentQuestion();
+    }
+
+    function solutionText(item) {
+      return [item.s, item.c, item.cat, item.d, item.iv, item.desc, item.feat, item.tags, item.scale, item.slogan, item.p]
+        .map(safeStr).join(" ").toLowerCase();
+    }
+
+    function extractedTerms() {
+      if (!extractedData) return [];
+      return [
+        extractedData.industry,
+        extractedData.size,
+        extractedData.digital_maturity,
+        extractedData.keyword,
+        ...(Array.isArray(extractedData.pain_points) ? extractedData.pain_points : []),
+      ].map(safeStr).map(term => term.trim()).filter(Boolean);
+    }
+
+    function scoreSolution(item) {
+      const text = solutionText(item);
+      let score = 0;
+      manufacturingTerms.forEach(term => { if (text.includes(term.toLowerCase())) score += 8; });
+      (issueTerms[profile.pain] || []).forEach(term => { if (text.includes(term.toLowerCase())) score += 18; });
+      extractedTerms().forEach(term => { if (text.includes(term.toLowerCase())) score += 12; });
+      if (safeStr(item.d).includes("製造") || safeStr(item.iv).includes("製造")) score += 35;
+      if (safeStr(item.scale).includes(profile.size.replace("人", ""))) score += 8;
+      if (item.ai) score += 8;
+      if (item.pr) score += 4;
+      return score;
+    }
+
+    function getRecommendations() {
+      const scored = allSolutions
+        .map((item, index) => ({ item, index, score: scoreSolution(item) }))
+        .filter(entry => safeStr(entry.item.c).trim() !== "")
+        .filter(entry => entry.score > 0 || solutionText(entry.item).includes("製造"))
+        .sort((a, b) => b.score - a.score
+          || Number(isMissingSolutionName(a.item.s)) - Number(isMissingSolutionName(b.item.s))
+          || a.index - b.index);
+      const official = scored
+        .filter(entry => officialPrograms.some(program => safeStr(entry.item.p).includes(program)))
+        .slice(0, 5)
+        .map(entry => entry.item);
+      const officialIds = new Set(official.map(item => item.id));
+      const others = scored
+        .filter(entry => !officialIds.has(entry.item.id))
+        .slice(0, 5)
+        .map(entry => entry.item);
+      return { official, others };
+    }
+
+    function getMaxExpanded() {
+      return window.innerWidth < 768 ? MOBILE_MAX_EXPANDED : DESKTOP_MAX_EXPANDED;
+    }
+
+    function getCaseMaxExpanded() {
+      return window.innerWidth < 768 ? CASE_MOBILE_MAX : CASE_DESKTOP_MAX;
+    }
+
+    function updateExpandedControls() {
+      refs.expandedStatus.textContent = `已展開 ${expandedIds.length} / ${getMaxExpanded()}`;
+      refs.collapseAllBtn.disabled = expandedIds.length === 0;
+    }
+
+    function syncExpandedIdsWithVisibleItems(visibleItems) {
+      const visibleIds = new Set(visibleItems.map(item => safeStr(item.id)).filter(Boolean));
+      expandedIds = expandedIds.filter(id => visibleIds.has(id));
+    }
+
+    function syncExpandedReferenceCaseTitles(visibleCases) {
+      const visibleTitles = new Set(visibleCases.map(item => item.title));
+      expandedReferenceCaseTitles = expandedReferenceCaseTitles.filter(title => visibleTitles.has(title));
+    }
+
+    function toggleInlineDetail(item) {
+      const itemId = safeStr(item?.id);
+      if (!itemId) return;
+      const index = expandedIds.indexOf(itemId);
+      lastToggledId = itemId;
+
+      if (index >= 0) {
+        expandedIds.splice(index, 1);
+      } else {
+        expandedIds = [itemId];
+        setActiveDetailTab(item, "solution");
+        detailExpandedCaseTitles = [];
+        detailLastToggledCaseTitle = null;
+      }
+
+      renderCurrentLists();
+    }
+
+    function collapseAllDetails() {
+      expandedIds = [];
+      lastToggledId = null;
+      renderCurrentLists();
+    }
+
+    function toggleReferenceCase(item) {
+      const title = item?.title;
+      if (!title) return;
+      const index = expandedReferenceCaseTitles.indexOf(title);
+
+      if (index >= 0) {
+        expandedReferenceCaseTitles.splice(index, 1);
+        lastToggledCaseTitle = null;
+      } else {
+        expandedReferenceCaseTitles = [title];
+        lastToggledCaseTitle = title;
+      }
+
+      renderReferenceCases();
+    }
+
+    function renderList(container, items, variant) {
+      if (!items.length) {
+        container.innerHTML = '<p class="text-sm text-slate-500">目前沒有符合條件的方案。</p>';
+        return;
+      }
+      const variantClass = variant === "official" ? "solution-card-official" : "solution-card-other";
+      container.innerHTML = items.map((item, index) => {
+        const itemId = safeStr(item.id);
+        const isExpanded = expandedIds.includes(itemId);
+        const shouldAnimate = isExpanded && itemId === lastToggledId;
+        return `
+          <div class="solution-result-item">
+            <article class="solution-card ${variantClass} ${isExpanded ? "is-expanded" : ""} bg-white border border-slate-200 p-4" data-index="${index}" title="${isExpanded ? "收合方案詳細" : "展開方案詳細"}" aria-expanded="${isExpanded}">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex min-w-0 flex-1 items-start gap-3">
+                  ${window.renderCompanyAvatar(item.c, item.logo)}
+                  <div class="min-w-0">
+                    <h4 class="font-black text-slate-900 truncate ${isMissingSolutionName(item.s) ? "sf-name-missing" : ""}">${escapeHtml(displaySolutionName(item.s))}</h4>
+                    <p class="text-xs text-slate-500 mt-1">${escapeHtml(item.c || "未提供業者")}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${Number.isFinite(Number(item.pr)) && Number(item.pr) > 0
+                    ? `<span class="text-xs font-black text-brand-700 font-mono">${formatCurrency(item.pr)}</span>`
+                    : `<span class="text-xs font-black text-brand-700" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">📞 洽詢報價</span>`}
+                  <i class="fa-solid fa-chevron-${isExpanded ? "up" : "down"} text-xs text-slate-400"></i>
+                </div>
+              </div>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <span class="badge badge-muted">${escapeHtml(item.src || item.p || "未標示來源")}</span>
+                <span class="badge ${item.ai ? "badge-teal" : "badge-muted"}">${item.ai ? "AI 方案" : "一般方案"}</span>
+                ${item.cat ? `<span class="badge badge-muted">${escapeHtml(item.cat)}</span>` : ""}
+                ${getTrustBadgeHtml(item)}
+                ${getTaxBadgeHtml(item)}
+              </div>
+              ${item.p === "資策會產業調查" ? '<p class="text-xs text-slate-500 mt-2">本方案源自資策會產業調查專案，未經政府計畫審核程序。</p>' : ""}
+            </article>
+            ${isExpanded ? getInlineDetailHtml(item, shouldAnimate) : ""}
+          </div>
+        `;
+      }).join("");
+      container.querySelectorAll(".solution-card").forEach(card => {
+        card.addEventListener("click", () => toggleInlineDetail(items[Number(card.dataset.index)]));
+      });
+      container.querySelectorAll(".solution-result-item").forEach(resultItem => {
+        const card = resultItem.querySelector(".solution-card");
+        const detail = resultItem.querySelector(".inline-detail");
+        const item = items[Number(card?.dataset.index)];
+        if (detail && item) {
+          bindDetailPanelInteractions(detail, item, renderCurrentLists);
+        }
+      });
+    }
+
+    function resetCategoryFilter() {
+      selectedCategories.clear();
+      expandedIds = [];
+      lastToggledId = null;
+      updateExpandedControls();
+      refs.categoryFilterCard.style.display = "none";
+      refs.categoryFilterTags.innerHTML = "";
+      currentOfficial = [];
+      currentOthers = [];
+    }
+
+    function buildCategoryFilter(official, others) {
+      currentOfficial = official;
+      currentOthers = others;
+      selectedCategories.clear();
+      const categories = [...new Set([...official, ...others]
+        .map(item => safeStr(item.cat).trim())
+        .filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "zh-Hant"));
+
+      if (categories.length <= 1) {
+        refs.categoryFilterCard.style.display = "none";
+        refs.categoryFilterTags.innerHTML = "";
+        return;
+      }
+
+      refs.categoryFilterCard.style.display = "";
+      refs.categoryFilterTags.innerHTML = categories.map(category =>
+        `<button class="cat-tag" data-cat="${escapeHtml(category)}" type="button">${escapeHtml(category)}</button>`
+      ).join("");
+      refs.categoryFilterTags.querySelectorAll("[data-cat]").forEach(button => {
+        button.addEventListener("click", () => {
+          const category = button.dataset.cat;
+          if (selectedCategories.has(category)) {
+            selectedCategories.delete(category);
+            button.classList.remove("active");
+          } else {
+            selectedCategories.add(category);
+            button.classList.add("active");
+          }
+          applyCategoryFilter();
+        });
+      });
+    }
+
+    function renderCurrentLists() {
+      const pass = item => selectedCategories.size === 0 || selectedCategories.has(safeStr(item.cat).trim());
+      const official = currentOfficial.filter(pass);
+      const others = currentOthers.filter(pass);
+      syncExpandedIdsWithVisibleItems([...official, ...others]);
+      refs.officialCount.textContent = `${official.length} 筆`;
+      refs.otherCount.textContent = `${others.length} 筆`;
+      renderList(refs.officialList, official, "official");
+      renderList(refs.otherList, others, "other");
+      updateExpandedControls();
+      lastToggledId = null;
+    }
+
+    function applyCategoryFilter() {
+      lastToggledId = null;
+      renderCurrentLists();
+    }
+
+    function hideReferenceCases() {
+      expandedReferenceCaseTitles = [];
+      lastToggledCaseTitle = null;
+      referenceCaseMode = "browse";
+      referenceCaseFunnelProfile = null;
+      refs.referenceCasesCard.style.display = "";
+      refs.referenceCaseList.innerHTML = "";
+      refs.referenceCaseCount.textContent = "待診斷";
+      refs.referenceCaseTitle.textContent = "參考案例";
+      refs.referenceCaseSubtitle.textContent = "";
+      renderReferenceCases();
+    }
+
+    function getReferenceCaseDetailHtml(item, shouldAnimate) {
+      const detailItems = [
+        ["📋", "ref-case-icon-diag", "顧問診斷結論", item.diagnosis],
+        ["⚠️", "ref-case-icon-resist", "推動阻力", item.resistance],
+        ["✅", "ref-case-icon-resolve", "化解方法", item.resolution],
+        ["🔁", "ref-case-icon-replic", "可複製條件", item.replicable],
+      ];
+      const isLocked = shouldShowReferenceCaseSubscribeCta(item);
+      const subscribeCtaHtml = isLocked ? getReferenceCaseSubscribeCtaHtml() : "";
+      const fadeMaskHtml = isLocked ? `<div class="reference-case-fade-mask" aria-hidden="true"></div>` : "";
+      const visibleItems = isLocked ? detailItems.slice(0, 2) : detailItems;
+      const previewItems = isLocked ? detailItems.slice(2) : [];
+      const renderDetailRows = (items, offset = 0) => items.map(([icon, iconClass, label, value], index) => `
+        <div class="ref-case-detail-row ${offset + index === detailItems.length - 1 ? "ref-case-detail-row-last" : ""}">
+          <div class="ref-case-detail-icon ${iconClass}" aria-hidden="true">${icon}</div>
+          <div class="ref-case-detail-content">
+            <div class="ref-case-detail-label">${label}</div>
+            <div class="ref-case-detail-text">${escapeHtml(value)}</div>
+          </div>
+        </div>
+      `).join("");
+
+      return `
+        <div class="ref-case-detail ${isLocked ? "is-locked" : ""} ${shouldAnimate ? "" : "no-animation"}">
+          ${renderDetailRows(visibleItems)}
+          ${isLocked ? `
+            <div class="ref-case-detail-preview">
+              ${renderDetailRows(previewItems, visibleItems.length)}
+              ${fadeMaskHtml}
+            </div>
+          ` : ""}
+          ${subscribeCtaHtml}
+        </div>
+      `;
+    }
+
+    function getReferenceCaseNumericId(item) {
+      const rawId = item?.case_id ?? item?.caseId ?? item?.record_id ?? "";
+      const numericId = Number(String(rawId).replace(/[^\d]/g, ""));
+      return Number.isFinite(numericId) ? numericId : null;
+    }
+
+    function isFullReferenceCase(item) {
+      const numericId = getReferenceCaseNumericId(item);
+      if (numericId >= 37 && numericId <= 41) return true;
+      const imageId = getReferenceCaseImageId(item);
+      return imageId >= 37 && imageId <= 41;
+    }
+
+    function shouldShowReferenceCaseSubscribeCta(item) {
+      return !isFullReferenceCase(item);
+    }
+
+    function getReferenceCaseSubscribeCtaHtml() {
+      return `
+        <button class="ref-case-subscribe-cta" type="button" data-subscribe-case-cta>
+          <span class="ref-case-subscribe-cta-main">
+            <span class="ref-case-subscribe-lock" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+            <span>
+              <span class="ref-case-subscribe-title">訂閱看更多</span>
+              <span class="ref-case-subscribe-note">完整案例分析與更多導入細節將開放訂閱會員查看</span>
+            </span>
+          </span>
+          <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+        </button>
+      `;
+    }
+
+    function showSubscriptionToast() {
+      refs.subscriptionToast.classList.add("show");
+      clearTimeout(subscriptionToastTimer);
+      subscriptionToastTimer = setTimeout(() => {
+        refs.subscriptionToast.classList.remove("show");
+      }, 3200);
+    }
+
+    function getReferenceCaseImageId(item) {
+      const rawId = item?.case_id ?? item?.caseId ?? item?.id ?? item?.record_id ?? "";
+      const numericId = Number(String(rawId).replace(/[^\d]/g, ""));
+      if (referenceCaseImageMap[numericId]) return numericId;
+      const title = safeStr(item?.title);
+      for (const [keyword, imageId] of referenceCaseTitleToImageId.entries()) {
+        if (title.includes(keyword)) return imageId;
+      }
+      return null;
+    }
+
+    function getReferenceCaseImages(item) {
+      const imageId = getReferenceCaseImageId(item);
+      return imageId ? referenceCaseImageMap[imageId] || [] : [];
+    }
+
+    function getReferenceCaseMediaHtml(item) {
+      const images = getReferenceCaseImages(item);
+      if (!images.length) return "";
+      return `
+        <div class="reference-case-media" data-reference-case-media>
+          <div class="reference-case-media-thumbs" aria-label="案例圖片縮圖列">
+            ${images.map((image, index) => `
+              <button class="reference-case-media-thumb ${index === 0 ? "primary" : ""}" type="button" data-reference-case-media-thumb data-reference-case-media-image-index="${index}" aria-label="放大檢視 ${escapeHtml(item.title)} 圖片 ${index + 1}">
+                <img src="${escapeHtml(image.src)}" alt="${escapeHtml(item.title)} 圖片 ${index + 1}" loading="lazy">
+              </button>
+            `).join("")}
+          </div>
+          <div class="reference-case-media-caption">圖片僅供案例脈絡輔助判讀。</div>
+        </div>
+      `;
+    }
+
+    function getReferenceCaseCardsHtml(items, expandedTitles, lastToggledTitle, emptyMessage) {
+      return items.length ? items.map((item, index) => {
+        const isExpanded = expandedTitles.includes(item.title);
+        const shouldAnimate = isExpanded && item.title === lastToggledTitle;
+        const mediaHtml = getReferenceCaseMediaHtml(item);
+        return `
+          <div class="reference-case-item">
+            <article class="reference-case-card ${isExpanded ? "is-expanded" : ""} border border-slate-200 p-4" data-reference-case-index="${index}" aria-expanded="${isExpanded}">
+              <div class="flex items-start justify-between gap-3 mb-3">
+                <h4 class="font-black text-slate-900 text-sm leading-snug">${escapeHtml(item.title)}</h4>
+                <div class="flex items-center gap-2 shrink-0">
+                  <i class="fa-solid fa-chevron-${isExpanded ? "up" : "down"} text-xs text-slate-400"></i>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2 mb-3">
+                ${referenceCaseChipHtml("industry", item.industry)}
+                ${referenceCaseChipHtml("solution", item.solutionType)}
+                ${referenceCaseChipHtml("size", item.size)}
+              </div>
+              ${mediaHtml}
+              <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+                <div>
+                  <p class="font-black text-slate-700 mb-1">導入痛點</p>
+                  <p>${escapeHtml(item.pain)}</p>
+                </div>
+                <div>
+                  <span class="reference-case-result-badge mb-1"><i class="fa-solid fa-chart-line"></i>導入成果</span>
+                  <p>${escapeHtml(item.result)}</p>
+                </div>
+              </div>
+            </article>
+            ${isExpanded ? getReferenceCaseDetailHtml(item, shouldAnimate) : ""}
+          </div>
+        `;
+      }).join("") : `
+        <div class="md:col-span-3 text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          ${escapeHtml(emptyMessage)}
+        </div>
+      `;
+    }
+
+    function bindReferenceCaseCardInteractions(container, items, onToggle) {
+      container.querySelectorAll("[data-reference-case-index]").forEach(card => {
+        card.addEventListener("click", () => onToggle(items[Number(card.dataset.referenceCaseIndex)]));
+      });
+      container.querySelectorAll("[data-reference-case-media-thumb]").forEach(thumb => {
+        thumb.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const card = thumb.closest("[data-reference-case-index]");
+          const item = items[Number(card?.dataset.referenceCaseIndex || 0)];
+          openReferenceCaseLightbox(item, Number(thumb.dataset.referenceCaseMediaImageIndex || 0));
+        });
+      });
+      container.querySelectorAll("[data-subscribe-case-cta]").forEach(button => {
+        button.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          showSubscriptionToast();
+        });
+      });
+    }
+
+    function renderReferenceCaseLightbox() {
+      const image = referenceCaseLightboxImages[referenceCaseLightboxIndex];
+      if (!image) return;
+      refs.referenceCaseLightboxImage.src = image.src;
+      refs.referenceCaseLightboxImage.alt = `${referenceCaseLightboxTitle} 圖片 ${referenceCaseLightboxIndex + 1}`;
+      refs.referenceCaseLightboxStrip.innerHTML = referenceCaseLightboxImages.map((thumb, index) => `
+        <button class="reference-case-lightbox-thumb ${index === referenceCaseLightboxIndex ? "is-active" : ""}" type="button" data-reference-case-lightbox-thumb="${index}" aria-label="切換到圖片 ${index + 1}">
+          <img src="${escapeHtml(thumb.src)}" alt="${escapeHtml(referenceCaseLightboxTitle)} 圖片 ${index + 1}">
+        </button>
+      `).join("");
+      refs.referenceCaseLightboxStrip.querySelectorAll("[data-reference-case-lightbox-thumb]").forEach(button => {
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          referenceCaseLightboxIndex = Number(button.dataset.referenceCaseLightboxThumb || 0);
+          renderReferenceCaseLightbox();
+        });
+      });
+    }
+
+    function openReferenceCaseLightbox(item, imageIndex) {
+      const images = getReferenceCaseImages(item);
+      if (!images.length) return;
+      referenceCaseLightboxImages = images;
+      referenceCaseLightboxIndex = Math.max(0, Math.min(Number(imageIndex) || 0, images.length - 1));
+      referenceCaseLightboxTitle = item.title || "案例圖片";
+      renderReferenceCaseLightbox();
+      refs.referenceCaseLightbox.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeReferenceCaseLightbox() {
+      refs.referenceCaseLightbox.classList.remove("is-open");
+      document.body.style.overflow = "";
+    }
+
+    function shiftReferenceCaseLightbox(delta) {
+      if (!referenceCaseLightboxImages.length) return;
+      referenceCaseLightboxIndex = (referenceCaseLightboxIndex + delta + referenceCaseLightboxImages.length) % referenceCaseLightboxImages.length;
+      renderReferenceCaseLightbox();
+    }
+
+    function renderReferenceCases() {
+      refs.referenceCasesCard.style.display = "";
+
+      if (referenceCasesLoading) {
+        refs.referenceCaseCount.textContent = "載入中";
+        refs.referenceCaseList.innerHTML = `
+          <div class="md:col-span-3 text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-4">
+            參考案例載入中...
+          </div>
+        `;
+        return;
+      }
+
+      if (referenceCasesLoadError) {
+        refs.referenceCaseCount.textContent = "0 筆";
+        refs.referenceCaseList.innerHTML = `
+          <div class="md:col-span-3 text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl p-4">
+            案例載入失敗，請稍後再試。
+          </div>
+        `;
+        return;
+      }
+
+      const isFunnelMode = referenceCaseMode === "funnel" && Boolean(getReferenceCaseFunnelBasis(referenceCaseFunnelProfile));
+      if (!isFunnelMode) {
+        expandedReferenceCaseTitles = [];
+        lastToggledCaseTitle = null;
+        refs.referenceCaseTitle.textContent = "參考案例";
+        refs.referenceCaseSubtitle.textContent = "";
+        refs.referenceCaseCount.textContent = "待診斷";
+        refs.referenceCaseList.innerHTML = `
+          <div class="text-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-10 text-slate-400">
+            <i class="fa-regular fa-lightbulb text-2xl mb-3"></i>
+            <p class="text-sm font-bold text-slate-500">完成診斷後，將依您的產業與痛點推薦相關案例</p>
+          </div>
+        `;
+        return;
+      }
+
+      const rankedCases = isFunnelMode ? rankCases(referenceCases, referenceCaseFunnelProfile) : referenceCases;
+      const visibleCases = rankedCases;
+      const displayCases = visibleCases.slice(0, 5);
+      syncExpandedReferenceCaseTitles(displayCases);
+
+      refs.referenceCaseTitle.textContent = "與您診斷條件相關的參考案例";
+      refs.referenceCaseSubtitle.textContent = `依據 ${getReferenceCaseFunnelBasis(referenceCaseFunnelProfile)} 排序，優先呈現最接近的輔導實績與規劃案例。`;
+      refs.referenceCaseCount.textContent = `推薦 ${displayCases.length} / 共 ${visibleCases.length} 筆`;
+      const caseCardsHtml = getReferenceCaseCardsHtml(
+        displayCases,
+        expandedReferenceCaseTitles,
+        lastToggledCaseTitle,
+        "目前無此產業的參考案例"
+      );
+      const browseAllLink = `
+        <a class="text-sm font-black text-brand-700 border border-brand-200 rounded-xl px-4 py-3 hover:bg-brand-50 hover:text-brand-800 transition-colors inline-flex items-center justify-center" href="/dashboard.html#cases">
+          瀏覽完整案例庫（${referenceCases.length} 筆）→
+        </a>
+      `;
+      refs.referenceCaseList.innerHTML = `${caseCardsHtml}${browseAllLink}`;
+      bindReferenceCaseCardInteractions(refs.referenceCaseList, displayCases, toggleReferenceCase);
+      lastToggledCaseTitle = null;
+    }
+
+    function renderResult(official, others, conclusion) {
+      buildCategoryFilter(official, others);
+      applyCategoryFilter();
+      const funnelBasis = getReferenceCaseFunnelBasis(profile);
+      referenceCaseMode = funnelBasis ? "funnel" : "browse";
+      referenceCaseFunnelProfile = funnelBasis ? { ...profile } : null;
+      expandedReferenceCaseTitles = [];
+      lastToggledCaseTitle = null;
+      renderReferenceCases();
+      if (conclusion) {
+        refs.advisorConclusionContent.innerHTML = conclusion;
+      }
+    }
+
+    function solutionPriceText(item) {
+      if (item.pt) return item.pt;
+      if (item.pr) return formatCurrency(item.pr);
+      return "未揭露";
+    }
+
+    function buildSummaryJson(official, others) {
+      return {
+        overview: `${profile.subIndustry || "製造業"}目前優先處理「${profile.pain || "主要痛點"}」，官方推薦方案可作為工具庫導入候選。`,
+        strengths: [
+          "候選方案聚焦企業目前提出的數位轉型需求。",
+          "可搭配其他候選方案進行功能與費用比較。",
+          "具備進一步安排供應商訪談與導入評估的基礎。",
+        ],
+        considerations: [
+          "導入前需確認實際應用場域、既有資料可用性與預算。",
+          "方案價格與申請條件仍應向供應商確認。",
+        ],
+        recommendation: "建議先選出二至三個方案進行供應商訪談、功能展示與報價比較。",
+      };
+    }
+
+    function renderSummaryFromJson(summaryJson) {
+      const data = summaryJson && typeof summaryJson === "object" ? summaryJson : {};
+      const overview = safeStr(data.overview || data.summary).trim();
+      const strengths = Array.isArray(data.strengths)
+        ? data.strengths.map(item => safeStr(item).trim()).filter(Boolean)
+        : [];
+      const considerations = Array.isArray(data.considerations)
+        ? data.considerations.map(item => safeStr(item).trim()).filter(Boolean)
+        : [];
+      const recommendation = safeStr(data.recommendation).trim();
+      const listSection = (title, items) => items.length ? `
+        <div>
+          <p class="font-bold text-slate-800 mb-2">${title}</p>
+          <ul class="list-disc pl-5 space-y-1">
+            ${items.map(item => `<li>${escapeHtml(item)}</li>`).join("")}
+          </ul>
+        </div>
+      ` : "";
+
+      return `
+        <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+          <div>
+            <p class="font-bold text-slate-800 mb-2">【整體評語】</p>
+            <p>${escapeHtml(overview || "目前沒有足夠資訊可產生 AI 分析結果。")}</p>
+          </div>
+          ${listSection("✅ 共同優勢", strengths)}
+          ${listSection("⚠️ 注意事項", considerations)}
+          ${recommendation ? `
+            <div>
+              <p class="font-bold text-slate-800 mb-2">💡 建議行動</p>
+              <p>${escapeHtml(recommendation)}</p>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function buildRecommendProfile() {
+      return {
+        industry: extractedData?.industry || profile.subIndustry || "製造業",
+        size: extractedData?.size || profile.size || "",
+        digital_maturity: extractedData?.digital_maturity || profile.maturity || "",
+        pain_points: extractedData?.pain_points && extractedData.pain_points.length
+          ? extractedData.pain_points
+          : [profile.pain].filter(Boolean),
+        budget: extractedData?.budget || profile.budget || null,
+        keyword: extractedData?.keyword || `${profile.subIndustry || ""} ${profile.pain || ""}`.trim(),
+      };
+    }
+
+    function compactRecommendSolutions(official, others) {
+      return [...official, ...others].slice(0, 20).map(item => ({
+        id: item.id || "",
+        name: displaySolutionName(item.s),
+        vendor: item.c || "",
+        price: item.pr ?? "",
+        description_short: item.ds || item.description_short || "",
+        description: item.desc || "",
+        features: item.feat || "",
+        category: item.cat || "",
+        program_type: item.p || item.pt || "",
+      }));
+    }
+
+    async function requestAiRecommendation(official, others) {
+      const res = await fetch("/api/manufacturing-recommend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          profile: buildRecommendProfile(),
+          solutions: compactRecommendSolutions(official.slice(0, 5), []),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || `AI 推薦失敗 (${res.status})`);
+      }
+      return data;
+    }
+
+    async function generateConclusion(official, others) {
+      refs.advisorConclusionContent.innerHTML = '<p>AI 正在整理分析結果...</p>';
+      let summaryJson;
+      try {
+        summaryJson = await requestAiRecommendation(official, others);
+      } catch (err) {
+        console.warn("Manufacturing recommendation fallback:", err);
+        summaryJson = buildSummaryJson(official, others);
+      }
+      const conclusion = renderSummaryFromJson(summaryJson);
+      refs.advisorConclusionContent.innerHTML = conclusion;
+      saveResult(official, others, conclusion, summaryJson);
+      return conclusion;
+    }
+
+    async function runExplore() {
+      if (!allSolutions.length) return;
+      if (isGenerating || hasGenerated) return;
+      isGenerating = true;
+      updateProfilePreview();
+      refs.loadingState.classList.remove("hidden");
+      refs.queryPreview.textContent = `製造業 ${profile.subIndustry || ""}｜${profile.size || ""}｜${profile.pain || ""}`;
+      try {
+        const { official, others } = getRecommendations();
+        renderResult(official, others, "");
+        refs.loadingState.classList.add("hidden");
+        await generateConclusion(official, others);
+        hasGenerated = true;
+      } finally {
+        isGenerating = false;
+        refs.loadingState.classList.add("hidden");
+        updateProfilePreview();
+      }
+    }
+
+    function detectUploadMediaType(file) {
+      const name = file.name.toLowerCase();
+      if (file.type === "application/pdf" || name.endsWith(".pdf")) return "application/pdf";
+      return "";
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          resolve(result.includes(",") ? result.split(",")[1] : result);
+        };
+        reader.onerror = () => reject(reader.error || new Error("檔案讀取失敗"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function applyExtractedProfile(extracted) {
+      if (!extracted) return;
+      const text = [
+        extracted.industry,
+        extracted.size,
+        extracted.digital_maturity,
+        ...(Array.isArray(extracted.pain_points) ? extracted.pain_points : []),
+        extracted.keyword,
+      ].map(safeStr).join(" ");
+      if (!profile.subIndustry && extracted.industry) {
+        profile.subIndustry = normalizeOption(extracted.industry, agentSteps[0].options);
+      }
+      if (!profile.size && extracted.size) {
+        profile.size = normalizeOption(extracted.size, agentSteps[1].options);
+      }
+      if (!profile.maturity && extracted.digital_maturity) {
+        profile.maturity = normalizeOption(extracted.digital_maturity, agentSteps[2].options);
+      }
+      if (!profile.pain) {
+        const matchedPain = agentSteps[3].options.find(option =>
+          text.includes(option) || (issueTerms[option] || []).some(term => text.includes(term))
+        );
+        if (matchedPain) profile.pain = matchedPain;
+      }
+      hasGenerated = false;
+    }
+
+    function mergeExtractedData() {
+      const assessment = extractedDataAssessment || {};
+      const diagnosis = extractedDataDiagnosis || {};
+      const painPoints = [
+        ...(Array.isArray(diagnosis.pain_points) ? diagnosis.pain_points : []),
+        ...(Array.isArray(assessment.pain_points) ? assessment.pain_points : []),
+      ].filter((value, index, array) => value && array.indexOf(value) === index).slice(0, 5);
+      const conflict = getCompanyNameConflict();
+      return {
+        company_name: conflict ? null : (diagnosis.company_name || assessment.company_name || null),
+        industry: diagnosis.industry || assessment.industry || null,
+        size: diagnosis.size || assessment.size || null,
+        digital_maturity: diagnosis.digital_maturity || assessment.digital_maturity || null,
+        pain_points: painPoints,
+        budget: diagnosis.budget || assessment.budget || null,
+        keyword: [diagnosis.keyword, assessment.keyword].filter(Boolean).join(" ") || null,
+        source_files: [diagnosis.source_file, assessment.source_file].filter(Boolean),
+      };
+    }
+
+    function updateDocumentNote(sourceLabel, file) {
+      uploadedDocuments.push(`${sourceLabel}: ${file.name} (${Math.round(file.size / 1024)} KB)`);
+      profile.documentNote = uploadedDocuments.join("；");
+    }
+
+    function normalizeCompanyName(name) {
+      return safeStr(name)
+        .replace(/\s+/g, "")
+        .replace(/股份有限公司|有限公司|公司/g, "")
+        .trim();
+    }
+
+    function getCompanyNameConflict() {
+      const assessmentName = extractedDataAssessment?.company_name || "";
+      const diagnosisName = extractedDataDiagnosis?.company_name || "";
+      if (!assessmentName || !diagnosisName) return null;
+      if (normalizeCompanyName(assessmentName) === normalizeCompanyName(diagnosisName)) return null;
+      return { assessmentName, diagnosisName };
+    }
+
+    function renderUploadStatus() {
+      const conflict = getCompanyNameConflict();
+      if (conflict && !companyNameConflictIgnored) {
+        refs.fileInfo.innerHTML = `
+          <div class="text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            <div class="font-black">偵測到兩份文件的公司名稱不同</div>
+            <div class="mt-1">評量表：${escapeHtml(conflict.assessmentName)} / 診斷報告：${escapeHtml(conflict.diagnosisName)}</div>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button id="ignoreCompanyConflictBtn" class="px-2 py-1 rounded-lg bg-white border border-amber-200 text-amber-700 font-bold" type="button">忽略差異繼續</button>
+              <button id="clearConflictFilesBtn" class="px-2 py-1 rounded-lg bg-white border border-red-200 text-red-500 font-bold" type="button">清除重上傳</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("ignoreCompanyConflictBtn")?.addEventListener("click", () => {
+          companyNameConflictIgnored = true;
+          renderUploadStatus();
+        });
+        document.getElementById("clearConflictFilesBtn")?.addEventListener("click", clearAllFiles);
+        return;
+      }
+      refs.fileInfo.innerHTML = `<span class="text-teal-700 font-bold">已完成 AI 文件解析：</span>${escapeHtml(profile.documentNote)}`;
+    }
+
+    function resetUploadProgress() {
+      [
+        [refs.progressAssessment, refs.progressAssessmentBar, refs.progressAssessmentLabel, refs.progressAssessmentPct],
+        [refs.progressDiagnosis, refs.progressDiagnosisBar, refs.progressDiagnosisLabel, refs.progressDiagnosisPct],
+      ].forEach(([progressEl, barEl, labelEl, pctEl]) => {
+        progressEl.classList.add("hidden");
+        barEl.style.width = "0%";
+        labelEl.textContent = "讀取中...";
+        pctEl.textContent = "0%";
+      });
+    }
+
+    function clearAllFiles() {
+      refs.fileInputAssessment.value = "";
+      refs.fileInputDiagnosis.value = "";
+      extractedData = null;
+      extractedDataAssessment = null;
+      extractedDataDiagnosis = null;
+      documentText = "";
+      uploadedDocuments = [];
+      isAgentMode = false;
+      isDocumentMode = false;
+      isDocumentParsing = false;
+      activeDocumentName = "";
+      activeDocumentNames.clear();
+      companyNameConflictIgnored = false;
+      uploadChatNoticeShown = false;
+      hasGenerated = false;
+      isGenerating = false;
+      currentView = "result";
+      selectedSolution = null;
+      updateView();
+      updateUploadLock();
+      profile = { subIndustry: "", size: "", maturity: "", pain: "", budget: "", documentNote: "" };
+      stepIndex = 0;
+      conversationHistory = [];
+      refs.fileInfo.textContent = "";
+      refs.clearFilesBtn.classList.add("hidden");
+      refs.profilePreview.innerHTML = "尚未整理需求條件。";
+      refs.officialList.textContent = "尚未產生推薦。";
+      refs.otherList.textContent = "尚未產生推薦。";
+      refs.officialCount.textContent = "0 筆";
+      refs.otherCount.textContent = "0 筆";
+      resetCategoryFilter();
+      hideReferenceCases();
+      refs.advisorConclusionContent.innerHTML = "<p>完成左側資料與推薦後，系統會在這裡產生 AI 分析結果。</p>";
+      refs.queryPreview.textContent = "完成左側問答後產生官方推薦與其他候選方案。";
+      refs.runBtn.disabled = true;
+      resetUploadProgress();
+      sessionStorage.removeItem("mfg_result");
+      unlockAgentInput();
+      askCurrentQuestion();
+    }
+
+    async function analyzeDocument(file, mediaType, sourceLabel) {
+      refs.fileInfo.innerHTML = '<span class="text-brand-700 font-bold"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i>AI 正在讀取文件內容...</span>';
+      refs.agentInput.disabled = true;
+      refs.agentSendBtn.disabled = true;
+      addMessage("assistant", `📄 正在讀取 ${sourceLabel}：${file.name}\n文件分析期間，問答功能暫停，請稍候…`);
+      try {
+        const fileBase64 = await fileToBase64(file);
+        const res = await fetch("/api/manufacturing-analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fileBase64,
+            mediaType,
+            fileName: file.name,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || `文件解析失敗 (${res.status})`);
+        }
+        return {
+          extracted: {
+            ...(data.extracted || {}),
+            source_file: file.name,
+          },
+          summary: data.summary || "",
+          agentMessage: data.agentMessage || "文件解析完成，我會把萃取結果納入推薦。",
+        };
+      } finally {
+        if (refs.agentInput.dataset.inputLocked === "true") {
+          hardLockAgentInput("after-document-analysis");
+        } else {
+          refs.agentInput.disabled = false;
+          refs.agentSendBtn.disabled = false;
+        }
+      }
+    }
+
+    async function analyzeWithProgress(file, mediaType, type, sourceLabel) {
+      const key = type === "assessment" ? "Assessment" : "Diagnosis";
+      const progressEl = refs[`progress${key}`];
+      const barEl = refs[`progress${key}Bar`];
+      const labelEl = refs[`progress${key}Label`];
+      const pctEl = refs[`progress${key}Pct`];
+      const steps = [
+        { pct: 20, label: "讀取文件中..." },
+        { pct: 50, label: "轉換資料中..." },
+        { pct: 75, label: "AI 分析中..." },
+        { pct: 90, label: "整理結果中..." },
+      ];
+
+      progressEl.classList.remove("hidden");
+      barEl.style.width = "0%";
+      labelEl.textContent = "讀取中...";
+      pctEl.textContent = "0%";
+      let stepIndex = 0;
+      const timer = setInterval(() => {
+        if (stepIndex < steps.length) {
+          barEl.style.width = `${steps[stepIndex].pct}%`;
+          labelEl.textContent = steps[stepIndex].label;
+          pctEl.textContent = `${steps[stepIndex].pct}%`;
+          stepIndex += 1;
+        }
+      }, 600);
+
+      try {
+        const result = await analyzeDocument(file, mediaType, sourceLabel);
+        clearInterval(timer);
+        barEl.style.width = "100%";
+        labelEl.textContent = "讀取完成";
+        pctEl.textContent = "100%";
+        setTimeout(() => progressEl.classList.add("hidden"), 1500);
+        return result;
+      } catch (err) {
+        clearInterval(timer);
+        labelEl.textContent = "讀取失敗";
+        throw err;
+      }
+    }
+
+    async function handleFile(file, type, sourceLabel) {
+      if (!file) return;
+      if (isAgentMode) return;
+      const mediaType = detectUploadMediaType(file);
+      if (!mediaType) {
+        refs.fileInfo.innerHTML = '<span class="text-red-500 font-bold">僅支援 PDF 檔案。</span>';
+        addMessage("assistant", "這個檔案格式目前不支援，請上傳 PDF 檔案。");
+        return;
+      }
+      activeDocumentNames.add(file.name);
+      isDocumentMode = true;
+      isDocumentParsing = true;
+      activeDocumentName = [...activeDocumentNames].join("、");
+      try {
+        const result = await analyzeWithProgress(file, mediaType, type, sourceLabel);
+        if (type === "assessment") {
+          extractedDataAssessment = result.extracted;
+        } else {
+          extractedDataDiagnosis = result.extracted;
+        }
+        extractedData = mergeExtractedData();
+        documentText = [documentText, result.summary].filter(Boolean).join("\n\n").slice(0, 3000);
+        updateDocumentNote(sourceLabel, file);
+        applyExtractedProfile(extractedData);
+        hasGenerated = false;
+        renderUploadStatus();
+        refs.clearFilesBtn.classList.remove("hidden");
+        refs.agentProgress.textContent = `已讀取 ${uploadedDocuments.length} 份文件`;
+        uploadChatNoticeShown = false;
+        addMessage("assistant", result.agentMessage);
+        addMessage("assistant", "✅ 已讀取文件，分析將以文件內容為準。\n此對話不會修改文件條件；如需改用問答，請先按「清除文件」。");
+        updateProfilePreview();
+      } catch (err) {
+        refs.fileInfo.innerHTML = `<span class="text-red-500 font-bold">${escapeHtml(err.message || "PDF 檔案解析失敗")}</span>`;
+        addMessage("assistant", `PDF 檔案解析失敗：${err.message || "請稍後再試。"}`);
+      } finally {
+        activeDocumentNames.delete(file.name);
+        isDocumentParsing = activeDocumentNames.size > 0;
+        activeDocumentName = [...activeDocumentNames].join("、");
+        isDocumentMode = isDocumentParsing || !!extractedData || uploadedDocuments.length > 0;
+      }
+    }
+
+    async function loadSolutions() {
+      refs.runBtn.disabled = true;
+      try {
+        const res = await fetch("/api/solutions");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        allSolutions = await res.json();
+        refs.dataStatus.textContent = `已載入 ${allSolutions.length.toLocaleString("zh-TW")} 筆方案`;
+        updateProfilePreview();
+      } catch (err) {
+        refs.dataStatus.textContent = "方案資料載入失敗，請稍後重試";
+        refs.dataStatus.className = "text-xs text-red-500";
+      }
+    }
+
+    async function loadCases() {
+      referenceCasesLoading = true;
+      referenceCasesLoadError = "";
+      if (refs.referenceCasesCard.style.display !== "none") {
+        renderReferenceCases();
+      }
+
+      try {
+        const res = await fetch("/api/cases");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        referenceCases = sortReferenceCases(Array.isArray(data) ? data.map(normalizeReferenceCase) : []);
+      } catch (err) {
+        console.error("Cases load error:", err);
+        referenceCases = [];
+        referenceCasesLoadError = err.message || "案例載入失敗";
+      } finally {
+        referenceCasesLoading = false;
+      }
+
+      if (refs.referenceCasesCard.style.display !== "none") {
+        renderReferenceCases();
+      }
+      if (currentView === "detail" && selectedSolution && getActiveDetailTab(selectedSolution) === "cases") {
+        renderDetail();
+      } else if (expandedIds.some(id => {
+        const item = [...currentOfficial, ...currentOthers].find(candidate => safeStr(candidate.id) === id);
+        return item && getActiveDetailTab(item) === "cases";
+      })) {
+        renderCurrentLists();
+      }
+    }
+
+    refs.agentSendBtn.addEventListener("click", () => handleAnswer(refs.agentInput.value));
+    refs.agentInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") handleAnswer(refs.agentInput.value);
+    });
+    refs.restartBtn.addEventListener("click", () => resetAgent(true));
+    refs.runBtn.addEventListener("click", runExplore);
+    refs.runBtn.addEventListener("animationend", event => {
+      if (event.animationName === "runBtnPulse") {
+        refs.runBtn.classList.remove("run-btn-pulse");
+      }
+    });
+    refs.clearFilesBtn.addEventListener("click", clearAllFiles);
+    refs.collapseAllBtn.addEventListener("click", collapseAllDetails);
+    refs.subscriptionToastClose.addEventListener("click", () => {
+      refs.subscriptionToast.classList.remove("show");
+      clearTimeout(subscriptionToastTimer);
+    });
+    refs.referenceCaseLightbox.addEventListener("click", closeReferenceCaseLightbox);
+    refs.referenceCaseLightboxClose.addEventListener("click", event => {
+      event.stopPropagation();
+      closeReferenceCaseLightbox();
+    });
+    refs.referenceCaseLightboxPrev.addEventListener("click", event => {
+      event.stopPropagation();
+      shiftReferenceCaseLightbox(-1);
+    });
+    refs.referenceCaseLightboxNext.addEventListener("click", event => {
+      event.stopPropagation();
+      shiftReferenceCaseLightbox(1);
+    });
+    refs.referenceCaseLightbox.querySelector(".reference-case-lightbox-panel").addEventListener("click", event => {
+      event.stopPropagation();
+    });
+    document.addEventListener("keydown", event => {
+      if (!refs.referenceCaseLightbox.classList.contains("is-open")) return;
+      if (event.key === "Escape") {
+        closeReferenceCaseLightbox();
+      } else if (event.key === "ArrowLeft") {
+        shiftReferenceCaseLightbox(-1);
+      } else if (event.key === "ArrowRight") {
+        shiftReferenceCaseLightbox(1);
+      }
+    });
+    document.querySelectorAll("[data-upload-lock]").forEach(overlay => {
+      overlay.addEventListener("click", () => showUploadLockMessage(overlay));
+    });
+    let expandedResizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(expandedResizeTimer);
+      expandedResizeTimer = setTimeout(() => {
+        const maxExpanded = getMaxExpanded();
+        let changed = false;
+        while (expandedIds.length > maxExpanded) {
+          expandedIds.shift();
+          changed = true;
+        }
+        lastToggledId = null;
+        if (changed) {
+          renderCurrentLists();
+        } else {
+          updateExpandedControls();
+        }
+        const maxCaseExpanded = getCaseMaxExpanded();
+        let caseChanged = false;
+        while (expandedReferenceCaseTitles.length > maxCaseExpanded) {
+          expandedReferenceCaseTitles.shift();
+          caseChanged = true;
+        }
+        if (caseChanged) {
+          lastToggledCaseTitle = null;
+          renderReferenceCases();
+        }
+      }, 120);
+    });
+    function bindUpload(dropzone, input, type, sourceLabel) {
+      input.addEventListener("change", event => handleFile(event.target.files[0], type, sourceLabel));
+      ["dragenter", "dragover"].forEach(eventName => {
+        dropzone.addEventListener(eventName, event => {
+          event.preventDefault();
+          dropzone.classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach(eventName => {
+        dropzone.addEventListener(eventName, event => {
+          event.preventDefault();
+          dropzone.classList.remove("dragover");
+        });
+      });
+      dropzone.addEventListener("drop", event => handleFile(event.dataTransfer.files[0], type, sourceLabel));
+    }
+    bindUpload(refs.dropzoneAssessment, refs.fileInputAssessment, "assessment", "評量表");
+    bindUpload(refs.dropzoneDiagnosis, refs.fileInputDiagnosis, "diagnosis", "診斷報告");
+    if (location.hash === "#detail") {
+      history.replaceState({}, "", location.pathname);
+    }
+    window.addEventListener("popstate", () => {
+      if (currentView === "detail") {
+        backToResult(true);
+      }
+    });
+    resetAgent(false);
+    restoreResult();
+    loadSolutions();
+    loadCases();
+  </script>
+  <script src="/global-nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/auth-gate.js"></script>
+  <meta name="robots" content="noindex, nofollow">
+  <title>資料來源說明｜顧問智援</title>
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    :root {
+      --primary: #1D9E75;
+      --primary-dark: #13785A;
+      --blue: #2563eb;
+      --gray: #64748b;
+      --bg: #f8f9fa;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --card: #ffffff;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    }
+    #global-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    .global-nav-brand { display: flex; align-items: center; gap: 10px; line-height: 1.25; }
+    .global-nav-logo { width: 36px; height: 36px; flex: 0 0 36px; display: flex; align-items: center; justify-content: center; }
+    .global-nav-kicker { font-size: 10px; color: #6b7280; letter-spacing: 0.1em; }
+    .global-nav-title { font-size: 14px; font-weight: 600; color: #111827; }
+    .global-nav-actions { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 8px; }
+    .global-nav-more { position: relative; }
+    .global-nav-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid var(--sf-accent-200);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--sf-accent-700);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .global-nav-toggle:hover,
+    .global-nav-toggle[aria-expanded="true"] { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .global-nav-toggle::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    .global-nav-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+    .global-nav-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 1;
+      box-sizing: border-box;
+      width: min(176px, calc(100vw - 32px));
+      padding: 6px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    .global-nav-menu[hidden] { display: none; }
+    .global-nav-link {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: var(--sf-accent-700);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .global-nav-link:hover,
+    .global-nav-link[aria-current="page"] { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .global-nav-toggle:focus-visible,
+    .global-nav-link:focus-visible { outline: 2px solid var(--sf-accent-400); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      #global-nav { padding-inline: 16px; }
+    }
+
+    main {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-end;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    h2,
+    h3 {
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .home-link {
+      color: var(--sf-accent-700);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .home-link:hover {
+      text-decoration: underline;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(31, 41, 55, 0.08);
+    }
+
+    .intro {
+      margin-bottom: 18px;
+      padding: 22px;
+      border-left: 3px solid var(--sf-accent-400);
+    }
+
+    .intro p {
+      margin: 0;
+      color: #334155;
+      font-size: 18px;
+      line-height: 1.65;
+      font-weight: 700;
+    }
+
+    .section {
+      margin-top: 18px;
+    }
+
+    .section-head {
+      margin: 0 0 12px;
+      font-size: 20px;
+    }
+
+    .layer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .layer-card {
+      padding: 20px;
+      border-top: 4px solid var(--primary);
+    }
+
+    .layer-card.subsidy {
+      border-top-color: var(--blue);
+    }
+
+    .layer-card.procurement {
+      border-top-color: var(--gray);
+    }
+
+    .layer-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .layer-title h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .layer-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .subsidy .layer-pill {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .procurement .layer-pill {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .source-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .source-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid #eef2f7;
+      color: #334155;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .source-list li:last-child {
+      border-bottom: 0;
+    }
+
+    .count {
+      color: var(--sf-accent-700);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .subsidy .count {
+      color: #1d4ed8;
+    }
+
+    .procurement .count {
+      color: #475569;
+    }
+
+    .layer-note {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 700;
+    }
+
+    .path-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .path-card {
+      padding: 18px;
+    }
+
+    .path-label {
+      display: inline-flex;
+      margin-bottom: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--sf-accent-50);
+      color: var(--sf-accent-800);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .path-card h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .path-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 700;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .detail-card {
+      padding: 18px;
+    }
+
+    .detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .detail-card h3 {
+      margin: 0 0 5px;
+      font-size: 17px;
+      line-height: 1.35;
+    }
+
+    .agency {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--sf-accent-50);
+      color: var(--sf-accent-800);
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .meta {
+      display: grid;
+      gap: 9px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .meta strong {
+      color: #475569;
+    }
+
+    .feature {
+      margin: 0;
+      color: #334155;
+      font-size: 14px;
+      line-height: 1.65;
+      font-weight: 700;
+    }
+
+    .source-links {
+      margin-top: 14px;
+    }
+
+    .source-links-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 7px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: #475569;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .source-links-toggle:hover,
+    .source-links-toggle[aria-expanded="true"] {
+      border-color: #94a3b8;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .source-links-toggle i {
+      transition: transform 160ms ease;
+    }
+
+    .source-links-toggle[aria-expanded="true"] i {
+      transform: rotate(180deg);
+    }
+
+    .source-links-menu {
+      display: grid;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 10px;
+      border: 1px solid var(--sf-accent-200);
+      border-radius: 6px;
+      background: var(--sf-accent-50);
+    }
+
+    .source-links-menu[hidden] {
+      display: none !important;
+    }
+
+    .source-links-menu a {
+      color: var(--sf-accent-800);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.5;
+      overflow-wrap: break-word;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .source-links-menu a:hover {
+      text-decoration-color: var(--sf-accent-400);
+    }
+
+    .source-links-menu a i {
+      margin-left: 4px;
+      font-size: 11px;
+    }
+
+    .status-closed {
+      margin: 12px 0 0;
+      color: #b45309;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    .notes {
+      padding: 18px 20px;
+    }
+
+    .notes ul {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 900px) {
+      .layer-grid,
+      .path-grid,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+
+      main {
+        width: min(100% - 24px, 1180px);
+        padding-top: 24px;
+      }
+
+      header {
+        display: block;
+      }
+
+      .home-link {
+        display: inline-block;
+        margin-top: 10px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      .intro p {
+        font-size: 16px;
+      }
+
+      .source-links-toggle {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    #structure { --co:var(--primary); --co-soft:#e3f3ef; --co-ink:var(--primary-dark); --so:#4f46b8; --so-soft:#ecebfb; --so-ink:#352e8c; --re:#9a5b13; --re-soft:#fbf0e1; --re-ink:#6e400a; min-width:0; }
+    #structure .structure-lead { color:var(--muted); line-height:1.8; margin:0 0 16px; }
+    #structure .card { padding:20px; margin-bottom:16px; min-width:0; }
+    #structure h3 { margin:0 0 8px; font-size:18px; }
+    #structure .sub { color:var(--muted); font-size:14px; line-height:1.7; }
+    #structure .legend { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:13px; color:var(--muted); margin-bottom:12px; }
+    #structure .legend span { display:inline-flex; align-items:center; gap:6px; }
+    #structure .legend i { width:14px; height:14px; border-radius:4px; display:inline-block; border:2px solid; }
+    #structure .lg-co { background:var(--co-soft); border-color:var(--co); }
+    #structure .lg-so { background:var(--so-soft); border-color:var(--so); }
+    #structure .lg-re { background:var(--re-soft); border-color:var(--re); }
+    #structure .erwrap { overflow-x:auto; max-width:100%; border:1px solid var(--border); border-radius:12px; background:var(--bg); }
+    #structure svg.er { display:block; min-width:900px; width:100%; height:auto; }
+    #structure .ent rect.box { stroke-width:1.5; }
+    #structure .ent.co rect.box { fill:var(--co-soft); stroke:var(--co); }
+    #structure .ent.so rect.box { fill:var(--so-soft); stroke:var(--so); }
+    #structure .ent.re rect.box { fill:var(--re-soft); stroke:var(--re); }
+    #structure .ent text { font-family:inherit; }
+    #structure .ent .t { font-size:15px; font-weight:700; }
+    #structure .ent.co .t { fill:var(--co-ink); }
+    #structure .ent.so .t { fill:var(--so-ink); }
+    #structure .ent.re .t { fill:var(--re-ink); }
+    #structure .ent .s { font-size:11.5px; fill:var(--muted); }
+    #structure .ent { cursor:pointer; }
+    #structure .ent:hover rect.box, #structure .ent.sel rect.box { stroke-width:3; }
+    #structure .ent:focus-visible rect.box { stroke:var(--blue); stroke-width:3; }
+    #structure .ent:focus-visible, #structure .erwrap:focus-visible, #structure summary:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
+    #structure .rel { stroke:var(--muted); stroke-width:1.5; fill:none; }
+    #structure .rel.hi { stroke:var(--text); stroke-width:2.5; }
+    #structure .card-lbl { font-size:11.5px; fill:var(--text); font-weight:600; }
+    #structure .dim { opacity:.25; }
+    #structure .detail { margin-top:14px; border-radius:12px; border:1px solid var(--border); padding:16px; background:var(--card); min-height:96px; }
+    #structure .detail h3 { font-size:16px; }
+    #structure .detail p, #structure .detail ul { font-size:14px; line-height:1.7; color:var(--text); }
+    #structure .detail ul { padding-left:20px; }
+    #structure .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; margin-left:8px; vertical-align:middle; }
+    #structure .tg-co { background:var(--co-soft); color:var(--co-ink); }
+    #structure .tg-so { background:var(--so-soft); color:var(--so-ink); }
+    #structure .tg-re { background:var(--re-soft); color:var(--re-ink); }
+    #structure .faq details { border-top:1px solid var(--border); padding:12px 0; }
+    #structure .faq details:first-of-type { border-top:0; }
+    #structure .faq summary { cursor:pointer; font-weight:600; min-height:44px; padding:10px 0; }
+    #structure .faq p { margin:8px 0 0; color:var(--muted); font-size:14px; line-height:1.8; }
+    #structure .note, #structure .updated { font-size:12px; line-height:1.7; color:var(--muted); }
+    #structure .updated { text-align:right; margin-top:12px; }
+  </style>
+</head>
+<body>
+  <nav id="global-nav">
+    <a class="global-nav-brand" href="/" style="text-decoration:none;">
+      <div class="global-nav-logo"><img src="/brand/logo-mark.svg" alt="" width="36" height="36"></div>
+      <div>
+        <div class="global-nav-title">顧問智援</div>
+        <div class="global-nav-kicker">CONSULTANT + AGENT · 資服產業資料庫</div>
+      </div>
+    </a>
+    <div class="global-nav-bar">
+      <a class="global-nav-bar-link" href="/">找方案</a>
+      <a class="global-nav-bar-link" href="/?tab=company">找公司</a>
+      <a class="global-nav-bar-link" href="/dashboard.html">知識庫</a>
+      <a class="global-nav-bar-link" href="/sources.html" aria-current="page">資料來源</a>
+    </div>
+    <div class="global-nav-actions">
+      <a class="global-nav-cta" href="/manufacturing.html">開始 AI 分析</a>
+      <div class="global-nav-more">
+        <button type="button" class="global-nav-toggle" aria-label="選單" aria-expanded="false" aria-controls="global-nav-menu">
+          <svg class="global-nav-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+          <span class="global-nav-avatar" data-sf-account-avatar></span>
+        </button>
+        <div id="global-nav-menu" class="global-nav-menu" hidden>
+          <div class="global-nav-account" data-sf-account-identity></div>
+          <p class="global-nav-section">功能</p>
+          <a class="global-nav-link" href="/">首頁搜尋</a>
+          <a class="global-nav-link" href="/sources.html" aria-current="page">資料來源</a>
+          <a class="global-nav-link" href="/dashboard.html">知識庫</a>
+          <a class="global-nav-link" href="/manufacturing.html">AI 方案分析</a>
+          <div class="global-nav-account-actions" data-sf-account-actions></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <div>
+        <h1>🗂️ 資料來源說明</h1>
+        <p class="subtitle">資服產業資料庫 · 收錄 11 大方案來源 · <span data-source-total>2,443</span> 筆方案</p>
+      </div>
+      <a href="/" class="home-link">← 回首頁</a>
+    </header>
+
+    <section class="card intro" aria-label="資料來源一句話說明">
+      <p>這個資料庫整合政府單位與平台的方案，涵蓋「找方案 → 確認補助 → 採購」的完整路徑。</p>
+    </section>
+
+    <section class="section" aria-label="三層架構">
+      <h2 class="section-head">三層架構</h2>
+      <div class="layer-grid">
+        <article class="card layer-card">
+          <div class="layer-title">
+            <h3>探索層</h3>
+            <span class="layer-pill">找方案</span>
+          </div>
+          <ul class="source-list">
+            <li><span>臺灣雲市集（數位部）</span><span class="count" data-source-count data-program-types="臺灣雲市集">1,226 筆</span></li>
+            <li><span>雲市集工業館（數位部/工業局）</span><span class="count" data-source-count data-program-types="雲市集工業館">329 筆</span></li>
+            <li><span>農業雲市集-數位館（農業部）</span><span class="count" data-source-count data-program-types="農業雲市集-數位館">93 筆</span></li>
+            <li><span>農業雲市集-AI館（農業部）</span><span class="count" data-source-count data-program-types="農業雲市集-AI館">9 筆</span></li>
+            <li><span>資策會產業調查（資策會自有）</span><span class="count" data-source-count data-program-types="資策會產業調查">133 筆</span></li>
+            <li><span>智慧雨林擴散案（廠商官網）</span><span class="count" data-source-count data-program-types="智慧雨林擴散案（廠商官網）">— 筆</span></li>
+          </ul>
+          <p class="layer-note">找到適合的方案，評估要不要買</p>
+        </article>
+
+        <article class="card layer-card subsidy">
+          <div class="layer-title">
+            <h3>補助層</h3>
+            <span class="layer-pill">確認補助</span>
+          </div>
+          <ul class="source-list">
+            <li><span>SME AI平台（中企署）</span><span class="count" data-source-count data-program-types="SME AI平台">279 筆</span></li>
+            <li><span>商業服務業專區（商業署）</span><span class="count" data-source-count data-program-types="商業服務業專區">117 筆</span></li>
+            <li><span>新創嚴選網（國發會）</span><span class="count" data-source-count data-program-types="新創嚴選網">152 筆</span></li>
+            <li><span>新北產業AI化輔導計畫（新北市經發局）</span><span class="count" data-source-count data-program-types="新北產業AI化輔導計畫">36 筆</span></li>
+          </ul>
+          <p class="layer-note">確認可以申請哪些政府補助</p>
+        </article>
+
+        <article class="card layer-card procurement">
+          <div class="layer-title">
+            <h3>採購層</h3>
+            <span class="layer-pill">走採購</span>
+          </div>
+          <ul class="source-list">
+            <li><span>政府軟體採購網（共構平台組(軟採網)）</span><span class="count" data-source-count data-program-types="政府軟體採購網">100 筆</span></li>
+          </ul>
+          <p class="layer-note">政府機關 / 學校走採購流程，與中小企業路徑不同</p>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="section" id="structure" aria-label="資料結構">
+      <h2 class="section-head">資料怎麼連在一起</h2>
+  <p class="structure-lead">資料庫以「公司」為中心：一家公司可以在多個平台上架多個方案，聯絡人、獲獎、登記資料都屬於公司。點選圖中任一方塊，下方會說明它是什麼、從哪裡來。</p>
+
+  <section class="card" aria-labelledby="h-er">
+    <h3 id="h-er">資料結構圖</h3>
+    <p class="sub">線上的「1」與「多」表示數量關係，例如「公司 1 ── 多 方案」代表一家公司可以有多個方案。</p>
+    <div class="legend" aria-hidden="true">
+      <span><i class="lg-co"></i>公司相關</span><span><i class="lg-so"></i>方案相關</span><span><i class="lg-re"></i>參考資料</span>
+    </div>
+    <div class="erwrap" tabindex="0" role="region" aria-label="資料結構圖，可左右捲動">
+      <svg class="er" viewBox="0 0 960 520" role="group" aria-labelledby="structure-title structure-desc">
+        <title id="structure-title">資服產業資料庫資料結構圖</title>
+        <desc id="structure-desc">公司為中心，連到方案、聯絡人、獲獎、政府能量登錄、資安分類、稅籍行業；方案連到來源平台與狀態查證紀錄；導入案例連到提供廠商與產業分類。</desc>
+        <g id="structure-rels"></g>
+        <g id="structure-ents"></g>
+      </svg>
+    </div>
+    <div class="detail" id="structure-detail" aria-live="polite"></div>
+    <p class="updated">最後更新：2026-10-19</p>
+  </section>
+
+  <section class="card faq" aria-labelledby="h-faq">
+    <h3 id="h-faq">常見問題</h3>
+    <details open><summary>在資料庫「查到公司」，就代表它有某個平台的方案嗎？</summary>
+      <p>不一定。公司和方案是兩層：公司存在，只代表它至少有一個方案被收錄；每個方案各自標示來自哪個平台。要確認某家公司有沒有臺灣雲市集的方案，請看方案的「來源平台」，不是看公司本身。</p></details>
+    <details><summary>為什麼聯絡人是掛在公司底下，不是掛在方案底下？</summary>
+      <p>聯絡窗口通常是公司的業務或客服，同一家公司的多個方案常由同一位窗口負責。掛在公司底下，同一位聯絡人不會因為方案多而重複出現；也因此，同一家公司不同方案的「聯絡資訊」會顯示相同內容。</p></details>
+    <details><summary>資料庫有方案的「上架年度」嗎？</summary>
+      <p>目前沒有。來源平台大多只提供「現在架上有什麼」，沒有歷年紀錄；臺灣雲市集已停止服務，當年的年度也無法考證。如果有各年度的入選名單，可以用來和資料庫比對。</p></details>
+    <details id="status-faq"><summary>「來源平台停止服務」、「來源未列出・待確認」和「已下架」有什麼不同？</summary>
+      <p>「已下架」是逐筆確認過的。「來源平台停止服務」表示來源平台已關閉（例如臺灣雲市集），方案是否仍由廠商提供尚未逐筆確認。「來源未列出・待確認」表示來源平台仍在運作，但方案已未再列出，尚未逐筆確認。每次查證都會留下「狀態查證紀錄」，不會直接刪除方案。</p></details>
+    <details><summary>查不到某家公司，代表它不存在嗎？</summary>
+      <p>不代表。資料庫只收錄「在合作平台上有方案」的公司，查不到只表示本資料庫未收錄。</p></details>
+  </section>
+
+  <p class="note">圖中未列出的內部資料（搜尋與問答紀錄、回饋表單、系統與存取紀錄等）僅供系統維運使用，不對外提供。</p>
+    </section>
+
+    <section class="section" aria-label="組合路徑">
+      <h2 class="section-head">三條組合路徑</h2>
+      <div class="path-grid">
+        <article class="card path-card">
+          <span class="path-label">路徑 A</span>
+          <h3>中小企業申請補助買雲端工具</h3>
+          <p>SME AI平台 ＋ 臺灣雲市集</p>
+        </article>
+        <article class="card path-card">
+          <span class="path-label">路徑 B</span>
+          <h3>製造業補助購買工業 4.0 方案</h3>
+          <p>SME AI平台 ＋ 雲市集工業館</p>
+        </article>
+        <article class="card path-card">
+          <span class="path-label">路徑 C</span>
+          <h3>商服業導入 AI 創新工具</h3>
+          <p>商業服務業專區 ＋ 新創嚴選網|新創嚴選網</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-label="各來源詳細說明">
+      <h2 class="section-head">各來源詳細說明</h2>
+      <div class="detail-grid">
+        <article class="card detail-card">
+          <div class="detail-head">
+            <div>
+              <h3>臺灣雲市集</h3>
+              <span class="agency">數位部</span>
+            </div>
+            <span class="badge" data-source-count data-source-card data-program-types="臺灣雲市集">1,226 筆</span>
+          </div>
+          <div class="meta">
+            <div><strong>補助類型：</strong>採購平台（無直接補助）</div>
+            <div><strong>適用對象：</strong>中小企業、政府機關</div>
+          </div>
+          <p class="feature">SaaS/雲端服務，月費/年費為主，品項最多</p>
+          <p class="status-closed">⚠ 平台已停止服務（原因：計畫結束及相關政策調整）</p>
+        </article>
+
+        <article class="card detail-card">
+          <div class="detail-head">
+            <div>
+              <h3>雲市集工業館</h3>
+              <span class="agency">數位部/工業局</span>
+            </div>
+            <span class="badge" data-source-count data-source-card data-program-types="雲市集工業館">329 筆</span>
+          </div>
+          <div class="meta">
+            <div><strong>補助類型：</strong>採購平台（製造業專區）</div>
+            <div><strong>適用對象：</strong>製造業</div>
+          </div>
+          <p class="feature">工業 4.0、智慧製造、IoT 相關方案</p>
+          <div class="source-links">
+            <button class="source-links-toggle" type="button" aria-expanded="false">
+              相關連結 <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="source-links-menu" hidden>
+              <a href="https://keid.nat.gov.tw/cloud/Web/cloud_solution.aspx" target="_blank" rel="noopener noreferrer">雲端解決方案 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+              <a href="https://keid.nat.gov.tw/cloud/Web/ai_solution.aspx" target="_blank" rel="noopener noreferrer">AI工具庫方案 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+              <a href="https://keid.nat.gov.tw/cloud/Web/AITools_solution.aspx" target="_blank" rel="noopener noreferrer">AI工具庫Lite版 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card detail-card">
+          <div class="detail-head">
+            <div>
+              <h3>農業雲市集-數位館</h3>
+              <span class="agency">農業部</span>
+            </div>
+            <span class="badge" data-source-count data-source-card data-program-types="農業雲市集-數位館">93 筆</span>
+          </div>
+          <div class="meta">
+            <div><strong>補助類型：</strong>採購平台（農業數位專區）</div>
+            <div><strong>適用對象：</strong>農漁畜產業、農企業</div>
+          </div>
+          <p class="feature">農業數位轉型、智慧農業、溯源與雲端管理相關方案</p>
+          <div class="source-links">
+            <button class="source-links-toggle" type="button" aria-expanded="false">
+              相關連結 <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="source-links-menu" hidden>
+              <a href="https://agdigi.atri.org.tw/Market" target="_blank" rel="noopener noreferrer">農業雲市集數位館 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card detail-card">
+          <div class="detail-head">
+            <div>
+              <h3>農業雲市集-AI館</h3>
+              <span class="agency">農業部</span>
+            </div>
+            <span class="badge" data-source-count data-source-card data-program-types="農業雲市集-AI館">9 筆</span>
+          </div>
+          <div class="meta">
+            <div><strong>補助類型：</strong>採購平台（農業數位專區）</div>
+            <div><strong>適用對象：</strong>農漁畜產業、農企業</div>
+          </div>
+          <p class="feature">農業 AI 應用相關方案；與數位館同屬農業雲市集，於官網分館收錄</p>
+          <div class="source-links">
+            <button class="source-links-toggle" type="button" aria-expanded="false">
+              相關連結 <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="source-links-menu" hidden>
+              <a href="https://agdigi.atri.org.tw/Market/List?STYPE=AI館" target="_blank" rel="noopener noreferrer">農業雲市集AI館 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card detail-card">
+          <div class="detail-head">
+            <div>
+              <h3>SME AI平台</h3>
+              <span class="agency">中企署</span>
+            </div>
+            <span class="badge" data-source-count data-source-card data-program-types="SME AI平台">279 筆</span>
+          </div>
+          <div class="meta">
+            <div><strong>補助類型：</strong>政府補助（中小企業數位轉型）</div>
+            <div><strong>適用對象：</strong>中小企業</div>
+          </div>
+          <p class="feature">有補助資格認證，企業可申請補助購買</p>
+          <div class="source-links">
+            <button class="source-links-toggle" type="button" aria-expanded="false">
+              相關連結 <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="source-links-menu" hidden>
+              <a href="https://www.smeai.tw/service/category-card" target="_blank" rel="noopener noreferrer">SME AI平台官網 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card detail-card">
+          <div class="detail-head">
+            <div>
+              <h3>資策會產業調查</h3>
+              <span class="agency">資策會自有</span>
+            </div>
+            <span class="badge" data-source-count data-source-card data-program-types="資策會產業調查">133 筆</span>
+          </div>
+          <div class="meta">
+            <div><strong>補助類型：</strong>無補助，純資訊整理</div>
+            <div><strong>適用對象：</strong>五大領域（旅宿/製造/醫療/建築/文創）</div>
+          </div>
+          <p class="feature">深度調查，有產業情境脈絡，III 獨家蒐集</p>
+          <p class="feature">資策會研究團隊於產業調查專案中，針對旅宿、製造、醫療、建築、文創五大領域深度蒐集之解決方案，具產業情境脈絡，為本資料庫獨家內容。此類資料未經任何政府計畫之審核或評選程序，收錄目的在於提供產業痛點與需求診斷參考，不代表資策會或主管機關對該方案之推薦、認證或品質背書。使用者評估時，建議搭配方案頁面之「信任驗證」資訊（官方能量登錄、資安分級、政府獎項等）綜合判斷。</p>
+        </article>
+
+        <article class="card detail-card">
+          <div class="detail-head">
+            <div>
+              <h3>智慧雨林擴散案（廠商官網）</h3>
+              <span class="agency">人工查核收錄</span>
+            </div>
+            <span class="badge" data-source-count data-source-card data-program-types="智慧雨林擴散案（廠商官網）">— 筆</span>
+          </div>
+          <div class="meta">
+            <div><strong>主辦機關：</strong>經濟部商業發展署</div>
+            <div><strong>線索來源：</strong><a href="https://www.stsvpo.org.tw/tw/downloads/48">115 年度智慧雨林產業創生計畫智慧商業服務領域擴散案核定名單</a></div>
+          </div>
+          <p class="feature">擴散案核定之資服業者中，官網有具名產品且與核定計畫名稱相關者，以人工查核收錄；方案內容為廠商自述，未經平台審核。</p>
+        </article>
+
+        <article class="card detail-card">
+          <div class="detail-head">
+            <div>
+              <h3>新創嚴選網</h3>
+              <span class="agency">國發會</span>
+            </div>
+            <span class="badge" data-source-count data-source-card data-program-types="新創嚴選網">152 筆</span>
+          </div>
+          <div class="meta">
+            <div><strong>補助類型：</strong>新創認證（非直接補助）</div>
+            <div><strong>適用對象：</strong>想導入創新方案的企業</div>
+          </div>
+          <p class="feature">成立 8 年內、具創新性，可與 SME AI平台 補助組合使用</p>
+          <div class="source-links">
+            <button class="source-links-toggle" type="button" aria-expanded="false">
+              相關連結 <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="source-links-menu" hidden>
+              <a href="https://startup.sme.gov.tw/startupselect" target="_blank" rel="noopener noreferrer">新創嚴選網官網 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card detail-card">
+          <div class="detail-head">
+            <div>
+              <h3>商業服務業專區</h3>
+              <span class="agency">商業署</span>
+            </div>
+            <span class="badge" data-source-count data-source-card data-program-types="商業服務業專區">117 筆</span>
+          </div>
+          <div class="meta">
+            <div><strong>補助類型：</strong>政府補助（商服業）</div>
+            <div><strong>適用對象：</strong>餐飲、零售、服務業</div>
+          </div>
+          <p class="feature">AI 解決方案為主，商服業一站式查詢</p>
+          <div class="source-links">
+            <button class="source-links-toggle" type="button" aria-expanded="false">
+              相關連結 <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="source-links-menu" hidden>
+              <a href="https://www.smebiz.org.tw/service-ai.php" target="_blank" rel="noopener noreferrer">商業服務業專區官網 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card detail-card">
+          <div class="detail-head">
+            <div>
+              <h3>政府軟體採購網</h3>
+              <span class="agency">共構平台組(軟採網)</span>
+            </div>
+            <span class="badge" data-source-count data-source-card data-program-types="政府軟體採購網">100 筆</span>
+          </div>
+          <div class="meta">
+            <div><strong>補助類型：</strong>政府採購（已完成採購流程）</div>
+            <div><strong>適用對象：</strong>政府機關、公立學校</div>
+          </div>
+          <p class="feature">大型授權、EA 合約為主，price 偏高，與中小企業定位不同</p>
+          <div class="source-links">
+            <button class="source-links-toggle" type="button" aria-expanded="false">
+              相關連結 <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="source-links-menu" hidden>
+              <a href="https://gsmarket.adi.gov.tw/portal/" target="_blank" rel="noopener noreferrer">政府軟體採購網官網 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card detail-card">
+          <div class="detail-head">
+            <div>
+              <h3>新北產業AI化輔導計畫</h3>
+              <span class="agency">新北市經濟發展局</span>
+            </div>
+            <span class="badge" data-source-count data-source-card data-program-types="新北產業AI化輔導計畫">36 筆</span>
+          </div>
+          <div class="meta">
+            <div><strong>補助類型：</strong>政府輔導（地方政府AI化輔導專案）</div>
+            <div><strong>適用對象：</strong>新北市中小企業</div>
+          </div>
+          <p class="feature">新北市專屬的 AI 化輔導方案，協助在地企業評估與導入數位工具。</p>
+          <div class="source-links">
+            <button class="source-links-toggle" type="button" aria-expanded="false">
+              相關連結 <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="source-links-menu" hidden>
+              <a href="https://ntpc-ai.ntpc.gov.tw/vendors" target="_blank" rel="noopener noreferrer">媒合平台 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+              <a href="https://www.economic.ntpc.gov.tw/Custom/AITransformation" target="_blank" rel="noopener noreferrer">經發局公告頁 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+      <p class="layer-note" id="sourceUnclassifiedNote" hidden></p>
+    </section>
+
+    <section class="section" aria-label="產業案例知識庫">
+      <h2 class="section-head">產業案例知識庫</h2>
+      <div class="detail-grid">
+        <article class="card detail-card">
+          <div class="detail-head">
+            <div>
+              <h3>產業案例知識庫</h3>
+              <span class="agency">III 院內輔導與計畫成果文件</span>
+            </div>
+            <span class="badge">29 筆</span>
+          </div>
+          <div class="meta">
+            <div><strong>案例類型：</strong>對外提供 29 筆（實績案例 14／輔導規劃 15）；另有模擬示範資料已封存，不對外顯示</div>
+            <div><strong>資料治理：</strong>輔導規劃案例成效為預期目標非實績；模擬示範資料已封存</div>
+          </div>
+          <p class="feature">用於輔助顧問理解導入情境、推動阻力、化解方法與可複製條件。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section card notes" aria-label="注意事項">
+      <ul>
+        <li>部分方案同時出現在多個來源，系統已自動去重</li>
+        <li>政府軟體採購網方案定位為大型採購，建議搭配篩選功能使用</li>
+        <li>資料持續更新中，最新筆數以首頁顯示為準</li>
+      </ul>
+    </section>
+  </main>
+  <script>
+    function openStatusFaq() {
+      if (location.hash !== '#status-faq') return;
+      const faq = document.getElementById('status-faq');
+      faq.open = true;
+      faq.style.scrollMarginTop = `${document.getElementById('global-nav').offsetHeight + 12}px`;
+      faq.scrollIntoView();
+    }
+    openStatusFaq();
+    window.addEventListener('hashchange', openStatusFaq);
+
+    const sourceCountFormatter = new Intl.NumberFormat('zh-TW');
+
+    function getProgramTypeCount(byProgramType, aliases) {
+      for (const alias of aliases.split('|')) {
+        if (Object.prototype.hasOwnProperty.call(byProgramType, alias)) {
+          return Number(byProgramType[alias]) || 0;
+        }
+      }
+      return 0;
+    }
+
+    async function syncSourceCounts() {
+      try {
+        const response = await fetch('/api/stats');
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        const byProgramType = data.byProgramType || {};
+
+        let sourceCardTotal = 0;
+        document.querySelectorAll('[data-source-count]').forEach(element => {
+          const count = getProgramTypeCount(byProgramType, element.dataset.programTypes || '');
+          element.textContent = sourceCountFormatter.format(count) + ' 筆';
+          if (element.hasAttribute('data-source-card')) sourceCardTotal += count;
+        });
+        const total = Number(data.total) || 0;
+        document.querySelectorAll('[data-source-total]').forEach(element => {
+          element.textContent = sourceCountFormatter.format(total);
+        });
+        const unclassifiedCount = Math.max(0, total - sourceCardTotal);
+        const unclassifiedNote = document.getElementById('sourceUnclassifiedNote');
+        if (unclassifiedNote && unclassifiedCount > 0) {
+          unclassifiedNote.hidden = false;
+          unclassifiedNote.textContent = '另有 ' + sourceCountFormatter.format(unclassifiedCount) + ' 筆方案尚未設定方案來源，未列入上述方案來源。';
+        }
+      } catch (error) {
+        console.warn('資料來源筆數同步失敗，保留頁面預設值。', error);
+      }
+    }
+
+    document.querySelectorAll('.source-links-toggle').forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        const menu = toggle.nextElementSibling;
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
+        menu.hidden = expanded;
+      });
+    });
+
+    syncSourceCounts();
+
+    function initDataStructure() {
+      const E={
+        company:{x:390,y:200,w:180,h:70,k:"co",t:"公司",s:"以統編識別",
+          d:"一家廠商。以統一編號識別，是整個資料庫的中心。",
+          li:["來源：各合作平台上的廠商資料，並以財政部稅籍登記資料補充所在地與行業","一家公司可以在多個平台上架多個方案"]},
+        contact:{x:70,y:40,w:170,h:60,k:"co",t:"聯絡人",s:"公司窗口",
+          d:"公司的聯絡窗口：姓名、職稱、公司電話、Email、手機。",
+          li:["屬於公司，不屬於單一方案","在方案頁點開「聯絡資訊」時才載入","來源端遮罩或無效的號碼會顯示「暫無資訊」"]},
+        award:{x:70,y:150,w:170,h:60,k:"co",t:"獲獎",s:"公司榮譽紀錄",
+          d:"公司獲得的獎項紀錄，網站上的「獲獎肯定」標示即來自這裡。",li:["屬於公司層級","部分由 AI 協助比對，會標示信心程度"]},
+        gov:{x:70,y:260,w:170,h:60,k:"co",t:"政府能量登錄",s:"是否登錄",
+          d:"公司是否在政府的服務能量登錄名單上。",li:["屬於公司層級","搜尋時可依此篩選"]},
+        cdm:{x:70,y:370,w:170,h:60,k:"co",t:"資安分類",s:"資安服務類別",
+          d:"資安廠商所屬的服務類別。",li:["屬於公司層級","一家公司可屬於多個類別"]},
+        tax:{x:390,y:400,w:180,h:60,k:"co",t:"稅籍行業",s:"登記行業 1～4 順位",
+          d:"財政部稅籍登記的營業項目，最多 4 個行業代號。",li:["網站上的「稅籍主業」與「資訊服務為主要登記項目」標示由此判斷","不在稅籍名冊中的公司，此項為空"]},
+        solution:{x:700,y:200,w:180,h:70,k:"so",t:"方案",s:"平台上架的產品",
+          d:"一個在合作平台上架的產品或服務，含名稱、價格、功能與狀態。",
+          li:["每個方案屬於一家公司、來自一個來源平台","狀態分為正常、來源平台停止服務、來源未列出・待確認、已下架","同一產品若在兩個平台上架，會是兩筆方案"]},
+        source:{x:700,y:40,w:180,h:60,k:"so",t:"方案來源",s:"目前 11 個",
+          d:"方案的資料來源，例如臺灣雲市集、新創嚴選網、商業服務業專區。",
+          li:["資料來源說明頁列出每個平台的主辦單位與收錄方式","「跨 N 種計畫」只計入能佐證是政府計畫的來源"]},
+        review:{x:700,y:370,w:180,h:60,k:"so",t:"狀態查證紀錄",s:"上下架查證",
+          d:"每次查證方案是否仍上架的紀錄：查證時間、依據、查證前後狀態。",li:["方案不會直接刪除，而是留下查證紀錄","各種狀態的查證依據都記在這裡"]},
+        case:{x:390,y:40,w:180,h:60,k:"re",t:"導入案例",s:"企業實際導入",
+          d:"企業實際導入數位方案的案例，可連到提供服務的廠商。",li:["案例的提供廠商連到「公司」","依產業分類整理"]}
+      };
+      const R=[
+        ["company","contact","1","多",[ [390,215],[240,70] ]],
+        ["company","award","1","多",[ [390,225],[240,180] ]],
+        ["company","gov","1","多",[ [390,245],[240,290] ]],
+        ["company","cdm","1","多",[ [390,262],[240,400] ]],
+        ["company","tax","1","1～4",[ [480,270],[480,400] ]],
+        ["company","solution","1","多",[ [570,235],[700,235] ]],
+        ["source","solution","1","多",[ [790,100],[790,200] ]],
+        ["solution","review","1","多",[ [790,270],[790,370] ]],
+        ["company","case","1","多",[ [480,200],[480,100] ]]
+      ];
+      const NS="http://www.w3.org/2000/svg";
+      const rels=document.getElementById("structure-rels"),ents=document.getElementById("structure-ents");
+      function createStructureElement(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+      R.forEach(([a,b,ca,cb,[[x1,y1],[x2,y2]]],i)=>{
+        const g=createStructureElement("g",{"data-a":a,"data-b":b},rels);
+        createStructureElement("path",{d:`M${x1} ${y1} L${x2} ${y2}`,class:"rel"},g);
+        const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,ox=-uy*10,oy=ux*10;
+        const t1=createStructureElement("text",{x:x1+ux*18+ox,y:y1+uy*18+oy+4,class:"card-lbl","text-anchor":"middle"},g);t1.textContent=ca;
+        const t2=createStructureElement("text",{x:x2-ux*22+ox,y:y2-uy*22+oy+4,class:"card-lbl","text-anchor":"middle"},g);t2.textContent=cb;
+      });
+      for(const id in E){const v=E[id];
+        const g=createStructureElement("g",{class:`ent ${v.k}`,"data-id":id,tabindex:"0",role:"button","aria-pressed":"false","aria-label":`${v.t}：${v.s}`},ents);
+        createStructureElement("rect",{class:"box",x:v.x,y:v.y,width:v.w,height:v.h,rx:12},g);
+        const t=createStructureElement("text",{class:"t",x:v.x+v.w/2,y:v.y+v.h/2-4,"text-anchor":"middle"},g);t.textContent=v.t;
+        const s=createStructureElement("text",{class:"s",x:v.x+v.w/2,y:v.y+v.h/2+15,"text-anchor":"middle"},g);s.textContent=v.s;
+        g.addEventListener("click",()=>selectStructureEntity(id));
+        g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectStructureEntity(id);}});
+      }
+      const tagName={co:"公司相關",so:"方案相關",re:"參考資料"};
+      function selectStructureEntity(id){
+        const v=E[id];
+        const linked=new Set([id]);
+        rels.querySelectorAll("g").forEach(g=>{const hit=g.dataset.a===id||g.dataset.b===id;g.querySelector("path").classList.toggle("hi",hit);g.classList.toggle("dim",!hit);if(hit){linked.add(g.dataset.a);linked.add(g.dataset.b);}});
+        ents.querySelectorAll(".ent").forEach(g=>{g.classList.toggle("sel",g.dataset.id===id);g.setAttribute("aria-pressed",String(g.dataset.id===id));g.classList.toggle("dim",!linked.has(g.dataset.id));});
+        const rel=R.filter(r=>r[0]===id||r[1]===id).map(r=>{const other=r[0]===id?r[1]:r[0];const me=r[0]===id?r[2]:r[3],ot=r[0]===id?r[3]:r[2];return `${v.t}（${me}）── ${E[other].t}（${ot}）`;});
+        document.getElementById("structure-detail").innerHTML=`<h3>${v.t}<span class="tag tg-${v.k}">${tagName[v.k]}</span></h3><p>${v.d}</p><ul>${v.li.map(x=>`<li>${x}</li>`).join("")}${rel.length?`<li>關聯：${rel.join("；")}</li>`:""}</ul>`;
+      }
+      selectStructureEntity("company");
+    }
+
+    try {
+      initDataStructure();
+    } catch {
+      console.warn('資料結構圖暫時無法初始化，其他資料來源資訊仍可使用。');
+    }
+  </script>
+  <script src="/global-nav.js"></script>
+</body>
+</html>
