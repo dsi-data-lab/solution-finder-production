@@ -178,6 +178,29 @@
     const { useState, useMemo, useEffect, useCallback, useRef } = React;
     const { createPortal } = ReactDOM;
 
+    // 首頁精選：以台北時間的日期決定起點，同一天內固定，隔天往後輪 count 筆。
+    const homeDayIndex = (now = Date.now()) => Math.floor((now + 8 * 3600000) / 86400000);
+    const pickDailyWindow = (list, count, dayIndex) => {
+      if (list.length <= count) return list.slice();
+      const start = (dayIndex * count) % list.length;
+      return Array.from({ length: count }, (_, i) => list[(start + i) % list.length]);
+    };
+    const pickHomeSolutions = (rows, dayIndex) => pickDailyWindow(
+      rows.filter(item => item.img && item.p === "新創嚴選網" && String(item.rs || "").startsWith("正常"))
+        .sort((a, b) => String(a.id).localeCompare(String(b.id))),
+      3, dayIndex);
+    const pickHomeCases = (rows, dayIndex) => {
+      const latestByGroup = new Map();
+      for (const row of rows) {
+        const group = String(row.industry_code || "").trim().charAt(0);
+        if (!/[A-Z]/.test(group)) continue;
+        const kept = latestByGroup.get(group);
+        if (!kept || Number(row.case_id) > Number(kept.case_id)) latestByGroup.set(group, row);
+      }
+      const groups = [...latestByGroup.keys()].sort().map(key => latestByGroup.get(key));
+      return pickDailyWindow(groups, 3, dayIndex);
+    };
+
     const PAGE_SIZE = 20;
 
     const formatCurrency = (num) => {
@@ -639,6 +662,7 @@
       const [roiModal, setROIModal] = useState(null);
       const [showFilterTip, setShowFilterTip] = useState(false);
       const [databaseStats, setDatabaseStats] = useState(null);
+      const [homeCases, setHomeCases] = useState([]);
       const listTopRef = useRef(null);
       const companyDetailCache = useRef(new Map());
       const companyDetailPending = useRef(new Map());
@@ -839,6 +863,9 @@
         }
 
         fetchDatabaseStats();
+        fetch("/api/cases?scope=public").then(res => (res.ok ? res.json() : [])).then(rows => {
+          if (isCurrent && Array.isArray(rows)) setHomeCases(rows);
+        }).catch(() => {});
         return () => {
           isCurrent = false;
         };
@@ -1496,6 +1523,9 @@
         const homeCaseCount = databaseStats?.caseTotal?.toLocaleString() ?? "—";
         const homeCompanyCount = databaseStats?.companyTotal?.toLocaleString() ?? "—";
         const homeNewCount = databaseStats?.newThisMonth?.toLocaleString() ?? "—";
+        const homeToday = homeDayIndex();
+        const homeFeaturedSolutions = homeReady ? pickHomeSolutions(allData, homeToday) : [];
+        const homeFeaturedCases = pickHomeCases(homeCases, homeToday);
         const homeEntries = [
           { id: "solution", icon: "fa-layer-group", kicker: "SOLUTIONS", title: "找合適方案", text: `${homeCount(allData.length)} 筆政府計畫收錄方案，可依地區、類別篩選並加入比較。`, action: "開始搜尋", href: "/", onClick: homeLinkClick(openHomeSolution) },
           { id: "company", icon: "fa-building", kicker: "COMPANIES", title: "查公司收錄狀況", text: `輸入統編或公司名稱，看 ${homeCompanyCount} 家廠商在各計畫的方案與狀態。`, action: "開始查詢", href: "/?tab=company", onClick: homeLinkClick(openHomeCompany) },
@@ -1671,6 +1701,50 @@
               </dl>
             </div>
           </section>
+          {homeFeaturedSolutions.length === 3 && (
+          <section className="bg-white px-4 pt-12 sm:px-6" aria-labelledby="home-solutions-title">
+            <div className="mx-auto max-w-6xl">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold tracking-[0.14em] text-brand-700">SOLUTIONS</p>
+                  <h2 id="home-solutions-title" className="mt-1 text-[22px] font-bold tracking-[-0.01em] text-slate-900 md:text-[28px]">新創嚴選方案</h2>
+                  <p className="mt-1 text-sm text-slate-500">收錄於新創嚴選網、狀態正常的方案，每天輪播 3 筆。收錄不等於推薦。</p>
+                </div>
+                <a href="/" onClick={homeLinkClick(() => handlePopularFilter("startup-program"))} className="text-sm font-bold text-brand-700 hover:text-brand-800">看全部新創嚴選方案 →</a>
+              </div>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                {homeFeaturedSolutions.map(item => {
+                  const name = displaySolutionName(item.s);
+                  const image = window.renderSolutionImage?.({ imageUrl: item.img, solutionName: name, variant: "card" });
+                  const checked = isCompareSelected(item);
+                  return (
+                  <article key={item.id} className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    {image && <div dangerouslySetInnerHTML={{ __html: image }} />}
+                    <div className="flex flex-1 flex-col gap-2 p-5">
+                      <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                        <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-brand-800">新創嚴選網</span>
+                        {item.ai && <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-emerald-800">AI 方案</span>}
+                        {item.cat && <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-slate-600">{item.cat}</span>}
+                      </div>
+                      <h3 className="text-[17px] font-bold leading-snug text-slate-900">
+                        <a href="/" onClick={event => { event.preventDefault(); setSelectedItem(item); setActivePage("detail"); pushHistoryView("detail"); }} className="hover:text-brand-700">{name}</a>
+                      </h3>
+                      <p className="text-sm text-slate-500">{item.c}</p>
+                      <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+                        <span className="font-mono text-sm font-bold text-brand-700">{formatCurrency(item.pr)}</span>
+                        <button type="button" aria-pressed={checked} onClick={() => toggleCompareItem(item, !checked)}
+                          className={`rounded-full border px-3.5 py-1.5 text-xs font-bold ${checked ? "border-brand-400 bg-brand-50 text-brand-800" : "border-slate-300 bg-white text-slate-700 hover:border-brand-400"}`}>
+                          {checked ? "✓ 已加入比較" : "＋ 加入比較"}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+          )}
 
           <div className="mx-auto max-w-5xl px-4 pb-12 sm:px-6">
             <div className="mt-7 text-center">
@@ -1719,6 +1793,33 @@
             </section>
           </div>
 
+          {homeFeaturedCases.length === 3 && (
+          <section className="bg-slate-50 px-4 py-12 sm:px-6" aria-labelledby="home-cases-title">
+            <div className="mx-auto max-w-6xl">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold tracking-[0.14em] text-brand-700">CASES</p>
+                  <h2 id="home-cases-title" className="mt-1 text-[22px] font-bold tracking-[-0.01em] text-slate-900 md:text-[28px]">不同產業的輔導案例</h2>
+                  <p className="mt-1 text-sm text-slate-500">每個產業取最新一則公開案例，每天輪播 3 個產業。</p>
+                </div>
+                <a href="/dashboard.html#cases" className="text-sm font-bold text-brand-700 hover:text-brand-800">前往案例知識庫 →</a>
+              </div>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                {homeFeaturedCases.map(item => (
+                  <a key={item.case_id} href="/dashboard.html#cases" className="flex flex-col gap-2 rounded-2xl border border-slate-200 border-t-[3px] border-t-brand-700 bg-white p-5 shadow-sm hover:border-brand-400">
+                    <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                      <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-brand-800">{item.industry_code}</span>
+                      {item.case_type && <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-slate-600">{item.case_type}</span>}
+                    </div>
+                    <h3 className="text-[17px] font-bold leading-snug text-slate-900">{item.case_name}</h3>
+                    <p className="line-clamp-3 text-sm leading-relaxed text-slate-600">{item.pain_points}</p>
+                    <span className="mt-auto pt-2 text-sm font-bold text-brand-700">看完整案例 →</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </section>
+          )}
           <footer id="home-footer" className="bg-[var(--sf-hero-bg)] px-4 text-[var(--sf-hero-lead)] sm:px-6" aria-label="網站資訊">
             <div className="mx-auto max-w-6xl py-10">
               <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr]">

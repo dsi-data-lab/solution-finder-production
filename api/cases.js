@@ -39,6 +39,8 @@ const EXCLUDED_FIELDS = new Set([
   'linked_company',
 ]);
 const ALLOWED_CONFIDENTIALITY = new Set(['內部可看', '公開']);
+// ?scope=public：只回傳「公開」案例（首頁展示用）。其他值一律視為預設範圍。
+const PUBLIC_CONFIDENTIALITY = new Set(['公開']);
 
 function resolveIndustryDisplay(rawValue, codeMap) {
   if (!rawValue) return rawValue;
@@ -46,11 +48,11 @@ function resolveIndustryDisplay(rawValue, codeMap) {
   return name ? `${rawValue} ${name}` : rawValue;
 }
 
-function projectCases(records, codeMap) {
+function projectCases(records, codeMap, allowedConfidentiality = ALLOWED_CONFIDENTIALITY) {
   return records
     .filter(fields => {
       const confidentiality = String(fields?.confidentiality || '').trim();
-      return ALLOWED_CONFIDENTIALITY.has(confidentiality);
+      return allowedConfidentiality.has(confidentiality);
     })
     .map(fields => CASE_FIELD_WHITELIST.reduce((safeFields, fieldName) => {
       if (EXCLUDED_FIELDS.has(fieldName)) return safeFields;
@@ -148,7 +150,8 @@ export default async function handler(req, res) {
       : new Map();
 
     const records = await fetchAllSupabase(supabaseUrl, supabaseAnonKey);
-    const converted = projectCases(records.map(normalizeSupabaseCase), industryCodeMap);
+    const allowedConfidentiality = req.query?.scope === 'public' ? PUBLIC_CONFIDENTIALITY : ALLOWED_CONFIDENTIALITY;
+    const converted = projectCases(records.map(normalizeSupabaseCase), industryCodeMap, allowedConfidentiality);
 
     return res.status(200).json(converted);
   } catch (err) {
