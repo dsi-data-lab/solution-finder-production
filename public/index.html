@@ -830,8 +830,9 @@
             const total = Number(data?.total);
             const newThisMonth = Number(data?.newThisMonth);
           const companyTotal = data?.companyTotal == null ? null : Number(data.companyTotal);
+            const caseTotal = data?.caseTotal == null ? null : Number(data.caseTotal);
             if (!Number.isFinite(total) || !Number.isFinite(newThisMonth)) return;
-            if (isCurrent) setDatabaseStats({ total, newThisMonth, companyTotal: Number.isFinite(companyTotal) ? companyTotal : null });
+            if (isCurrent) setDatabaseStats({ total, newThisMonth, companyTotal: Number.isFinite(companyTotal) ? companyTotal : null, caseTotal: Number.isFinite(caseTotal) ? caseTotal : null });
           } catch {
             // The homepage remains usable when the optional stats endpoint is unavailable.
           }
@@ -1463,6 +1464,20 @@
         });
       };
 
+      const openHomeSolution = () => {
+        setHomeTab("solution");
+        window.requestAnimationFrame(() => {
+          window.scrollTo(0, 0);
+          document.getElementById("solution-home-query")?.focus({ preventScroll: true });
+        });
+      };
+
+      const homeLinkClick = open => event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        open();
+      };
+
       const goHomeTab = tab => {
         resetToHome();
         if (tab === "company") {
@@ -1473,7 +1488,26 @@
         window.scrollTo(0, 0);
       };
 
-      const renderHome = () => (
+      const renderHome = () => {
+        const homeReady = !loading && !error;
+        const homeCount = value => (homeReady ? value.toLocaleString() : "—");
+        const homeAiCount = homeCount(allData.filter(item => item.ai).length);
+        const homeSourceCount = homeCount(new Set(allData.map(item => item.p).filter(Boolean)).size);
+        const homeCaseCount = databaseStats?.caseTotal?.toLocaleString() ?? "—";
+        const homeCompanyCount = databaseStats?.companyTotal?.toLocaleString() ?? "—";
+        const homeNewCount = databaseStats?.newThisMonth?.toLocaleString() ?? "—";
+        const homeEntries = [
+          { id: "solution", icon: "fa-layer-group", kicker: "SOLUTIONS", title: "找合適方案", text: `${homeCount(allData.length)} 筆政府計畫收錄方案，可依地區、類別篩選並加入比較。`, action: "開始搜尋", href: "/", onClick: homeLinkClick(openHomeSolution) },
+          { id: "company", icon: "fa-building", kicker: "COMPANIES", title: "查公司收錄狀況", text: `輸入統編或公司名稱，看 ${homeCompanyCount} 家廠商在各計畫的方案與狀態。`, action: "開始查詢", href: "/?tab=company", onClick: homeLinkClick(openHomeCompany) },
+          { id: "cases", icon: "fa-book-open", kicker: "CASES", title: "看輔導案例", text: `${homeCaseCount} 則真實輔導案例，看同業怎麼導入、遇到哪些問題。`, action: "前往案例", href: "/dashboard.html#cases" },
+        ];
+        const homePillars = [
+          { id: "ai", name: "AI", title: "方案與選型", value: homeCount(allData.length), text: `筆可查詢方案・AI 方案 ${homeAiCount} 筆・本月新增 ${homeNewCount} 筆` },
+          { id: "gov", name: "GOV", title: "政府資源", value: homeSourceCount, text: "個收錄來源，以政府計畫與平台為主，每筆標示出處與查核狀態。", link: { href: "/sources.html", label: "資料來源說明" } },
+          { id: "case", name: "CASE", title: "案例與研究", value: homeCaseCount, text: "則輔導案例，看同業怎麼導入、遇到哪些問題。", link: { href: "/dashboard.html#cases", label: "案例知識庫" } },
+          { id: "mcp", name: "MCP", title: "你的 Agent", value: "唯讀上線", text: "AI 助理可透過 MCP 直接查詢資料庫，不能寫入。" },
+        ];
+        return (
         <div className="min-h-screen bg-white text-slate-900">
           <section className="bg-[var(--sf-hero-bg)] px-4 py-7 sm:px-6 md:py-14" aria-labelledby="home-title">
             <div className="mx-auto max-w-6xl">
@@ -1531,6 +1565,26 @@
                   {loading || error ? "—" : allData.length.toLocaleString()} 筆方案・{loading || error ? "—" : databaseStats?.companyTotal?.toLocaleString() ?? "—"} 家廠商・來源狀態定期查核 →
                 </a>
               </div>
+            </div>
+          </section>
+
+          <section className="bg-[linear-gradient(to_bottom,var(--sf-hero-bg)_50%,#ffffff_50%)] px-4 sm:px-6" aria-label="從這裡開始">
+            <div id="home-entry-cards" className="mx-auto grid max-w-6xl overflow-hidden rounded-2xl border border-[var(--sf-nav-border)] bg-[var(--sf-nav-pill)] text-[var(--sf-hero-title)] shadow-[0_24px_60px_rgba(8,30,42,0.18)] md:grid-cols-4">
+              <div className="p-6 md:p-7">
+                <p className="text-[11px] font-bold leading-5 tracking-[0.14em] text-[var(--sf-hero-kicker)]">ONE QUESTION.<br />MORE ANGLES.</p>
+                <p className="mt-3 text-xl font-bold leading-snug">一個問題，<br />多想幾步。</p>
+                <p className="mt-3 text-sm text-[var(--sf-hero-lead)]">從資料，走向建議。</p>
+              </div>
+              {homeEntries.map(entry => (
+                <a key={entry.id} href={entry.href} onClick={entry.onClick}
+                  className="group block border-t border-[var(--sf-nav-border)] p-6 text-left transition-colors hover:bg-[var(--sf-chat-user-bg)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--sf-accent-500)] md:border-l md:border-t-0 md:p-7">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--sf-accent-500)] text-sm text-[var(--sf-on-accent)]" aria-hidden="true"><i className={`fa-solid ${entry.icon}`}></i></span>
+                  <span className="mt-4 block text-[11px] font-bold tracking-[0.14em] text-[var(--sf-hero-lead)]">{entry.kicker}</span>
+                  <span className="mt-1 block text-lg font-bold">{entry.title}</span>
+                  <span className="mt-2 block text-sm leading-6 text-[var(--sf-hero-lead)]">{entry.text}</span>
+                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--sf-hero-kicker)]">{entry.action}<i className="fa-solid fa-plus text-xs transition-transform group-hover:rotate-90" aria-hidden="true"></i></span>
+                </a>
+              ))}
             </div>
           </section>
 
@@ -1597,23 +1651,24 @@
             </div>
           </section>
 
-          <section className="border-b border-slate-200 bg-white px-4 sm:px-6" aria-label="資料庫規模">
-            <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 py-5 sm:flex-row">
-              <dl className="grid w-full max-w-xl grid-cols-3 divide-x divide-slate-200 text-center">
-                <div className="flex flex-col-reverse gap-1 px-1">
-                  <dt className="text-xs font-medium text-slate-600 sm:text-sm">可查詢方案</dt>
-                  <dd id="home-queryable-count" className="text-xl font-black tabular-nums text-slate-900 sm:text-2xl">{loading || error ? "—" : allData.length.toLocaleString()}</dd>
-                </div>
-                <div className="flex flex-col-reverse gap-1 px-1">
-                  <dt className="text-xs font-medium text-slate-600 sm:text-sm">提供廠商</dt>
-                  <dd className="text-xl font-black tabular-nums text-slate-900 sm:text-2xl">{databaseStats?.companyTotal?.toLocaleString() ?? "—"}</dd>
-                </div>
-                <div className="flex flex-col-reverse gap-1 px-1">
-                  <dt className="text-xs font-medium text-slate-600 sm:text-sm">本月新增方案</dt>
-                  <dd className="text-xl font-black tabular-nums text-slate-900 sm:text-2xl">{databaseStats?.newThisMonth?.toLocaleString() ?? "—"}</dd>
-                </div>
+          <section className="bg-white px-4 sm:px-6" aria-labelledby="home-pillars-title">
+            <div className="mx-auto max-w-5xl border-b border-slate-200 pb-10 pt-6">
+              <h2 id="home-pillars-title" className="sr-only">資料庫規模</h2>
+              <dl className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 md:grid-cols-4">
+                {homePillars.map(pillar => (
+                  <div key={pillar.id} className="border-t-2 border-brand-700 pt-4">
+                    <dt>
+                      <span className="block text-[28px] font-black leading-none tracking-[-0.02em] text-slate-900">{pillar.name}<span className="text-brand-400">+</span></span>
+                      <span className="mt-2 block text-sm font-bold text-slate-800">{pillar.title}</span>
+                    </dt>
+                    {pillar.id === "ai"
+                      ? <dd id="home-queryable-count" className="mt-3 text-2xl font-black tabular-nums text-slate-900">{loading || error ? "—" : allData.length.toLocaleString()}</dd>
+                      : <dd className="mt-3 text-2xl font-black tabular-nums text-slate-900">{pillar.value}</dd>}
+                    <dd className="mt-1 text-xs leading-5 text-slate-600">{pillar.text}</dd>
+                    {pillar.link && <dd className="mt-2"><a className="text-xs font-semibold text-brand-700 hover:underline" href={pillar.link.href}>{pillar.link.label} →</a></dd>}
+                  </div>
+                ))}
               </dl>
-              <a className="shrink-0 text-sm font-semibold text-brand-700 hover:underline" href="/sources.html">資料來源與狀態判定方式 →</a>
             </div>
           </section>
 
@@ -1663,8 +1718,54 @@
               </div>
             </section>
           </div>
+
+          <footer id="home-footer" className="bg-[var(--sf-hero-bg)] px-4 text-[var(--sf-hero-lead)] sm:px-6" aria-label="網站資訊">
+            <div className="mx-auto max-w-6xl py-10">
+              <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+                <div>
+                  <div className="flex items-center gap-3">
+                    <img src="/brand/logo-mark.svg" alt="" width="32" height="32" />
+                    <div>
+                      <p className="font-bold text-[var(--sf-hero-title)]">顧問智援</p>
+                      <p className="text-[11px] tracking-[0.08em]">CONSULTANT + AGENT · 資服產業資料庫</p>
+                    </div>
+                  </div>
+                  <p className="mt-4 text-sm leading-6">政府計畫收錄的數位轉型方案與廠商，<br />來源可溯、定期查核。</p>
+                </div>
+                <nav aria-label="探索">
+                  <p className="text-sm font-bold text-[var(--sf-hero-title)]">探索</p>
+                  <ul className="mt-3 space-y-2 text-sm">
+                    <li><a className="hover:text-[var(--sf-hero-title)] hover:underline" href="/" onClick={homeLinkClick(openHomeSolution)}>找方案</a></li>
+                    <li><a className="hover:text-[var(--sf-hero-title)] hover:underline" href="/?tab=company" onClick={homeLinkClick(openHomeCompany)}>找公司</a></li>
+                    <li><a className="hover:text-[var(--sf-hero-title)] hover:underline" href="/manufacturing.html">AI 方案分析</a></li>
+                    <li><a className="hover:text-[var(--sf-hero-title)] hover:underline" href="/dashboard.html">知識庫</a></li>
+                  </ul>
+                </nav>
+                <nav aria-label="資料">
+                  <p className="text-sm font-bold text-[var(--sf-hero-title)]">資料</p>
+                  <ul className="mt-3 space-y-2 text-sm">
+                    <li><a className="hover:text-[var(--sf-hero-title)] hover:underline" href="/sources.html">資料來源說明</a></li>
+                    <li><a className="hover:text-[var(--sf-hero-title)] hover:underline" href="/dashboard.html#cases">案例知識庫</a></li>
+                  </ul>
+                </nav>
+                <div>
+                  <p className="text-sm font-bold text-[var(--sf-hero-title)]">關於</p>
+                  <ul className="mt-3 space-y-2 text-sm">
+                    <li>院內試行服務</li>
+                    <li>收錄不等於推薦</li>
+                    <li>方案內容以各計畫公開資訊為準</li>
+                  </ul>
+                </div>
+              </div>
+              <div className="mt-10 flex flex-col gap-2 border-t border-[var(--sf-nav-border)] pt-6 text-xs sm:flex-row sm:justify-between">
+                <p>© 2026 顧問智援・資服產業資料庫</p>
+                <p>多源彙整・來源可溯・定期查核</p>
+              </div>
+            </div>
+          </footer>
         </div>
-      );
+        );
+      };
 
       const renderThemeDetail = () => {
         const category = selectedCategory;
