@@ -29,19 +29,37 @@ test('the day index follows the Taipei calendar date', () => {
   assert.equal(helpers.homeDayIndex(Date.UTC(2026, 11, 15, 16, 0, 0)), helpers.homeDayIndex(Date.UTC(2026, 11, 16, 15, 59, 59)));
 });
 
-test('featured solutions exclude own-survey solutions and need a normal status, not an image', () => {
+test('featured solutions only take normal-status solutions from government programme sources', () => {
   const row = (id, extra = {}) => ({ id, s: id, p: '新創嚴選網', rs: '正常', img: null, ...extra });
   const rows = [
     row('SOL-0003', { p: '臺灣雲市集' }), row('SOL-0001'), row('SOL-0002', { img: 'https://example.invalid/2.png' }),
-    row('SOL-0004', { p: '自有方案' }),
+    row('SOL-0004', { p: '資策會產業調查' }),
     row('SOL-0005', { p: '' }),
     row('SOL-0006', { rs: '疑似已下架_平台停止服務未逐筆驗證' }),
     row('SOL-0007', { rs: null }),
     row('SOL-0008', { p: 'SME AI平台' }),
+    row('SOL-0009', { p: '案例反推補建' }),
+    row('SOL-0010', { p: '智慧雨林擴散案（廠商官網）' }),
+    row('SOL-0011', { p: '自有方案' }),
+    row('SOL-0012', { p: '新北產業AI化輔導計畫' }),
   ];
   assert.deepEqual(Array.from(helpers.pickHomeSolutions(rows, 0), item => item.id), ['SOL-0001', 'SOL-0002', 'SOL-0003']);
-  assert.deepEqual(Array.from(helpers.pickHomeSolutions(rows, 1), item => item.id), ['SOL-0008', 'SOL-0001', 'SOL-0002']);
+  assert.deepEqual(Array.from(helpers.pickHomeSolutions(rows, 1), item => item.id), ['SOL-0008', 'SOL-0012', 'SOL-0001']);
   assert.deepEqual(Array.from(helpers.pickHomeSolutions(rows.slice(0, 2), 0), item => item.id), ['SOL-0001', 'SOL-0003']);
+});
+
+test('the featured programme allow-list uses real source names from the sources page and leaves out non-government sources', () => {
+  const allowList = helperSource.match(/const HOME_FEATURED_PROGRAMS = new Set\(\[([\s\S]*?)\]\);/)?.[1] ?? '';
+  assert.ok(allowList, 'HOME_FEATURED_PROGRAMS not found');
+  const programs = [...allowList.matchAll(/"([^"]+)"/g)].map(match => match[1]);
+  const sourcesPage = readFileSync(new URL('../public/sources.html', import.meta.url), 'utf8');
+  const listed = new Set([...sourcesPage.matchAll(/data-program-types="([^"]+)"/g)].flatMap(match => match[1].split(',').map(name => name.trim())));
+  assert.equal(programs.length, 9);
+  assert.equal(new Set(programs).size, programs.length);
+  for (const program of programs) assert.ok(listed.has(program), program + ' is not a source on the sources page');
+  for (const excluded of ['資策會產業調查', '案例反推補建', '智慧雨林擴散案（廠商官網）', '自有方案']) {
+    assert.equal(programs.includes(excluded), false, excluded);
+  }
 });
 
 test('featured cases keep the newest case per industry section, ordered by section letter', () => {

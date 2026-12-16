@@ -185,8 +185,15 @@
       const start = (dayIndex * count) % list.length;
       return Array.from({ length: count }, (_, i) => list[(start + i) % list.length]);
     };
+    // 精選方案只收政府計畫平台；資策會產業調查（自有方案）、案例反推補建、廠商官網資料不列入。
+    // 名稱須與 solutions.program_type 實際值一致（見資料來源頁 data-program-types）。
+    const HOME_FEATURED_PROGRAMS = new Set([
+      "臺灣雲市集", "雲市集工業館", "農業雲市集-數位館", "農業雲市集-AI館",
+      "SME AI平台", "商業服務業專區", "新創嚴選網", "新北產業AI化輔導計畫",
+      "政府軟體採購網",
+    ]);
     const pickHomeSolutions = (rows, dayIndex) => pickDailyWindow(
-      rows.filter(item => item.p && item.p !== "自有方案" && String(item.rs || "").startsWith("正常"))
+      rows.filter(item => HOME_FEATURED_PROGRAMS.has(item.p) && String(item.rs || "").startsWith("正常"))
         .sort((a, b) => String(a.id).localeCompare(String(b.id))),
       3, dayIndex);
     const pickHomeCases = (rows, dayIndex) => {
