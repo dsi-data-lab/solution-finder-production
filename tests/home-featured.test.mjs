@@ -29,15 +29,15 @@ test('the day index follows the Taipei calendar date', () => {
   assert.equal(helpers.homeDayIndex(Date.UTC(2026, 11, 15, 16, 0, 0)), helpers.homeDayIndex(Date.UTC(2026, 11, 16, 15, 59, 59)));
 });
 
-test('featured solutions need an image, the startup programme and a normal status', () => {
-  const row = (id, extra = {}) => ({ id, s: id, p: '新創嚴選網', rs: '正常', img: 'https://example.invalid/' + id + '.png', ...extra });
+test('featured solutions exclude own-survey solutions and need a normal status, not an image', () => {
+  const row = (id, extra = {}) => ({ id, s: id, p: '新創嚴選網', rs: '正常', img: null, ...extra });
   const rows = [
-    row('SOL-0003'), row('SOL-0001'), row('SOL-0002'),
-    row('SOL-0004', { img: null }),
-    row('SOL-0005', { p: '自有方案' }),
+    row('SOL-0003', { p: '臺灣雲市集' }), row('SOL-0001'), row('SOL-0002', { img: 'https://example.invalid/2.png' }),
+    row('SOL-0004', { p: '自有方案' }),
+    row('SOL-0005', { p: '' }),
     row('SOL-0006', { rs: '疑似已下架_平台停止服務未逐筆驗證' }),
     row('SOL-0007', { rs: null }),
-    row('SOL-0008'),
+    row('SOL-0008', { p: 'SME AI平台' }),
   ];
   assert.deepEqual(Array.from(helpers.pickHomeSolutions(rows, 0), item => item.id), ['SOL-0001', 'SOL-0002', 'SOL-0003']);
   assert.deepEqual(Array.from(helpers.pickHomeSolutions(rows, 1), item => item.id), ['SOL-0008', 'SOL-0001', 'SOL-0002']);
@@ -88,14 +88,19 @@ test('home requests public cases only and renders case text without raw industry
   assert.match(section, /href="\/dashboard\.html#cases"/);
 });
 
-test('featured solution cards reuse the shared image, name and compare helpers', () => {
+test('featured solution cards are text cards that reuse the shared name and compare helpers', () => {
   const section = renderHome.match(/\{homeFeaturedSolutions\.length === 3 && \([\s\S]*?\n          \)\}/)?.[0] ?? '';
   assert.ok(section, 'solutions section not found');
-  assert.match(section, /window\.renderSolutionImage\?\.\(\{ imageUrl: item\.img, solutionName: name, variant: "card" \}\)/);
+  assert.match(section, />精選方案</);
+  assert.equal(/<img|renderSolutionImage|item\.img/.test(section), false);
+  assert.match(section, /CATEGORY_ICON\[item\.cat\] \|\| DEFAULT_CATEGORY_ICON/);
+  assert.match(section, /\{item\.p\}/);
+  assert.equal(section.includes('新創嚴選'), false);
   assert.match(section, /displaySolutionName\(item\.s\)/);
+  assert.match(section, /formatCurrency\(item\.pr\)/);
   assert.match(section, /isCompareSelected\(item\)/);
   assert.match(section, /toggleCompareItem\(item, !checked\)/);
-  assert.match(section, /homeLinkClick\(\(\) => handlePopularFilter\("startup-program"\)\)/);
+  assert.match(section, /onClick=\{homeLinkClick\(openHomeSolution\)\}[^>]*>搜尋全部方案 →</);
   assert.equal(/\d{2,}\s*筆/.test(section), false);
 });
 

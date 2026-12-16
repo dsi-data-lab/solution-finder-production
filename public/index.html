@@ -186,7 +186,7 @@
       return Array.from({ length: count }, (_, i) => list[(start + i) % list.length]);
     };
     const pickHomeSolutions = (rows, dayIndex) => pickDailyWindow(
-      rows.filter(item => item.img && item.p === "新創嚴選網" && String(item.rs || "").startsWith("正常"))
+      rows.filter(item => item.p && item.p !== "自有方案" && String(item.rs || "").startsWith("正常"))
         .sort((a, b) => String(a.id).localeCompare(String(b.id))),
       3, dayIndex);
     const pickHomeCases = (rows, dayIndex) => {
@@ -1707,22 +1707,23 @@
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold tracking-[0.14em] text-brand-700">SOLUTIONS</p>
-                  <h2 id="home-solutions-title" className="mt-1 text-[22px] font-bold tracking-[-0.01em] text-slate-900 md:text-[28px]">新創嚴選方案</h2>
-                  <p className="mt-1 text-sm text-slate-500">收錄於新創嚴選網、狀態正常的方案，每天輪播 3 筆。收錄不等於推薦。</p>
+                  <h2 id="home-solutions-title" className="mt-1 text-[22px] font-bold tracking-[-0.01em] text-slate-900 md:text-[28px]">精選方案</h2>
+                  <p className="mt-1 text-sm text-slate-500">政府計畫來源、狀態正常的方案，每天輪播 3 筆。收錄不等於推薦。</p>
                 </div>
-                <a href="/" onClick={homeLinkClick(() => handlePopularFilter("startup-program"))} className="text-sm font-bold text-brand-700 hover:text-brand-800">看全部新創嚴選方案 →</a>
+                <a href="/" onClick={homeLinkClick(openHomeSolution)} className="text-sm font-bold text-brand-700 hover:text-brand-800">搜尋全部方案 →</a>
               </div>
               <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                 {homeFeaturedSolutions.map(item => {
                   const name = displaySolutionName(item.s);
-                  const image = window.renderSolutionImage?.({ imageUrl: item.img, solutionName: name, variant: "card" });
                   const checked = isCompareSelected(item);
                   return (
-                  <article key={item.id} className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    {image && <div dangerouslySetInnerHTML={{ __html: image }} />}
+                  <article key={item.id} className="relative flex flex-col rounded-2xl border border-slate-200 border-t-[3px] border-t-brand-700 bg-white shadow-sm">
+                    <span className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-lg text-brand-800" aria-hidden="true">
+                      <i className={`fa-solid ${CATEGORY_ICON[item.cat] || DEFAULT_CATEGORY_ICON}`}></i>
+                    </span>
                     <div className="flex flex-1 flex-col gap-2 p-5">
-                      <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
-                        <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-brand-800">新創嚴選網</span>
+                      <div className="flex min-h-[2.75rem] flex-wrap content-center gap-1.5 pr-14 text-[11px] font-bold">
+                        <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-brand-800">{item.p}</span>
                         {item.ai && <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-emerald-800">AI 方案</span>}
                         {item.cat && <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-slate-600">{item.cat}</span>}
                       </div>
