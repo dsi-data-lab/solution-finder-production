@@ -1430,6 +1430,33 @@
         openROIModal(compareItems[0]);
       };
 
+      // 比較列：首頁與搜尋結果頁共用，避免首頁「加入比較」沒有可見的後續入口。
+      const renderCompareTray = () => (
+        compareItems.length > 0 && createPortal(
+          <div className="fixed bottom-0 left-0 right-0 z-[1100] bg-white/95 backdrop-blur border-t border-brand-200 shadow-2xl px-6 pt-4 pb-6 flex flex-col sm:flex-row sm:items-center justify-center gap-4">
+            <div className="text-center sm:text-left">
+              <p className="text-sm font-black text-slate-800">已選 {compareItems.length} 個方案</p>
+              {compareNotice && <p className="text-xs text-red-500 mt-1">{compareNotice}</p>}
+            </div>
+            <div className="flex flex-wrap justify-center gap-2">
+              <button onClick={clearCompareItems}
+                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-bold hover:bg-slate-50 transition-colors">
+                清除
+              </button>
+              <button onClick={startCompare} disabled={compareItems.length < 2}
+                className="px-5 py-2 rounded-xl bg-brand-500 disabled:bg-slate-300 disabled:cursor-not-allowed text-on-brand text-sm font-black shadow-sm hover:bg-brand-600 transition-colors">
+                比較
+              </button>
+              <button onClick={startRoiEstimate}
+                className="roi-entry px-5 py-2 rounded-xl bg-brand-500 text-on-brand text-sm font-black shadow-sm hover:bg-brand-600 transition-colors">
+                試算 ROI ↗
+              </button>
+            </div>
+          </div>,
+          document.body
+        )
+      );
+
       const handleAsk = async () => {
         if (!askQuestion.trim()) return;
         const question = askQuestion;
@@ -1865,6 +1892,8 @@
               </div>
             </div>
           </footer>
+          {compareItems.length > 0 && <div aria-hidden="true" className="h-40 bg-[var(--sf-hero-bg)] sm:h-28" />}
+          {renderCompareTray()}
         </div>
         );
       };
@@ -2366,29 +2395,7 @@
           {/* Pagination */}
           {renderPagination()}
 
-          {compareItems.length > 0 && createPortal(
-            <div className="fixed bottom-0 left-0 right-0 z-[1100] bg-white/95 backdrop-blur border-t border-brand-200 shadow-2xl px-6 pt-4 pb-6 flex flex-col sm:flex-row sm:items-center justify-center gap-4">
-              <div className="text-center sm:text-left">
-                <p className="text-sm font-black text-slate-800">已選 {compareItems.length} 個方案</p>
-                {compareNotice && <p className="text-xs text-red-500 mt-1">{compareNotice}</p>}
-              </div>
-              <div className="flex flex-wrap justify-center gap-2">
-                <button onClick={clearCompareItems}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-bold hover:bg-slate-50 transition-colors">
-                  清除
-                </button>
-                <button onClick={startCompare} disabled={compareItems.length < 2}
-                  className="px-5 py-2 rounded-xl bg-brand-500 disabled:bg-slate-300 disabled:cursor-not-allowed text-on-brand text-sm font-black shadow-sm hover:bg-brand-600 transition-colors">
-                  比較
-                </button>
-                <button onClick={startRoiEstimate}
-                  className="roi-entry px-5 py-2 rounded-xl bg-brand-500 text-on-brand text-sm font-black shadow-sm hover:bg-brand-600 transition-colors">
-                  試算 ROI ↗
-                </button>
-              </div>
-            </div>,
-            document.body
-          )}
+          {renderCompareTray()}
 
           <div className="mt-10 text-center text-xs text-slate-400 font-bold">
             共 <span className="text-slate-500">{allData.length.toLocaleString()}</span> 個方案

@@ -162,3 +162,18 @@ test('cases API: scope does not change the Supabase requests or expose private f
     assert.equal(Object.hasOwn(row, 'source_doc'), false);
   }
 });
+
+test('the compare tray is defined once and shown on both the home page and the result list', () => {
+  const tray = html.match(/      const renderCompareTray = \(\) => \([\s\S]*?\n      \);\n/)?.[0] ?? '';
+  const renderList = html.match(/const renderList = \(\) => \([\s\S]*?\n      const renderCompanyCandidates/)?.[0] ?? '';
+  assert.ok(tray, 'renderCompareTray not found');
+  assert.ok(renderList, 'renderList not found');
+  assert.equal(html.split('已選 {compareItems.length} 個方案').length - 1, 1);
+  assert.match(tray, /compareItems\.length > 0 && createPortal\(/);
+  assert.match(tray, /onClick=\{startCompare\}/);
+  assert.match(tray, /onClick=\{startRoiEstimate\}/);
+  assert.match(tray, /document\.body/);
+  assert.match(renderHome, /<\/footer>\n\s*\{compareItems\.length > 0 && <div aria-hidden="true" className="h-40 bg-\[var\(--sf-hero-bg\)\] sm:h-28" \/>\}\n\s*\{renderCompareTray\(\)\}/);
+  assert.match(renderList, /\{renderCompareTray\(\)\}/);
+  assert.equal(/createPortal\(/.test(renderList), false);
+});
