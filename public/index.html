@@ -178,6 +178,24 @@
     const { useState, useMemo, useEffect, useCallback, useRef } = React;
     const { createPortal } = ReactDOM;
 
+    // 首頁四欄數字的計數動畫：只改同一個文字節點的 nodeValue，結束時寫回原字串；
+    // 若 React 在動畫途中改了內容（值不同），立即停止，不覆寫。
+    const animateCountUp = (textNode, finalText, { duration = 900, raf = requestAnimationFrame, now = () => performance.now() } = {}) => {
+      const target = Number(String(finalText).replace(/,/g, ""));
+      if (!textNode || !Number.isFinite(target) || target <= 0) return false;
+      const start = now();
+      let last = (0).toLocaleString();
+      textNode.nodeValue = last;
+      const step = () => {
+        if (textNode.nodeValue !== last) return;
+        const t = Math.min(1, (now() - start) / duration);
+        last = t >= 1 ? finalText : Math.round(target * (1 - Math.pow(1 - t, 3))).toLocaleString();
+        textNode.nodeValue = last;
+        if (t < 1) raf(step);
+      };
+      raf(step);
+      return true;
+    };
     // 首頁精選：以台北時間的日期決定起點，同一天內固定，隔天往後輪 count 筆。
     const homeDayIndex = (now = Date.now()) => Math.floor((now + 8 * 3600000) / 86400000);
     const pickDailyWindow = (list, count, dayIndex) => {
@@ -651,6 +669,18 @@
       }, [allData, loading]);
       const demoCombo = useMemo(() => loading ? null : HomeDemo.pickDemoCombo(allData, exampleCombos), [allData, exampleCombos, loading]);
       const demoSources = useMemo(() => HomeDemo.summarizeSources(allData), [allData]);
+      // 四欄數字：每個欄位在本次頁面載入只跑一次計數動畫；系統設定減少動態效果時不跑。
+      const homeCountedRef = useRef(new Set());
+      useEffect(() => {
+        if (activePage !== "home" || loading || error) return;
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+        document.querySelectorAll("[data-countup]").forEach(node => {
+          const id = node.getAttribute("data-countup");
+          const text = node.firstChild;
+          if (homeCountedRef.current.has(id) || !text || text.nodeType !== 3) return;
+          if (animateCountUp(text, text.nodeValue)) homeCountedRef.current.add(id);
+        });
+      });
       const [isSearching, setIsSearching] = useState(false);
       const [filters, setFilters] = useState({
         region: [], isAI: null, isStartup: null, isGov: null, pricingModel: null,
@@ -972,6 +1002,21 @@
 
       const handleCategoryBrowse = (category) => {
         setFilters(prev => ({ ...prev, category: [category] }));
+        setActivePage("list");
+        setSelectedItem(null);
+        setCurrentPage(1);
+        setSortBy("relevance");
+        pushHistoryView("list");
+      };
+
+      // 首頁問答 2 的來源卡：點了直接看該來源的方案（與「新創嚴選」熱門篩選相同做法）。
+      const openHomeSource = (program) => {
+        setFilters({
+          region: [], isAI: null, isStartup: null, isGov: null, pricingModel: null,
+          category: [], maxPrice: null, keyword: null,
+          program: [program], industry_vertical: [], industryKeyword: null
+        });
+        setQuery("");
         setActivePage("list");
         setSelectedItem(null);
         setCurrentPage(1);
@@ -1687,7 +1732,7 @@
                 </section>
                 <section className="mt-6 home-demo-block" aria-label="收錄來源示範">
                   <p className="home-demo-block-label">問答 2</p>
-                  <p className="home-demo-question">收錄了哪些計畫的資料？</p>
+                  <p className="home-demo-question">收錄了哪些來源的資料？</p>
                   <p className="home-demo-source-summary mt-3 text-sm leading-6 text-slate-800">
                     {!loading && demoSources.sourceCount === 0 ? "目前沒有可顯示的來源" : <>目前收錄 {loading ? "—" : demoSources.sourceCount.toLocaleString()} 個來源，前台可查詢的方案共 {loading ? "—" : allData.length.toLocaleString()} 筆。先看幾個：</>}
                   </p>
@@ -1695,6 +1740,17 @@
                     aria-hidden={!loading && demoSources.sourceCount === 0} style={{ visibility: loading || demoSources.sourceCount > 0 ? "visible" : "hidden" }}>
                     {Array.from({ length: 7 }, (_, index) => {
                       const source = demoSources.top[index];
+                      if (!loading && source) {
+                        return <button key={index} type="button" onClick={() => openHomeSource(source.name)}
+                          aria-label={`查看${source.name}的 ${source.count.toLocaleString()} 筆方案`}
+                          className="home-demo-source-card group rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-brand-200 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400">
+                          <p className="min-h-[40px] text-xs leading-5 text-slate-600">{source.name}</p>
+                          <p className="mt-1 flex items-baseline justify-between gap-2">
+                            <span className="text-xl font-bold leading-7 tabular-nums text-slate-900">{source.count.toLocaleString()}</span>
+                            <span className="text-sm font-bold text-brand-800 transition group-hover:translate-x-0.5" aria-hidden="true">→</span>
+                          </p>
+                        </button>;
+                      }
                       return <div key={index} className="home-demo-source-card rounded-xl border border-slate-200 bg-white p-3"
                         aria-hidden={!loading && !source} style={{ visibility: loading || source ? "visible" : "hidden" }}>
                         <p className="min-h-[40px] text-xs leading-5 text-slate-600">{loading ? "—" : source?.name}</p>
@@ -1726,8 +1782,8 @@
                       <span className="mt-2 block text-sm font-bold text-slate-800">{pillar.title}</span>
                     </dt>
                     {pillar.id === "ai"
-                      ? <dd id="home-queryable-count" className="mt-3 text-2xl font-black tabular-nums text-slate-900">{loading || error ? "—" : allData.length.toLocaleString()}</dd>
-                      : <dd className="mt-3 text-2xl font-black tabular-nums text-slate-900">{pillar.value}</dd>}
+                      ? <dd id="home-queryable-count" data-countup="ai" className="mt-3 text-2xl font-black tabular-nums text-slate-900">{loading || error ? "—" : allData.length.toLocaleString()}</dd>
+                      : <dd data-countup={pillar.id} className="mt-3 text-2xl font-black tabular-nums text-slate-900">{pillar.value}</dd>}
                     <dd className="mt-1 text-xs leading-5 text-slate-600">{pillar.text}</dd>
                     {pillar.link && <dd className="mt-2"><a className="text-xs font-semibold text-brand-700 hover:underline" href={pillar.link.href}>{pillar.link.label} →</a></dd>}
                   </div>

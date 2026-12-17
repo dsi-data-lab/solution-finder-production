@@ -83,3 +83,25 @@ test('summarizes sources by count descending then name, limits to seven, and ign
   assert.equal(summarizeSources(items, 0).top.length, 0);
   assert.deepEqual(plain(summarizeSources([{ p: null }, {}])), { sourceCount: 0, top: [] });
 });
+
+test('ranks sources by normal-status rows first so stopped platforms move back, while cards still show the total count', () => {
+  const rows = (p, normal, suspected) => [
+    ...Array.from({ length: normal }, () => ({ p, rs: '正常' })),
+    ...Array.from({ length: suspected }, () => ({ p, rs: '疑似已下架_平台停止服務未逐筆驗證' })),
+  ];
+  const items = [
+    ...rows('臺灣雲市集', 0, 10),
+    ...rows('雲市集工業館', 3, 6),
+    ...rows('SME AI平台', 5, 0),
+    ...rows('新創嚴選網', 3, 0),
+  ];
+  const summary = summarizeSources(items);
+  assert.equal(summary.sourceCount, 4);
+  assert.deepEqual(plain(summary.top), [
+    { name: 'SME AI平台', count: 5 },
+    { name: '雲市集工業館', count: 9 },
+    { name: '新創嚴選網', count: 3 },
+    { name: '臺灣雲市集', count: 10 },
+  ]);
+  assert.deepEqual(plain(summarizeSources(items, 3).top).map(source => source.name), ['SME AI平台', '雲市集工業館', '新創嚴選網']);
+});
