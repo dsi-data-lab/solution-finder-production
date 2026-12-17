@@ -28,14 +28,18 @@
     };
   }
 
+  // 排序先看狀態正常的筆數（停止更新的平台往後排），再看總筆數、名稱；卡片顯示總筆數。
   function summarizeSources(allData, limit = 7) {
     const counts = new Map();
+    const normals = new Map();
     for (const item of allData) {
       if (typeof item.p !== 'string' || !item.p.trim()) continue;
       counts.set(item.p, (counts.get(item.p) || 0) + 1);
+      if (String(item.rs || '').startsWith('正常')) normals.set(item.p, (normals.get(item.p) || 0) + 1);
     }
     const top = Array.from(counts, ([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-Hant'))
+      .sort((a, b) => (normals.get(b.name) || 0) - (normals.get(a.name) || 0)
+        || b.count - a.count || a.name.localeCompare(b.name, 'zh-Hant'))
       .slice(0, Math.max(0, limit));
     return { sourceCount: counts.size, top };
   }
