@@ -23,6 +23,8 @@ index.html 例外使用 React UMD + Babel standalone（瀏覽器端編譯）。
 - Claude Model（問答 ask、製造業推薦）：claude-sonnet-5-5
 - Claude Model（搜尋 claude、製造業分析）：claude-haiku-4-5-20251001
 - Schema 變更寫成 `migrations/YYYYMMDD_*.sql`，由負責人在 SQL Editor 執行；歷史 migration 不改寫
+- **AI 讀寫資料庫前必讀 `docs/db/AI_DB_GUIDE.md`**（核心表、關聯、業務陷阱、權限）；需要欄位型別再讀 `docs/db/public.dbml`。不要一開始就掃全部 schema 或 `select *` 大表
+- 改 schema 時，同一個 PR 同步更新 `docs/db/public.dbml` 與 `docs/db/AI_DB_GUIDE.md`
 
 ## 欄位縮寫對照（api/solutions.js 回傳格式）
 id=方案ID s=方案名 c=公司名 cid=統編
