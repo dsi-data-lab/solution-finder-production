@@ -1,0 +1,110 @@
+Table public.solutions {
+  solution_id text [pk, not null, note: '方案編號']
+  airtable_rec_id text [unique, note: 'Airtable Record ID']
+  company_id text [note: '公司統一編號']
+  solution_name text [note: '方案名稱']
+  description text [note: '方案說明']
+  has_ai boolean [not null, default: false, note: '是否含 AI']
+  function_category text [note: '功能分類']
+  program_type text [not null, note: '方案計畫']
+  data_source text [not null, note: '資料來源']
+  price integer [note: '價格']
+  price_tier text [note: '價格級距']
+  service_region text[] [note: '服務地區']
+  target_industry text[] [note: '目標產業']
+  target_scale text[] [note: '目標規模']
+  has_award boolean [not null, default: false, note: '是否有獲獎']
+  has_certification boolean [not null, default: false, note: '是否有認證']
+  website_url text [note: '方案網址']
+  score_overall numeric(3,1) [note: '總分']
+  created_at "timestamp with time zone" [not null, default: `now()`, note: '建立時間']
+  updated_at "timestamp with time zone" [not null, default: `now()`, note: '最後更新時間']
+  industry_category text [note: '產業分類']
+  features_list text [note: '功能清單']
+  description_short text [note: '短述']
+  slogan text [note: '標語']
+  monthly_price integer [note: '月費']
+  monthly_price_tier text [note: '月費級距']
+  subscription_months integer [note: '訂閱月數']
+  pricing_model text[] [note: '計價方式']
+  record_status text [default: `'正常'::text`, note: '紀錄狀態']
+  partner_vendor text [note: '合作廠商']
+  last_checked_at "timestamp with time zone" [note: '最後檢查時間']
+  check_result text [note: '檢查結果']
+  status_since "timestamp with time zone" [note: '狀態起算時間']
+  ai_label_v2 boolean [note: 'AI 標籤']
+  ai_label_basis text [note: 'AI 標籤依據']
+  external_use text [not null, default: `'unconfirmed'::text`, note: '對外使用']
+  is_active boolean [not null, default: false, note: '是否在官方清單上']
+
+  checks {
+    external_use IN ('allowed', 'internal_only', 'unconfirmed') [name: 'solutions_external_use_check']
+    (solution_name IS NULL AND COALESCE(record_status, '') LIKE '已下架%') OR (solution_name IS NOT NULL AND btrim(solution_name) <> '' AND btrim(solution_name) NOT IN ('缺', '缺漏', '待補', '無', '-', '—', 'N/A', 'NA', 'null', '?', '？')) [name: 'solutions_solution_name_valid']
+  }
+
+  Note: '數位方案主檔。目錄同步改 is_active，原值是空的才補網址、價格與描述。'
+}
+
+
+Table public.companies {
+  company_id text [pk, not null, note: '公司統一編號']
+  airtable_rec_id text [unique, note: 'Airtable Record ID']
+  company_name text [not null, note: '公司名稱']
+  company_name_en text [note: '公司英文名稱']
+  company_status company_status_t [not null, default: `'正常營業'::company_status_t`, note: '公司營業狀態']
+  company_intro text [note: '公司簡介']
+  ceo_name text [note: '公司負責人']
+  capital bigint [note: '資本額']
+  established_date date [note: '設立日期，民國日期轉西元日期']
+
+  // 地址資訊
+  region text [note: '所屬區域']
+  city text [note: '縣市，以現行行政區為準']
+  district text [note: '鄉鎮市區，以現行行政區為準']
+  tax_address text [note: '財政部稅籍登記原始營業地址']
+
+  // 稅籍登記資訊
+  hq_tax_id text [note: '總機構統一編號']
+  organization_type text [note: '組織別名稱']
+  uses_uniform_invoice text [note: '使用統一發票，保留稅籍原始值']
+
+  // 稅籍行業分類
+  it_code_rank smallint [note: '62、63 行業代號首次出現順位，1 至 4，0 表示未符合，NULL 表示不在名冊']
+  tax_primary_code text [note: '主要行業代號']
+  tax_primary_name text [note: '主要行業名稱']
+  tax_code_2 text [note: '第二行業代號，來源為行業代號1']
+  tax_code_3 text [note: '第三行業代號，來源為行業代號2']
+  tax_code_4 text [note: '第四行業代號，來源為行業代號3']
+
+  // 聯絡資訊
+  website text [note: '公司官方網站']
+  contact_email text [note: '聯絡電子郵件']
+
+  // 公司分類
+  is_startup boolean [note: '是否為新創公司']
+  employee_range text [note: '員工人數區間']
+  tech_tags text[] [note: '技術標籤']
+  company_type text[] [note: '公司類型']
+  industry text [note: '產業分類']
+  industry_vertical text [note: '垂直產業分類']
+
+  // 外部資料
+  crunchbase_profile jsonb [note: 'Crunchbase 公司資料']
+  b05_matched boolean [not null, default: false, note: '是否匹配 B05 資料']
+  logo_url text [note: '公司 Logo 網址']
+  logo_checked_at "timestamp with time zone" [note: 'Logo 最後檢查時間']
+  logo_source text [note: 'Logo 資料來源']
+
+  // 資料管理
+  data_source text [note: '資料來源']
+  note text [note: '備註']
+  created_at "timestamp with time zone" [not null, default: `now()`, note: '建立時間']
+  updated_at "timestamp with time zone" [not null, default: `now()`, note: '最後更新時間']
+
+  checks {
+    it_code_rank >= 0 AND it_code_rank <= 4 [name: 'companies_it_code_rank_check']
+    website IS NULL OR btrim(website) NOT IN ('缺', '缺漏', '待補', '無', '-', '—', 'N/A', 'NA', 'null', '?', '？') [name: 'companies_website_not_placeholder']
+  }
+
+  Note: '公司主檔，整合公司基本資料、財政部稅籍登記、產業分類及外部資料。'
+}
