@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/auth-gate.js"></script>
+  <meta name="robots" content="noindex, nofollow">
+  <title>MCP 串接｜顧問智援</title>
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    :root {
+      --primary: #1D9E75;
+      --primary-dark: #13785A;
+      --blue: #2563eb;
+      --gray: #64748b;
+      --bg: #f8f9fa;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --card: #ffffff;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    }
+    #global-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    .global-nav-brand { display: flex; align-items: center; gap: 10px; line-height: 1.25; }
+    .global-nav-logo { width: 36px; height: 36px; flex: 0 0 36px; display: flex; align-items: center; justify-content: center; }
+    .global-nav-kicker { font-size: 10px; color: #6b7280; letter-spacing: 0.1em; }
+    .global-nav-title { font-size: 14px; font-weight: 600; color: #111827; }
+    .global-nav-actions { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 8px; }
+    .global-nav-more { position: relative; }
+    .global-nav-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid var(--sf-accent-200);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--sf-accent-700);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .global-nav-toggle:hover,
+    .global-nav-toggle[aria-expanded="true"] { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .global-nav-toggle::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    .global-nav-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+    .global-nav-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 1;
+      box-sizing: border-box;
+      width: min(176px, calc(100vw - 32px));
+      padding: 6px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    .global-nav-menu[hidden] { display: none; }
+    .global-nav-link {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: var(--sf-accent-700);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .global-nav-link:hover,
+    .global-nav-link[aria-current="page"] { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .global-nav-toggle:focus-visible,
+    .global-nav-link:focus-visible { outline: 2px solid var(--sf-accent-400); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      #global-nav { padding-inline: 16px; }
+    }
+
+    main {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-end;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    h2,
+    h3 {
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .home-link {
+      color: var(--sf-accent-700);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .home-link:hover {
+      text-decoration: underline;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(31, 41, 55, 0.08);
+    }
+
+    .intro {
+      margin-bottom: 18px;
+      padding: 22px;
+      border-left: 3px solid var(--sf-accent-400);
+    }
+
+    .intro p {
+      margin: 0;
+      color: #334155;
+      font-size: 18px;
+      line-height: 1.65;
+      font-weight: 700;
+    }
+
+    .section {
+      margin-top: 18px;
+    }
+
+    .section-head {
+      margin: 0 0 12px;
+      font-size: 20px;
+    }
+
+    .layer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .layer-card {
+      padding: 20px;
+      border-top: 4px solid var(--primary);
+    }
+
+    .layer-card.subsidy {
+      border-top-color: var(--blue);
+    }
+
+    .layer-card.procurement {
+      border-top-color: var(--gray);
+    }
+
+    .layer-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .layer-title h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .layer-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .subsidy .layer-pill {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .procurement .layer-pill {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .source-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .source-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid #eef2f7;
+      color: #334155;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .source-list li:last-child {
+      border-bottom: 0;
+    }
+
+    .count {
+      color: var(--sf-accent-700);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .subsidy .count {
+      color: #1d4ed8;
+    }
+
+    .procurement .count {
+      color: #475569;
+    }
+
+    .layer-note {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 700;
+    }
+
+    .path-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .path-card {
+      padding: 18px;
+    }
+
+    .path-label {
+      display: inline-flex;
+      margin-bottom: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--sf-accent-50);
+      color: var(--sf-accent-800);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .path-card h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .path-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 700;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .detail-card {
+      padding: 18px;
+    }
+
+    .detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .detail-card h3 {
+      margin: 0 0 5px;
+      font-size: 17px;
+      line-height: 1.35;
+    }
+
+    .agency {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--sf-accent-50);
+      color: var(--sf-accent-800);
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .meta {
+      display: grid;
+      gap: 9px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .meta strong {
+      color: #475569;
+    }
+
+    .feature {
+      margin: 0;
+      color: #334155;
+      font-size: 14px;
+      line-height: 1.65;
+      font-weight: 700;
+    }
+
+    .source-links {
+      margin-top: 14px;
+    }
+
+    .source-links-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 7px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: #475569;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .source-links-toggle:hover,
+    .source-links-toggle[aria-expanded="true"] {
+      border-color: #94a3b8;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .source-links-toggle i {
+      transition: transform 160ms ease;
+    }
+
+    .source-links-toggle[aria-expanded="true"] i {
+      transform: rotate(180deg);
+    }
+
+    .source-links-menu {
+      display: grid;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 10px;
+      border: 1px solid var(--sf-accent-200);
+      border-radius: 6px;
+      background: var(--sf-accent-50);
+    }
+
+    .source-links-menu[hidden] {
+      display: none !important;
+    }
+
+    .source-links-menu a {
+      color: var(--sf-accent-800);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.5;
+      overflow-wrap: break-word;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .source-links-menu a:hover {
+      text-decoration-color: var(--sf-accent-400);
+    }
+
+    .source-links-menu a i {
+      margin-left: 4px;
+      font-size: 11px;
+    }
+
+    .status-closed {
+      margin: 12px 0 0;
+      color: #b45309;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    .notes {
+      padding: 18px 20px;
+    }
+
+    .notes ul {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 900px) {
+      .layer-grid,
+      .path-grid,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+
+      main {
+        width: min(100% - 24px, 1180px);
+        padding-top: 24px;
+      }
+
+      header {
+        display: block;
+      }
+
+      .home-link {
+        display: inline-block;
+        margin-top: 10px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      .intro p {
+        font-size: 16px;
+      }
+
+      .source-links-toggle {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    #structure { --co:var(--primary); --co-soft:#e3f3ef; --co-ink:var(--primary-dark); --so:#4f46b8; --so-soft:#ecebfb; --so-ink:#352e8c; --re:#9a5b13; --re-soft:#fbf0e1; --re-ink:#6e400a; min-width:0; }
+    #structure .structure-lead { color:var(--muted); line-height:1.8; margin:0 0 16px; }
+    #structure .card { padding:20px; margin-bottom:16px; min-width:0; }
+    #structure h3 { margin:0 0 8px; font-size:18px; }
+    #structure .sub { color:var(--muted); font-size:14px; line-height:1.7; }
+    #structure .legend { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:13px; color:var(--muted); margin-bottom:12px; }
+    #structure .legend span { display:inline-flex; align-items:center; gap:6px; }
+    #structure .legend i { width:14px; height:14px; border-radius:4px; display:inline-block; border:2px solid; }
+    #structure .lg-co { background:var(--co-soft); border-color:var(--co); }
+    #structure .lg-so { background:var(--so-soft); border-color:var(--so); }
+    #structure .lg-re { background:var(--re-soft); border-color:var(--re); }
+    #structure .erwrap { overflow-x:auto; max-width:100%; border:1px solid var(--border); border-radius:12px; background:var(--bg); }
+    #structure svg.er { display:block; min-width:900px; width:100%; height:auto; }
+    #structure .ent rect.box { stroke-width:1.5; }
+    #structure .ent.co rect.box { fill:var(--co-soft); stroke:var(--co); }
+    #structure .ent.so rect.box { fill:var(--so-soft); stroke:var(--so); }
+    #structure .ent.re rect.box { fill:var(--re-soft); stroke:var(--re); }
+    #structure .ent text { font-family:inherit; }
+    #structure .ent .t { font-size:15px; font-weight:700; }
+    #structure .ent.co .t { fill:var(--co-ink); }
+    #structure .ent.so .t { fill:var(--so-ink); }
+    #structure .ent.re .t { fill:var(--re-ink); }
+    #structure .ent .s { font-size:11.5px; fill:var(--muted); }
+    #structure .ent { cursor:pointer; }
+    #structure .ent:hover rect.box, #structure .ent.sel rect.box { stroke-width:3; }
+    #structure .ent:focus-visible rect.box { stroke:var(--blue); stroke-width:3; }
+    #structure .ent:focus-visible, #structure .erwrap:focus-visible, #structure summary:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
+    #structure .rel { stroke:var(--muted); stroke-width:1.5; fill:none; }
+    #structure .rel.hi { stroke:var(--text); stroke-width:2.5; }
+    #structure .card-lbl { font-size:11.5px; fill:var(--text); font-weight:600; }
+    #structure .dim { opacity:.25; }
+    #structure .detail { margin-top:14px; border-radius:12px; border:1px solid var(--border); padding:16px; background:var(--card); min-height:96px; }
+    #structure .detail h3 { font-size:16px; }
+    #structure .detail p, #structure .detail ul { font-size:14px; line-height:1.7; color:var(--text); }
+    #structure .detail ul { padding-left:20px; }
+    #structure .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; margin-left:8px; vertical-align:middle; }
+    #structure .tg-co { background:var(--co-soft); color:var(--co-ink); }
+    #structure .tg-so { background:var(--so-soft); color:var(--so-ink); }
+    #structure .tg-re { background:var(--re-soft); color:var(--re-ink); }
+    #structure .faq details { border-top:1px solid var(--border); padding:12px 0; }
+    #structure .faq details:first-of-type { border-top:0; }
+    #structure .faq summary { cursor:pointer; font-weight:600; min-height:44px; padding:10px 0; }
+    #structure .faq p { margin:8px 0 0; color:var(--muted); font-size:14px; line-height:1.8; }
+    #structure .note, #structure .updated { font-size:12px; line-height:1.7; color:var(--muted); }
+    #structure .updated { text-align:right; margin-top:12px; }
+  </style>
+
+  <style>
+    .mcp-points { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .mcp-point { border: 1px solid #e2e8f0; border-top: 3px solid var(--sf-accent-700, #286751); border-radius: 16px; background: #fff; padding: 18px; }
+    .mcp-point h3 { margin: 0 0 6px; font-size: 16px; color: #0f172a; }
+    .mcp-point p { margin: 0; font-size: 14px; line-height: 1.7; color: #475569; }
+    .mcp-card { padding: 20px 24px; }
+    .mcp-chat { display: grid; gap: 10px; }
+    .mcp-chat p { margin: 0; }
+    .mcp-q { justify-self: end; max-width: 80%; border-radius: 16px 16px 4px 16px; background: var(--sf-chat-user-bg, #0B3C3B); color: #fff; padding: 10px 14px; font-size: 14px; line-height: 1.6; }
+    .mcp-a { justify-self: start; max-width: 88%; border: 1px solid #e2e8f0; border-radius: 16px 16px 16px 4px; background: #fff; padding: 10px 14px; font-size: 14px; line-height: 1.7; color: #334155; }
+    .mcp-a code, .mcp-tools code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: #f1f5f9; border-radius: 6px; padding: 1px 6px; color: #0f172a; }
+    .mcp-tools { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .mcp-tools th, .mcp-tools td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; text-align: left; vertical-align: top; line-height: 1.6; }
+    .mcp-tools th { font-size: 12px; color: #64748b; font-weight: 700; }
+    .mcp-steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; font-size: 14px; line-height: 1.7; color: #334155; }
+    .mcp-rules { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; line-height: 1.7; color: #334155; }
+    .mcp-note { margin-top: 12px; border-radius: 12px; background: #f8fafc; border: 1px dashed #cbd5e1; padding: 10px 14px; font-size: 13px; color: #475569; line-height: 1.7; }
+    .mcp-badge { display: inline-block; border-radius: 999px; background: var(--sf-accent-50, #f0f7e8); color: var(--sf-accent-800, #1f5240); font-size: 12px; font-weight: 700; padding: 2px 10px; margin-left: 8px; vertical-align: middle; }
+    @media (max-width: 720px) { .mcp-points { grid-template-columns: 1fr; } .mcp-q, .mcp-a { max-width: 100%; } .mcp-tools th:nth-child(3), .mcp-tools td:nth-child(3) { display: none; } }
+  </style>
+</head>
+<body>
+  <nav id="global-nav">
+    <a class="global-nav-brand" href="/" style="text-decoration:none;">
+      <div class="global-nav-logo"><img src="/brand/logo-mark.svg" alt="" width="36" height="36"></div>
+      <div>
+        <div class="global-nav-title">顧問智援</div>
+        <div class="global-nav-kicker">CONSULTANT + AGENT · 資服產業資料庫</div>
+      </div>
+    </a>
+    <div class="global-nav-bar">
+      <a class="global-nav-bar-link" href="/">找方案</a>
+      <a class="global-nav-bar-link" href="/?tab=company">找公司</a>
+      <a class="global-nav-bar-link" href="/dashboard.html">知識庫</a>
+      <a class="global-nav-bar-link" href="/sources.html">資料來源</a>
+    </div>
+    <div class="global-nav-actions">
+      <a class="global-nav-cta" href="/manufacturing.html">開始 AI 分析</a>
+      <div class="global-nav-more">
+        <button type="button" class="global-nav-toggle" aria-label="選單" aria-expanded="false" aria-controls="global-nav-menu">
+          <svg class="global-nav-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+          <span class="global-nav-avatar" data-sf-account-avatar></span>
+        </button>
+        <div id="global-nav-menu" class="global-nav-menu" hidden>
+          <div class="global-nav-account" data-sf-account-identity></div>
+          <p class="global-nav-section">功能</p>
+          <a class="global-nav-link" href="/">首頁搜尋</a>
+          <a class="global-nav-link" href="/sources.html">資料來源</a>
+          <a class="global-nav-link" href="/dashboard.html">知識庫</a>
+          <a class="global-nav-link" href="/manufacturing.html">AI 方案分析</a>
+          <div class="global-nav-account-actions" data-sf-account-actions></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <div>
+        <h1>MCP 串接<span class="mcp-badge">院內試行・唯讀</span></h1>
+        <p class="subtitle">讓 AI 助理直接查詢顧問智援資料庫，不用打開網站</p>
+      </div>
+      <a href="/" class="home-link">← 回首頁</a>
+    </header>
+
+    <section class="card intro" aria-label="MCP 一句話說明">
+      <p>MCP（Model Context Protocol）是 AI 助理連接外部資料的開放標準。連上「顧問智援」連接器後，可以在 Claude 對話裡用一般的句子查方案、查公司、問筆數，答案和網站來自同一份資料。</p>
+    </section>
+
+    <section class="section" aria-labelledby="mcp-points-title">
+      <h2 class="section-head" id="mcp-points-title">三個重點</h2>
+      <div class="mcp-points">
+        <div class="mcp-point"><h3>只能查，不能改</h3><p>連接器是唯讀的：不能新增、修改或刪除任何資料。資料的維護仍由資料庫管理者負責。</p></div>
+        <div class="mcp-point"><h3>和網站同一份資料</h3><p>方案、公司、狀態標示都和網站一致；「疑似下架」「已下架」照實標示，不會被省略。</p></div>
+        <div class="mcp-point"><h3>申請制</h3><p>目前開放院內同仁試用，以院內信箱申請，經管理者核准後開通個人帳號。</p></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="mcp-demo-title">
+      <h2 class="section-head" id="mcp-demo-title">可以這樣問</h2>
+      <div class="card mcp-card mcp-chat">
+        <p class="mcp-q">中部有哪些生產物流的 AI 方案？只要狀態正常的。</p>
+        <p class="mcp-a">AI 助理會呼叫 <code>search_solutions</code>，依地區、類別、AI 方案篩選，列出方案名稱、公司、來源與狀態。（示意）</p>
+        <p class="mcp-q">統編 12345678 這家公司收錄了哪些方案？</p>
+        <p class="mcp-a">AI 助理會呼叫 <code>search_companies</code> 找到公司，再用 <code>get_solutions</code> 取回它的方案。（示意）</p>
+        <p class="mcp-q">各來源目前各有幾筆方案？有多少疑似下架？</p>
+        <p class="mcp-a">AI 助理會呼叫 <code>data_status</code>，回答各來源的正常／疑似下架／已下架筆數，以及下架原因。（示意）</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="mcp-tools-title">
+      <h2 class="section-head" id="mcp-tools-title">提供的工具</h2>
+      <div class="card mcp-card">
+        <table class="mcp-tools">
+          <thead><tr><th>工具</th><th>用途</th><th>常見問法</th></tr></thead>
+          <tbody>
+            <tr><td><code>search_solutions</code></td><td>依關鍵字、地區、縣市、類別等條件找方案；可只看狀態正常的方案</td><td>「北部有哪些客服 AI 方案？」</td></tr>
+            <tr><td><code>count_solutions</code></td><td>只算筆數，不列清單</td><td>「新創嚴選網有幾筆正常方案？」</td></tr>
+            <tr><td><code>get_solution</code>／<code>get_solutions</code></td><td>取回一筆或多筆方案的完整內容</td><td>「把這三筆的功能和價格列出來」</td></tr>
+            <tr><td><code>search_companies</code></td><td>以公司名稱或統編找公司與其方案</td><td>「這家公司有哪些方案？」</td></tr>
+            <tr><td><code>data_status</code></td><td>各來源筆數、狀態與資料缺口</td><td>「資料庫現在有多少筆？」</td></tr>
+            <tr><td><code>describe_data</code></td><td>資料定義與使用原則（地區、狀態、排序）</td><td>「『北部』是怎麼定義的？」</td></tr>
+            <tr><td><code>whoami</code></td><td>確認目前以哪個帳號連線</td><td>「我現在用哪個帳號連線？」</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="mcp-rules-title">
+      <h2 class="section-head" id="mcp-rules-title">使用原則</h2>
+      <div class="card mcp-card">
+        <ul class="mcp-rules">
+          <li>收錄不等於推薦、認證或品質評分：請依實際需求判斷。</li>
+          <li>狀態照實揭露：平台停止服務或未逐筆驗證的方案會標示「疑似下架」。</li>
+          <li>筆數以查詢當下為準：資料會定期更新與查核，前後查詢的數字可能不同。</li>
+          <li>部分欄位仍在補齊中（例如公司資本額），回答會附上說明。</li>
+          <li>方案文字多來自廠商或來源平台自述，未經逐筆查證，引用時請勿當成已驗證的能力。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="mcp-start-title">
+      <h2 class="section-head" id="mcp-start-title">怎麼開始</h2>
+      <div class="card mcp-card">
+        <ol class="mcp-steps">
+          <li>確認你的 Claude 帳號可以新增自訂連接器。</li>
+          <li>以院內信箱（@iii.org.tw 或 @isd4.biz）向資料庫管理者申請，說明使用目的。</li>
+          <li>核准後，管理者會另外提供連接器設定與初始帳號。</li>
+          <li>在 Claude 新增連接器「顧問智援」並登入，問一句「我現在用哪個帳號連線？」確認連線成功。</li>
+        </ol>
+        <p class="mcp-note">連線網址與帳號只在核准後個別提供，不公開在本頁。</p>
+      </div>
+    </section>
+  </main>
+  <script src="/global-nav.js"></script>
+</body>
+</html>
