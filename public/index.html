@@ -196,35 +196,18 @@
       raf(step);
       return true;
     };
-    // 首頁精選：以台北時間的日期決定起點，同一天內固定，隔天往後輪 count 筆。
-    const homeDayIndex = (now = Date.now()) => Math.floor((now + 8 * 3600000) / 86400000);
-    const pickDailyWindow = (list, count, dayIndex) => {
-      if (list.length <= count) return list.slice();
-      const start = (dayIndex * count) % list.length;
-      return Array.from({ length: count }, (_, i) => list[(start + i) % list.length]);
-    };
-    // 精選方案只收政府計畫平台；資策會產業調查（自有方案）、案例反推補建、廠商官網資料不列入。
-    // 名稱須與 solutions.program_type 實際值一致（見資料來源頁 data-program-types）。
-    const HOME_FEATURED_PROGRAMS = new Set([
-      "臺灣雲市集", "雲市集工業館", "農業雲市集-數位館", "農業雲市集-AI館",
-      "SME AI平台", "商業服務業專區", "新創嚴選網", "新北產業AI化輔導計畫",
-      "政府軟體採購網",
-    ]);
-    const pickHomeSolutions = (rows, dayIndex) => pickDailyWindow(
-      rows.filter(item => HOME_FEATURED_PROGRAMS.has(item.p) && String(item.rs || "").startsWith("正常"))
-        .sort((a, b) => String(a.id).localeCompare(String(b.id))),
-      3, dayIndex);
-    const pickHomeCases = (rows, dayIndex) => {
-      const latestByGroup = new Map();
-      for (const row of rows) {
-        const group = String(row.industry_code || "").trim().charAt(0);
-        if (!/[A-Z]/.test(group)) continue;
-        const kept = latestByGroup.get(group);
-        if (!kept || Number(row.case_id) > Number(kept.case_id)) latestByGroup.set(group, row);
-      }
-      const groups = [...latestByGroup.keys()].sort().map(key => latestByGroup.get(key));
-      return pickDailyWindow(groups, 3, dayIndex);
-    };
+    // 首頁顧問情境的三個步驟（C4）：你說問題 → 我找方案 → 你來判斷；結論交回給顧問。
+    const HOME_STORY_STEPS = [
+      { title: "你說問題", tag: "一句話描述", text: "用一句話描述企業遇到的問題，我把它拆成地區、產業與需求類別。" },
+      { title: "我找方案", tag: "來源可溯", text: "比對收錄的方案與廠商，每一筆都標示來源與查核狀態。" },
+      { title: "你來判斷", tag: "同業案例", text: "再看同業怎麼導入、遇到哪些問題，決定下一步。" },
+    ];
+    // 首頁 MCP 區塊（C4）：只說明，不放連線網址、帳號或信箱（核准後個別提供）。
+    const HOME_MCP_POINTS = [
+      { title: "只能查，不能改", text: "唯讀連線，資料維護仍由資料庫管理者負責。" },
+      { title: "和網站同一份資料", text: "方案、公司、狀態標示一致，疑似下架照實標示。" },
+      { title: "院內申請制", text: "以院內信箱申請，核准後開通個人帳號。" },
+    ];
 
     const PAGE_SIZE = 20;
 
@@ -700,7 +683,6 @@
       const [roiModal, setROIModal] = useState(null);
       const [showFilterTip, setShowFilterTip] = useState(false);
       const [databaseStats, setDatabaseStats] = useState(null);
-      const [homeCases, setHomeCases] = useState([]);
       const listTopRef = useRef(null);
       const companyDetailCache = useRef(new Map());
       const companyDetailPending = useRef(new Map());
@@ -901,9 +883,6 @@
         }
 
         fetchDatabaseStats();
-        fetch("/api/cases?scope=public").then(res => (res.ok ? res.json() : [])).then(rows => {
-          if (isCurrent && Array.isArray(rows)) setHomeCases(rows);
-        }).catch(() => {});
         return () => {
           isCurrent = false;
         };
@@ -1603,9 +1582,6 @@
         const homeCaseCount = databaseStats?.caseTotal?.toLocaleString() ?? "—";
         const homeCompanyCount = databaseStats?.companyTotal?.toLocaleString() ?? "—";
         const homeNewCount = databaseStats?.newThisMonth?.toLocaleString() ?? "—";
-        const homeToday = homeDayIndex();
-        const homeFeaturedSolutions = homeReady ? pickHomeSolutions(allData, homeToday) : [];
-        const homeFeaturedCases = pickHomeCases(homeCases, homeToday);
         const homeEntries = [
           { id: "solution", icon: "fa-layer-group", kicker: "SOLUTIONS", title: "找合適方案", text: `${homeCount(allData.length)} 筆政府計畫收錄方案，可依地區、類別篩選並加入比較。`, action: "開始搜尋", href: "/", onClick: homeLinkClick(openHomeSolution) },
           { id: "company", icon: "fa-building", kicker: "COMPANIES", title: "查公司收錄狀況", text: `輸入統編或公司名稱，看 ${homeCompanyCount} 家廠商在各計畫的方案與狀態。`, action: "開始查詢", href: "/?tab=company", onClick: homeLinkClick(openHomeCompany) },
@@ -1695,6 +1671,42 @@
                   <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--sf-hero-kicker)]">{entry.action}<i className="fa-solid fa-plus text-xs transition-transform group-hover:rotate-90" aria-hidden="true"></i></span>
                 </a>
               ))}
+            </div>
+          </section>
+
+          <section className="bg-white px-4 pt-12 sm:px-6 md:pt-20" aria-labelledby="home-story-title">
+            <div className="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2 md:gap-12">
+              <figure className="relative m-0 overflow-hidden rounded-3xl bg-[var(--sf-hero-bg)]">
+                <img src="/home/consultant-scene.svg" alt="顧問與企業主一起查看查詢結果的情境（示意圖）" width="1600" height="1200" loading="lazy" decoding="async"
+                  className="block aspect-[4/3] h-auto w-full object-cover" />
+                <figcaption className="absolute bottom-3 right-3 rounded bg-white/85 px-1.5 py-0.5 text-[10px] text-slate-500">示意圖</figcaption>
+              </figure>
+              <div>
+                <p className="text-xs font-bold tracking-[0.14em] text-brand-700">HOW CONSULTANTS USE IT</p>
+                <h2 id="home-story-title" className="mt-2 text-[32px] font-bold leading-[1.15] tracking-[-0.02em] text-slate-900 md:text-[44px]">
+                  <span className="inline-block whitespace-nowrap">你說問題，</span><wbr /><span className="inline-block whitespace-nowrap text-brand-700">我給答案</span>
+                </h2>
+                <p className="mt-4 text-base leading-7 text-slate-600">把企業的狀況用一句話告訴我。我從政府計畫收錄的方案、廠商與同業案例裡，找出可行的選項，每一筆都標明出處，讓你帶著依據去談。</p>
+                <ol className="mt-7 grid gap-4">
+                  {HOME_STORY_STEPS.map((step, index) => (
+                    <li key={step.title} className="flex gap-4">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-black text-on-brand" aria-hidden="true">{index + 1}</span>
+                      <span>
+                        <span className="block text-base font-bold text-slate-900">{step.title}<span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 align-middle text-[11px] font-bold text-brand-800">{step.tag}</span></span>
+                        <span className="text-sm leading-6 text-slate-600">{step.text}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <a href="/" onClick={homeLinkClick(openHomeSolution)}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-brand-500 px-6 text-sm font-bold text-on-brand hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400">
+                    <i className="fa-solid fa-layer-group" aria-hidden="true"></i>找方案</a>
+                  <a href="/?tab=company" onClick={homeLinkClick(openHomeCompany)}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-brand-700 px-6 text-sm font-bold text-brand-700 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400">
+                    <i className="fa-solid fa-building" aria-hidden="true"></i>找公司</a>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -1792,53 +1804,52 @@
               </dl>
             </div>
           </section>
-          {homeFeaturedSolutions.length === 3 && (
-          <section className="bg-white px-4 pt-12 sm:px-6" aria-labelledby="home-solutions-title">
-            <div className="mx-auto max-w-6xl">
-              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold tracking-[0.14em] text-brand-700">SOLUTIONS</p>
-                  <h2 id="home-solutions-title" className="mt-1 text-[22px] font-bold tracking-[-0.01em] text-slate-900 md:text-[28px]">精選方案</h2>
-                  <p className="mt-1 text-sm text-slate-500">政府計畫來源、狀態正常的方案，每天輪播 3 筆。收錄不等於推薦。</p>
+          <section className="mt-12 bg-[var(--sf-hero-bg)] px-4 py-14 sm:px-6 md:py-20" aria-labelledby="home-mcp-title">
+            <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[1fr_1.05fr]">
+              <div>
+                <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-[var(--sf-hero-kicker)]"><span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[var(--sf-hero-kicker)]" aria-hidden="true"></span>MCP · YOUR AGENT</p>
+                <h2 id="home-mcp-title" className="mt-3 text-[32px] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--sf-hero-title)] md:text-[44px]">
+                  <span className="inline-block whitespace-nowrap">AI 帶路，</span><wbr /><span className="inline-block whitespace-nowrap text-[var(--sf-hero-kicker)]">暢行無阻</span>
+                </h2>
+                <p className="mt-4 max-w-md text-base leading-7 text-[var(--sf-hero-lead)]">不用開瀏覽器，不用寫 SQL。在 Claude 對話裡直接說需求，AI 幫你查顧問智援資料庫。</p>
+                <ul className="mt-7 grid gap-4">
+                  {HOME_MCP_POINTS.map(point => (
+                    <li key={point.title} className="flex gap-3">
+                      <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xs text-on-brand" aria-hidden="true"><i className="fa-solid fa-check"></i></span>
+                      <span>
+                        <span className="block text-[15px] font-bold text-[var(--sf-hero-title)]">{point.title}</span>
+                        <span className="text-sm leading-6 text-[var(--sf-hero-lead)]">{point.text}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <a href="/mcp.html" className="inline-flex min-h-[44px] items-center rounded-full bg-brand-500 px-5 text-sm font-bold text-on-brand hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">看 MCP 串接說明 →</a>
+                  <a href="/mcp.html#mcp-start-title" className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--sf-nav-border)] px-5 text-sm font-bold text-[var(--sf-hero-title)] hover:bg-[var(--sf-chat-user-bg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">怎麼申請</a>
                 </div>
-                <a href="/" onClick={homeLinkClick(openHomeSolution)} className="text-sm font-bold text-brand-700 hover:text-brand-800">搜尋全部方案 →</a>
               </div>
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                {homeFeaturedSolutions.map(item => {
-                  const name = displaySolutionName(item.s);
-                  const checked = isCompareSelected(item);
-                  return (
-                  <article key={item.id} className="relative flex flex-col rounded-2xl border border-slate-200 border-t-[3px] border-t-brand-700 bg-white shadow-sm">
-                    <span className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-lg text-brand-800" aria-hidden="true">
-                      <i className={`fa-solid ${CATEGORY_ICON[item.cat] || DEFAULT_CATEGORY_ICON}`}></i>
-                    </span>
-                    <div className="flex flex-1 flex-col gap-2 p-5">
-                      <div className="flex min-h-[2.75rem] flex-wrap content-center gap-1.5 pr-14 text-[11px] font-bold">
-                        <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-brand-800">{item.p}</span>
-                        {item.ai && <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-emerald-800">AI 方案</span>}
-                        {item.cat && <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-slate-600">{item.cat}</span>}
-                      </div>
-                      <h3 className="text-[17px] font-bold leading-snug text-slate-900">
-                        <a href="/" onClick={event => { event.preventDefault(); setSelectedItem(item); setActivePage("detail"); pushHistoryView("detail"); }} className="hover:text-brand-700">{name}</a>
-                      </h3>
-                      <p className="text-sm text-slate-500">{item.c}</p>
-                      <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-                        <span className="font-mono text-sm font-bold text-brand-700">{formatCurrency(item.pr)}</span>
-                        <button type="button" aria-pressed={checked} onClick={() => toggleCompareItem(item, !checked)}
-                          className={`rounded-full border px-3.5 py-1.5 text-xs font-bold ${checked ? "border-brand-400 bg-brand-50 text-brand-800" : "border-slate-300 bg-white text-slate-700 hover:border-brand-400"}`}>
-                          {checked ? "✓ 已加入比較" : "＋ 加入比較"}
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                  );
-                })}
+              <div className="rounded-3xl border border-[var(--sf-nav-border)] bg-[var(--sf-nav-pill)] p-4 sm:p-6" aria-label="MCP 對話示意">
+                <div className="mb-4 flex items-center justify-between text-xs text-[var(--sf-hero-lead)]">
+                  <span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-brand-500" aria-hidden="true"></span>已連接：顧問智援</span>
+                  <span>示意</span>
+                </div>
+                <div className="grid gap-3 text-sm leading-6">
+                  <p className="max-w-[88%] justify-self-end rounded-2xl rounded-br-md bg-[var(--sf-chat-user-bg)] px-4 py-2.5 text-[var(--sf-hero-title)]">中部有哪些生產物流的 AI 方案？只要狀態正常的。</p>
+                  <p className="flex flex-wrap gap-1.5 justify-self-start font-mono text-xs">
+                    <span className="rounded-md border border-[var(--sf-nav-border)] px-2 py-1 text-[var(--sf-hero-kicker)]">search_solutions</span>
+                    <span className="rounded-md border border-[var(--sf-nav-border)] px-2 py-1 text-[var(--sf-hero-lead)]">地區：中部・類別：生產物流・AI・正常</span>
+                  </p>
+                  <div className="max-w-[92%] justify-self-start rounded-2xl rounded-bl-md bg-white px-4 py-3 text-slate-700">
+                    依地區、類別與 AI 方案篩選後，列出符合的方案，每筆附公司、來源計畫與目前狀態。
+                  </div>
+                  <p className="max-w-[88%] justify-self-end rounded-2xl rounded-br-md bg-[var(--sf-chat-user-bg)] px-4 py-2.5 text-[var(--sf-hero-title)]">各來源現在各有幾筆？</p>
+                  <p className="justify-self-start font-mono text-xs"><span className="rounded-md border border-[var(--sf-nav-border)] px-2 py-1 text-[var(--sf-hero-kicker)]">data_status</span></p>
+                </div>
               </div>
             </div>
           </section>
-          )}
 
-          <div className="mx-auto max-w-5xl px-4 pb-12 sm:px-6">
+          <div className="mx-auto max-w-5xl px-4 pb-12 pt-6 sm:px-6">
             <div className="mt-7 text-center">
               <p className="text-xs font-bold text-slate-400 mb-3">熱門篩選</p>
               <div className="flex flex-wrap justify-center gap-2">
@@ -1885,33 +1896,6 @@
             </section>
           </div>
 
-          {homeFeaturedCases.length === 3 && (
-          <section className="bg-slate-50 px-4 py-12 sm:px-6" aria-labelledby="home-cases-title">
-            <div className="mx-auto max-w-6xl">
-              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold tracking-[0.14em] text-brand-700">CASES</p>
-                  <h2 id="home-cases-title" className="mt-1 text-[22px] font-bold tracking-[-0.01em] text-slate-900 md:text-[28px]">不同產業的輔導案例</h2>
-                  <p className="mt-1 text-sm text-slate-500">每個產業取最新一則公開案例，每天輪播 3 個產業。</p>
-                </div>
-                <a href="/dashboard.html#cases" className="text-sm font-bold text-brand-700 hover:text-brand-800">前往案例知識庫 →</a>
-              </div>
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                {homeFeaturedCases.map(item => (
-                  <a key={item.case_id} href="/dashboard.html#cases" className="flex flex-col gap-2 rounded-2xl border border-slate-200 border-t-[3px] border-t-brand-700 bg-white p-5 shadow-sm hover:border-brand-400">
-                    <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
-                      <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-brand-800">{item.industry_code}</span>
-                      {item.case_type && <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-slate-600">{item.case_type}</span>}
-                    </div>
-                    <h3 className="text-[17px] font-bold leading-snug text-slate-900">{item.case_name}</h3>
-                    <p className="line-clamp-3 text-sm leading-relaxed text-slate-600">{item.pain_points}</p>
-                    <span className="mt-auto pt-2 text-sm font-bold text-brand-700">看完整案例 →</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </section>
-          )}
           <footer id="home-footer" className="bg-[var(--sf-hero-bg)] px-4 text-[var(--sf-hero-lead)] sm:px-6" aria-label="網站資訊">
             <div className="mx-auto max-w-6xl py-10">
               <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
