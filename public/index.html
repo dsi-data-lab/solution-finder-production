@@ -175,12 +175,12 @@
 <body>
   <div id="root" data-sf-nav="deferred"></div>
   <script type="text/babel">
-    const { useState, useMemo, useEffect, useCallback, useRef } = React;
+    const { useState, useMemo, useEffect, useLayoutEffect, useCallback, useRef } = React;
     const { createPortal } = ReactDOM;
 
     // 首頁四欄數字的計數動畫：只改同一個文字節點的 nodeValue，結束時寫回原字串；
     // 若 React 在動畫途中改了內容（值不同），立即停止，不覆寫。
-    const animateCountUp = (textNode, finalText, { duration = 900, raf = requestAnimationFrame, now = () => performance.now() } = {}) => {
+    const animateCountUp = (textNode, finalText, { duration = 1200, raf = requestAnimationFrame, now = () => performance.now() } = {}) => {
       const target = Number(String(finalText).replace(/,/g, ""));
       if (!textNode || !Number.isFinite(target) || target <= 0) return false;
       const start = now();
@@ -670,8 +670,9 @@
       const demoCombo = useMemo(() => loading ? null : HomeDemo.pickDemoCombo(allData, exampleCombos), [allData, exampleCombos, loading]);
       const demoSources = useMemo(() => HomeDemo.summarizeSources(allData), [allData]);
       // 四欄數字：每個欄位在本次頁面載入只跑一次計數動畫；系統設定減少動態效果時不跑。
+      // 用 useLayoutEffect：在瀏覽器畫出最終數字之前先歸零，避免最終數字閃一下再從 0 開始。
       const homeCountedRef = useRef(new Set());
-      useEffect(() => {
+      useLayoutEffect(() => {
         if (activePage !== "home" || loading || error) return;
         if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
         document.querySelectorAll("[data-countup]").forEach(node => {
@@ -1614,7 +1615,7 @@
           { id: "ai", name: "AI", title: "方案與選型", value: homeCount(allData.length), text: `筆可查詢方案・AI 方案 ${homeAiCount} 筆・本月新增 ${homeNewCount} 筆` },
           { id: "gov", name: "GOV", title: "政府資源", value: homeSourceCount, text: "個收錄來源，以政府計畫與平台為主，每筆標示出處與查核狀態。", link: { href: "/sources.html", label: "資料來源說明" } },
           { id: "case", name: "CASE", title: "案例與研究", value: homeCaseCount, text: "則輔導案例，看同業怎麼導入、遇到哪些問題。", link: { href: "/dashboard.html#cases", label: "案例知識庫" } },
-          { id: "mcp", name: "MCP", title: "你的 Agent", value: "唯讀上線", text: "AI 助理可透過 MCP 直接查詢資料庫，不能寫入。" },
+          { id: "mcp", name: "MCP", title: "你的 Agent", value: "唯讀上線", text: "AI 助理可透過 MCP 直接查詢資料庫，不能寫入。", link: { href: "/mcp.html", label: "MCP 串接說明" } },
         ];
         return (
         <div className="min-h-screen bg-white text-slate-900">

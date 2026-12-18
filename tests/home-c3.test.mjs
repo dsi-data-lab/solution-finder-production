@@ -48,12 +48,19 @@ test('count-up leaves non-numeric values untouched and stops if the text is chan
 test('the home pillars opt in to count-up once per page load and respect reduced motion', () => {
   assert.match(html, /<dd id="home-queryable-count" data-countup="ai" className="[^"]*">\{loading \|\| error \? "—" : allData\.length\.toLocaleString\(\)\}<\/dd>/);
   assert.match(html, /<dd data-countup=\{pillar\.id\} className="[^"]*">\{pillar\.value\}<\/dd>/);
-  const effect = html.match(/const homeCountedRef = useRef\(new Set\(\)\);\n      useEffect\(\(\) => \{[\s\S]*?\n      \}\);\n/)?.[0] ?? '';
+  const effect = html.match(/const homeCountedRef = useRef\(new Set\(\)\);\n      useLayoutEffect\(\(\) => \{[\s\S]*?\n      \}\);\n/)?.[0] ?? '';
   assert.ok(effect, 'count-up effect not found');
   assert.match(effect, /activePage !== "home" \|\| loading \|\| error/);
   assert.match(effect, /window\.matchMedia\?\.\("\(prefers-reduced-motion: reduce\)"\)\.matches\) return;/);
   assert.match(effect, /homeCountedRef\.current\.has\(id\)/);
   assert.match(effect, /text\.nodeType !== 3/);
+});
+
+test('count-up resets to zero before the browser paints and runs long enough to be seen', () => {
+  assert.match(html, /const \{ useState, useMemo, useEffect, useLayoutEffect, useCallback, useRef \} = React;/);
+  assert.match(html, /const homeCountedRef = useRef\(new Set\(\)\);\n      useLayoutEffect\(\(\) => \{/);
+  assert.doesNotMatch(html, /const homeCountedRef = useRef\(new Set\(\)\);\n      useEffect\(/);
+  assert.match(helperSource, /\{ duration = 1200, raf = requestAnimationFrame/);
 });
 
 test('a home source card opens the result list filtered to that source only', () => {
