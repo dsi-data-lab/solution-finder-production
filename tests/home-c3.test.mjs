@@ -46,7 +46,7 @@ test('count-up leaves non-numeric values untouched and stops if the text is chan
 });
 
 test('the home pillars opt in to count-up once per page load and respect reduced motion', () => {
-  assert.match(html, /<dd id="home-queryable-count" data-countup="ai" className="[^"]*">\{loading \|\| error \? "—" : allData\.length\.toLocaleString\(\)\}<\/dd>/);
+  assert.match(html, /<dd id="home-queryable-count" data-countup="ai" className="[^"]*">\{homeStats \? homeStats\.solution_total\.toLocaleString\(\) : \(loading \|\| error \? "—" : allData\.length\.toLocaleString\(\)\)\}<\/dd>/);
   assert.match(html, /<dd data-countup=\{pillar\.id\} className="[^"]*">\{pillar\.value\}<\/dd>/);
   const effect = html.match(/const homeCountedRef = useRef\(new Set\(\)\);\n      useLayoutEffect\(\(\) => \{[\s\S]*?\n      \}\);\n/)?.[0] ?? '';
   assert.ok(effect, 'count-up effect not found');

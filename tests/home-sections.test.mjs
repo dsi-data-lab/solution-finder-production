@@ -57,16 +57,17 @@ test('pillars show AI, GOV, CASE and MCP and keep the queryable count expression
   assert.deepEqual([...pillars.matchAll(/name: "(\w+)"/g)].map(([, name]) => name), ['AI', 'GOV', 'CASE', 'MCP']);
   assert.match(pillars, /href: "\/sources\.html"/);
   assert.match(pillars, /href: "\/dashboard\.html#cases"/);
-  assert.match(renderHome, /<dd id="home-queryable-count"[^>]*>\{loading \|\| error \? "—" : allData\.length\.toLocaleString\(\)\}<\/dd>/);
+  assert.match(renderHome, /<dd id="home-queryable-count"[^>]*>\{homeStats \? homeStats\.solution_total\.toLocaleString\(\) : \(loading \|\| error \? "—" : allData\.length\.toLocaleString\(\)\)\}<\/dd>/);
   assert.doesNotMatch(renderHome, /aria-label="資料庫規模"/);
   assert.match(renderHome, /className="block text-\[28px\][^"]*">\{pillar\.name\}<span className="text-brand-400">\+<\/span>/);
   assert.match(renderHome, /border-t-2 border-brand-700/);
 });
 
-test('home numbers come from loaded data or /api/stats, never fixed literals', () => {
-  assert.match(renderHome, /const homeAiCount = homeCount\(allData\.filter\(item => item\.ai\)\.length\);/);
-  assert.match(renderHome, /const homeSourceCount = homeCount\(new Set\(allData\.map\(item => item\.p\)\.filter\(Boolean\)\)\.size\);/);
-  assert.match(renderHome, /const homeCaseCount = databaseStats\?\.caseTotal\?\.toLocaleString\(\) \?\? "—";/);
+test('home numbers come from stats.json, loaded data or /api/stats, never fixed literals', () => {
+  // stats.json (homeStats) first; the original loaded-data and /api/stats expressions remain the fallback.
+  assert.match(renderHome, /const homeAiCount = homeStats \? homeStats\.ai_solution_total\.toLocaleString\(\) : homeCount\(allData\.filter\(item => item\.ai\)\.length\);/);
+  assert.match(renderHome, /const homeSourceCount = homeStats \? homeStats\.source_total\.toLocaleString\(\) : homeCount\(new Set\(allData\.map\(item => item\.p\)\.filter\(Boolean\)\)\.size\);/);
+  assert.match(renderHome, /const homeCaseCount = homeStats \? homeStats\.case_total\.toLocaleString\(\) : \(databaseStats\?\.caseTotal\?\.toLocaleString\(\) \?\? "—"\);/);
   assert.match(html, /const caseTotal = data\?\.caseTotal == null \? null : Number\(data\.caseTotal\);/);
   assert.match(html, /caseTotal: Number\.isFinite\(caseTotal\) \? caseTotal : null \}\);/);
   const entriesAndPillars = (renderHome.match(/const homeEntries = \[[\s\S]*?const homePillars = \[[\s\S]*?\n        \];/)?.[0] ?? '');
