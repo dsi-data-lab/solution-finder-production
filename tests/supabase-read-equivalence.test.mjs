@@ -20,6 +20,10 @@ for (const api of apis) {
   current[api] = (await import(new URL(`../api/${api}.js`, import.meta.url))).default;
 }
 
+function project(row, columns) {
+  return Object.fromEntries(columns.split(',').map(key => [key, row[key] ?? null]));
+}
+
 async function invoke(handler, options = {}) {
   const env = {
     SUPABASE_URL: 'https://synthetic-supabase.invalid', SUPABASE_ANON_KEY: 'synthetic-anon',
@@ -95,7 +99,17 @@ async function invoke(handler, options = {}) {
       }
       const select = url.searchParams.get('select');
       if (select && select !== '*') {
-        rows = rows.map(row => Object.fromEntries(select.split(',').map(key => [key, row[key] ?? null])));
+        // PR #8: project the two sides of the left join separately, including missing links.
+        const embed = table === 'solutions' && select.match(/^([^()]+),companies\(([^()]+)\)$/);
+        if (embed) {
+          const [, solutionColumns, companyColumns] = embed;
+          rows = rows.map(row => {
+            const company = row.company_id && fixture.companies.find(co => co.company_id === row.company_id);
+            return { ...project(row, solutionColumns), companies: company ? project(company, companyColumns) : null };
+          });
+        } else {
+          rows = rows.map(row => project(row, select));
+        }
       }
       return { ok: true, status: 200, json: async () => rows };
     };
@@ -115,6 +129,29 @@ async function invoke(handler, options = {}) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;
     }
   }
+}
+
+// PR #8: adjust only the baseline requests and their corresponding standalone company logs.
+function withCompanyEmbed(api, before) {
+  const columns = api === 'solutions'
+    ? 'company_id,company_name,region,is_startup,city,tech_tags,industry_vertical,logo_url,it_code_rank,tax_primary_name'
+    : 'company_id,company_name,region,city,company_status,created_at';
+  const requests = before.requests.flatMap(request => {
+    const url = new URL(request.url);
+    if (url.pathname === '/rest/v1/companies') return [];
+    const select = url.searchParams.get('select');
+    if (url.pathname !== '/rest/v1/solutions' || select === 'solution_id,data_source') return [request];
+    url.searchParams.set('select', `${select},companies(${columns})`);
+    return [{ ...request, url: url.href }];
+  });
+  const removedFetch = api === 'solutions'
+    ? '[Supabase] fetched table=companies count=4'
+    : '[Supabase] stats fetched table=companies count=3';
+  const removedError = api === 'solutions'
+    ? '[Supabase Error] status=500 table=companies time=2026-10-13T04:00:00.000Z message=Synthetic upstream failure'
+    : '[Supabase Error] status=500 endpoint=/api/synthetic-test table=companies time=2026-10-13T04:00:00.000Z message=Synthetic upstream failure';
+  const logs = before.logs.filter(log => log !== removedFetch && log !== removedError);
+  return { ...before, requests, logs };
 }
 
 // Validate the added status query without weakening any historical API assertions.
@@ -222,14 +259,23 @@ function assertExactLogInterleaving(actual, historical, added) {
 }
 
 async function parity(api, options = {}, candidateOptions = options) {
-  const before = await invoke(originals[api], options);
+  const original = await invoke(originals[api], options);
+  const before = api === 'solutions' || api === 'stats' ? withCompanyEmbed(api, original) : original;
   const after = await invoke(current[api], candidateOptions);
   if (api === 'solutions') {
     assertSolutionsParity(before, after, candidateOptions);
     return after;
   }
-  assert.deepEqual(after.res, before.res);
-  assert.equal(JSON.stringify(after.res.body), JSON.stringify(before.res.body), 'JSON field/order parity');
+  let expected = before.res;
+  if (api === 'stats' && before.res.statusCode === 200) {
+    // The no-ID company is unlinked. Paged fixtures repeat S01, so only Alpha remains.
+    const providers = options.pageSizeFixture
+      ? { companyTotal: 1, byRegion: { 北部: 1 }, byCity: { 台北市: 1 } }
+      : { companyTotal: 2 };
+    expected = { ...before.res, body: { ...before.res.body, ...providers } };
+  }
+  assert.deepEqual(after.res, expected);
+  assert.equal(JSON.stringify(after.res.body), JSON.stringify(expected.body), 'JSON field/order parity');
   assert.deepEqual(after.requests, before.requests, 'Query/select/filter/order/pagination/header parity');
   assert.deepEqual(after.logs, before.logs, 'Existing log message parity');
   return after;
@@ -252,7 +298,7 @@ for (const api of apis) {
       assert.equal(res.body.some(row => Object.hasOwn(row, 'source_doc')), false);
     } else {
       assert.equal(res.body.total, 5);
-      assert.equal(res.body.companyTotal, 3);
+      assert.equal(res.body.companyTotal, 2);
       assert.equal(res.body.maintenance.totals.solutions, 3);
     }
   });

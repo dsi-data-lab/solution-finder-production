@@ -524,6 +524,24 @@ test('restricted sources match main 2675eb5 exactly after only explicitly permit
       expected = expected.replace("import { requireAuth } from '../_lib/auth.js';", "import { requireAuth } from '../_lib/auth.js';\nimport { recordUsage } from '../_lib/usage.js';")
         .replace('    if (!response.ok) {', `    await recordUsage(req, auth, '${name === 'claude' ? 'ai_search' : 'ai_ask'}', { endpoint: '${name}', ok: response.ok, status: response.status });\n    if (!response.ok) {`);
     }
+    // PR #8 (2026-12-21) intentionally replaced the separate companies fetch with a solutions→companies embed.
+    if (path === 'api/solutions.js') {
+      expected = expected
+        .replace('      coRows,\n', '')
+        .replace(
+          "        'monthly_price,monthly_price_tier,subscription_months,features_list,pricing_model',",
+          `        'monthly_price,monthly_price_tier,subscription_months,features_list,pricing_model,' +
+        'companies(company_id,company_name,region,is_startup,city,tech_tags,industry_vertical,logo_url,it_code_rank,tax_primary_name)',`)
+        .replace(`      fetchAllSupabasePaged(
+        supabaseUrl, supabaseAnonKey, 'companies',
+        'company_id,company_name,region,is_startup,city,tech_tags,industry_vertical,logo_url,it_code_rank,tax_primary_name',
+        'company_id.asc'
+      ),
+`, '')
+        .replace('    coRows.forEach(row => {', `    // 公司資料改由 solutions 的 embed 帶出（solutions left join companies），不再單獨抓整張 companies
+    const coRows = solRows.map(row => row.companies).filter(Boolean);
+    coRows.forEach(row => {`);
+    }
     assert.equal(readFileSync(new URL(path, root), 'utf8').replace(/\r\n/g, '\n'), expected.replace(/\r\n/g, '\n'), path);
   }
   const configBefore = JSON.parse(readBaseline('2675eb5', 'vercel.json', 'utf8'));
