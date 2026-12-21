@@ -129,27 +129,16 @@ export default async function handler(req, res) {
       // Exclude every confirmed retired status beginning with 「已下架」; retain NULL and unverified 「疑似已下架」 statuses.
       or: '(record_status.is.null,record_status.not.like.已下架*)',
     };
-    const activeCompaniesFilter = {
-      // Supabase companies uses its own enum, distinct from Solutions.record_status.
-      company_status: 'neq.暫停營業',
-    };
 
-    const [solutionRecords, companyRecords, caseRecords] = await Promise.all([
+    const [solutionRecords, caseRecords] = await Promise.all([
       fetchAllSupabasePaged(
         supabaseUrl,
         supabaseAnonKey,
         'solutions',
-        'solution_id,company_id,solution_name,has_ai,industry_category,program_type,data_source,price,price_tier,created_at',
+        'solution_id,company_id,solution_name,has_ai,industry_category,program_type,data_source,price,price_tier,created_at,' +
+        'companies(company_id,company_name,region,city,company_status,created_at)',
         'solution_id.asc',
         activeSolutionsFilter
-      ),
-      fetchAllSupabasePaged(
-        supabaseUrl,
-        supabaseAnonKey,
-        'companies',
-        'company_id,company_name,region,is_startup,city,company_status,created_at',
-        'company_id.asc',
-        activeCompaniesFilter
       ),
       fetchAllSupabasePaged(
         supabaseUrl,
@@ -164,7 +153,14 @@ export default async function handler(req, res) {
       ? await fetchMaintenance(supabaseUrl, supabaseAnonKey, 7)
       : null;
 
-    const companies = companyRecords;
+    // 母體：前台方案所屬的公司（去重），排除暫停營業。原本抓整張 companies，稅籍匯入後會灌入 3.6 萬家無方案公司
+    const companyMap = new Map();
+    solutionRecords.forEach(rec => {
+      const co = rec.companies;
+      if (!co || !co.company_id || co.company_status === '暫停營業') return;
+      companyMap.set(String(co.company_id).trim(), co);
+    });
+    const companies = Array.from(companyMap.values());
     const solutions = solutionRecords;
     const cases = caseRecords;
 

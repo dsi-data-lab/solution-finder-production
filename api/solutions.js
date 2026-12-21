@@ -98,7 +98,6 @@ export default async function handler(req, res) {
     };
     const [
       solRows,
-      coRows,
       dataSourceBySolutionId,
       recordStatusBySolutionId,
       govRegistrationRows,
@@ -113,14 +112,10 @@ export default async function handler(req, res) {
         'solution_id,airtable_rec_id,company_id,solution_name,description,description_short,' +
         'slogan,has_ai,program_type,industry_category,price,price_tier,service_region,' +
         'target_industry,target_scale,has_award,has_certification,website_url,score_overall,' +
-        'monthly_price,monthly_price_tier,subscription_months,features_list,pricing_model',
+        'monthly_price,monthly_price_tier,subscription_months,features_list,pricing_model,' +
+        'companies(company_id,company_name,region,is_startup,city,tech_tags,industry_vertical,logo_url,it_code_rank,tax_primary_name)',
         'solution_id.asc',
         solutionFilters
-      ),
-      fetchAllSupabasePaged(
-        supabaseUrl, supabaseAnonKey, 'companies',
-        'company_id,company_name,region,is_startup,city,tech_tags,industry_vertical,logo_url,it_code_rank,tax_primary_name',
-        'company_id.asc'
       ),
       // Schema-sensitive field: a missing column must not fail the complete API response.
       fetchOptionalSupabaseColumn(
@@ -227,6 +222,8 @@ export default async function handler(req, res) {
     });
 
     const companyByCid = {};
+    // 公司資料改由 solutions 的 embed 帶出（solutions left join companies），不再單獨抓整張 companies
+    const coRows = solRows.map(row => row.companies).filter(Boolean);
     coRows.forEach(row => {
       const cid = normalizeCid(row.company_id);
       const coData = {
