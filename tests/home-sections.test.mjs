@@ -7,7 +7,7 @@ const readPublic = file => readFileSync(new URL('../public/' + file, import.meta
 const html = readPublic('index.html');
 const renderHome = html.match(/const renderHome = \(\) => \{[\s\S]*?\n      const renderThemeDetail/)?.[0] ?? '';
 
-test('home sections appear in order: hero, entry cards, story, demo, pillars, MCP, filters, footer', () => {
+test('home sections appear in order: hero, entry cards, story, demo, pillars, MCP, themes, footer', () => {
   assert.ok(renderHome, 'renderHome block not found');
   const order = [
     'aria-labelledby="home-title"',
@@ -16,7 +16,6 @@ test('home sections appear in order: hero, entry cards, story, demo, pillars, MC
     'aria-labelledby="home-demo-title"',
     'aria-labelledby="home-pillars-title"',
     'aria-labelledby="home-mcp-title"',
-    '熱門篩選',
     '依主題區瀏覽',
     'id="home-footer"',
   ].map(marker => renderHome.indexOf(marker));

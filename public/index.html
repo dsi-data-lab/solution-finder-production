@@ -1634,6 +1634,19 @@
                         {loading ? "資料載入中..." : isSearching ? "解析中..." : "AI 搜尋"}
                       </button>
                     </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="熱門篩選">
+                      <span className="text-xs font-bold text-slate-400">熱門：</span>
+                      {HOME_POPULAR_FILTERS.map(filter => (
+                        <button
+                          key={filter.id}
+                          type="button"
+                          onClick={() => handlePopularFilter(filter.id)}
+                          className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${filter.className}`}
+                        >
+                          {filter.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                   <div id="home-panel-company" role="tabpanel" aria-labelledby="home-tab-company" aria-hidden={homeTab !== "company"}
                     className="col-start-1 row-start-1 min-w-0" style={{ visibility: homeTab === "company" ? "visible" : "hidden" }}>
@@ -1849,23 +1862,8 @@
             </div>
           </section>
 
-          <div className="mx-auto max-w-5xl px-4 pb-12 pt-6 sm:px-6">
-            <div className="mt-7 text-center">
-              <p className="text-xs font-bold text-slate-400 mb-3">熱門篩選</p>
-              <div className="flex flex-wrap justify-center gap-2">
-                {HOME_POPULAR_FILTERS.map(filter => (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    onClick={() => handlePopularFilter(filter.id)}
-                    className={`rounded-full border px-4 py-2 text-xs font-bold transition-colors ${filter.className}`}
-                  >
-                    {filter.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <section className="mt-10 text-left">
+          <div className="mx-auto max-w-5xl px-4 pb-12 pt-12 sm:px-6">
+            <section className="text-left">
               <div className="flex items-end justify-between gap-4 mb-4">
                 <div>
                   <p className="text-xs font-bold text-slate-400 mb-1">主題區導覽</p>
