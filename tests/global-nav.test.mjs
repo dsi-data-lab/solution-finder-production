@@ -6,7 +6,7 @@ const links = [
   ['/', '首頁搜尋'],
   ['/sources.html', '資料來源'],
   ['/dashboard.html', '知識庫'],
-  ['/manufacturing.html', 'AI 方案分析'],
+  ['/manufacturing.html', 'AI 評估'],
 ];
 const barLinks = [
   ['/', '找方案'],
@@ -15,12 +15,12 @@ const barLinks = [
   ['/sources.html', '資料來源'],
 ];
 const titles = {
-  index: '顧問智援｜資服產業資料庫',
-  sources: '資料來源說明｜顧問智援',
-  dashboard: '知識庫｜顧問智援',
-  manufacturing: 'AI 方案分析｜顧問智援',
-  compare: '方案比較｜顧問智援',
-  'strategy-guide': '產業策略｜顧問智援',
+  index: 'ConsulGent｜資服產業資料庫',
+  sources: '資料來源說明｜ConsulGent',
+  dashboard: '知識庫｜ConsulGent',
+  manufacturing: 'AI 評估｜ConsulGent',
+  compare: '方案比較｜ConsulGent',
+  'strategy-guide': '產業策略｜ConsulGent',
 };
 const pages = [
   ['index', false],
@@ -78,7 +78,7 @@ for (const [page, isDestination] of pages) {
       assert.equal(attrs.includes('aria-current="page"'), isCurrent);
     }
     const actions = nav.slice(nav.indexOf('global-nav-actions'));
-    const cta = actions.match(/<a (?:class|className)="global-nav-cta" href="\/manufacturing\.html"([^>]*)>開始 AI 分析<\/a>/);
+    const cta = actions.match(/<a (?:class|className)="global-nav-cta" href="\/manufacturing\.html"([^>]*)>AI 評估<\/a>/);
     assert.ok(cta, 'main action links to the AI analysis page');
     assert.ok(actions.indexOf(cta[0]) < actions.indexOf('global-nav-more'), 'main action comes before the menu');
     assert.equal(cta[1].includes('aria-current="page"'), page === 'manufacturing');
@@ -100,7 +100,7 @@ test('homepage opens the company tab from ?tab=company and switches tabs in plac
 
 test('knowledge base heading and sources title use the new name without emoji', () => {
   const dashboard = readFileSync(new URL('../public/dashboard.html', import.meta.url), 'utf8');
-  assert.match(dashboard, /<h1>顧問智援｜知識庫<\/h1>/);
+  assert.match(dashboard, /<h1>ConsulGent｜知識庫<\/h1>/);
   assert.doesNotMatch(dashboard, /資服產業資料庫｜知識庫/);
   const sources = readFileSync(new URL('../public/sources.html', import.meta.url), 'utf8');
   assert.doesNotMatch(sources.match(/<title>([^<]*)<\/title>/)[1], /\p{Extended_Pictographic}/u);

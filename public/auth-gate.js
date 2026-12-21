@@ -30,7 +30,7 @@
       <div class="sf-auth-card" role="dialog" aria-modal="true" aria-labelledby="sf-auth-title">
         ${completed ? '<h1 id="sf-auth-title">內部系統登入</h1><p>申請已送出。請通知系統管理者核准，核准後即可使用此 email 與密碼登入。</p>' : `<form novalidate>
           <h1 id="sf-auth-title">${voluntary ? '變更密碼' : '內部系統登入'}</h1>
-          <p>${signingUp ? '請填寫姓名、院內 email（@iii.org.tw 或 @isd4.biz）並自行設定密碼。送出後需由系統管理者核准，核准前無法登入。' : voluntary ? '至少 8 個字元，僅限英文、數字與符號；請勿使用常見密碼' : changing ? '首次登入請先變更密碼。至少 8 個字元，僅限英文、數字與符號；請勿使用常見密碼' : shared ? '請輸入共用密碼以使用 Solution Finder。' : '請使用院內 email 與密碼登入。'}</p>
+          <p>${signingUp ? '請填寫姓名、院內 email（@iii.org.tw 或 @isd4.biz）並自行設定密碼。送出後需由系統管理者核准，核准前無法登入。' : voluntary ? '至少 8 個字元，僅限英文、數字與符號；請勿使用常見密碼' : changing ? '首次登入請先變更密碼。至少 8 個字元，僅限英文、數字與符號；請勿使用常見密碼' : shared ? '請輸入共用密碼以使用 ConsulGent。' : '請使用院內 email 與密碼登入。'}</p>
           ${signingUp ? '<label for="sf-auth-name">姓名</label><input id="sf-auth-name" name="name" type="text" autocomplete="name" required>' : ''}
           ${!changing && !shared ? '<label for="sf-auth-email">院內 email</label><input id="sf-auth-email" name="email" type="email" autocomplete="username" required>' : ''}
           <label for="sf-auth-password">${changing ? '目前密碼' : shared ? '共用密碼' : '密碼'}</label>
