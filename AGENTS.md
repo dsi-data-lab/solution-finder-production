@@ -1,4 +1,4 @@
-# Solution Finder — Codex 工作說明書
+# ConsulGent（原 Solution Finder）— Codex 工作說明書
 
 ## 專案概述
 台灣資服業者方案查詢系統，iii 內部使用。

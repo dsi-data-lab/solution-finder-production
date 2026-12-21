@@ -8,7 +8,7 @@ const sources = readPublic('sources.html');
 const navOf = html => html.match(/<nav id="global-nav">[\s\S]*?<\/nav>/)?.[0] ?? '';
 
 test('the MCP page shares the site navigation, sign-in gate and title format', () => {
-  assert.match(mcp, /<title>MCP 串接｜顧問智援<\/title>/);
+  assert.match(mcp, /<title>MCP 串接｜ConsulGent<\/title>/);
   assert.ok(navOf(mcp), 'navigation not found');
   assert.equal(navOf(mcp), navOf(sources).replace(/ aria-current="page"/g, ''));
   assert.doesNotMatch(navOf(mcp), /aria-current/);
@@ -23,7 +23,7 @@ test('the MCP page lists the read-only tools and keeps connection details off th
   for (const tool of ['search_solutions', 'count_solutions', 'get_solution', 'get_solutions', 'search_companies', 'data_status', 'describe_data', 'whoami']) {
     assert.ok(main.includes('<code>' + tool + '</code>'), tool);
   }
-  assert.match(main, /連接器「顧問智援」/);
+  assert.match(main, /連接器「ConsulGent」/);
   assert.doesNotMatch(main, /SF資料庫/);
   assert.match(main, /連線網址與帳號只在核准後個別提供，不公開在本頁。/);
   assert.doesNotMatch(main, /https?:\/\//);

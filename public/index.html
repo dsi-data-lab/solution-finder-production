@@ -6,7 +6,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>顧問智援｜資服產業資料庫</title>
+  <title>ConsulGent｜資服產業資料庫</title>
   <script src="/auth-gate.js"></script>
   <script src="/solution-name.js"></script>
   <script src="/status-help.js"></script>
@@ -589,7 +589,7 @@
           <div className="global-nav-brand" onClick={onHome}>
             <div className="global-nav-logo"><img src="/brand/logo-mark.svg" alt="" width="36" height="36" /></div>
             <div>
-              <div className="global-nav-title">顧問智援</div>
+              <div className="global-nav-title">ConsulGent</div>
               <div className="global-nav-kicker">CONSULTANT + AGENT · 資服產業資料庫</div>
             </div>
           </div>
@@ -600,7 +600,7 @@
             <a className="global-nav-bar-link" href="/sources.html">資料來源</a>
           </div>
           <div className="global-nav-actions">
-            <a className="global-nav-cta" href="/manufacturing.html">開始 AI 分析</a>
+            <a className="global-nav-cta" href="/manufacturing.html">AI 評估</a>
             <div className="global-nav-more" ref={menuRoot}>
               <button type="button" className="global-nav-toggle" ref={toggle} aria-label="選單"
                 aria-expanded={open} aria-controls="global-nav-menu" onClick={() => setOpen(value => !value)}>
@@ -613,7 +613,7 @@
                 <a className="global-nav-link" href="/">首頁搜尋</a>
                 <a className="global-nav-link" href="/sources.html">資料來源</a>
                 <a className="global-nav-link" href="/dashboard.html">知識庫</a>
-                <a className="global-nav-link" href="/manufacturing.html">AI 方案分析</a>
+                <a className="global-nav-link" href="/manufacturing.html">AI 評估</a>
                 <div className="global-nav-account-actions" data-sf-account-actions></div>
               </div>
             </div>
@@ -1597,7 +1597,7 @@
         <div className="min-h-screen bg-white text-slate-900">
           <section className="bg-[var(--sf-hero-bg)] px-4 py-7 sm:px-6 md:py-14" aria-labelledby="home-title">
             <div className="mx-auto max-w-6xl">
-              <p className="mb-3 inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-[var(--sf-hero-kicker)]"><span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[var(--sf-hero-kicker)]" aria-hidden="true"></span>CONSULTANT + AGENT・顧問智援</p>
+              <p className="mb-3 inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-[var(--sf-hero-kicker)]"><span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[var(--sf-hero-kicker)]" aria-hidden="true"></span>CONSULTANT + AGENT・ConsulGent</p>
               <h1 id="home-title" className="max-w-4xl text-balance text-[32px] font-bold leading-[1.16] tracking-[-0.02em] text-[var(--sf-hero-title)] md:text-[54px]">
                 <span className="inline-block whitespace-nowrap">政府計畫收錄</span><wbr /><span className="inline-block whitespace-nowrap">數位轉型方案與廠商，</span><wbr /><span className="inline-block whitespace-nowrap">一處查齊</span>
               </h1>
@@ -1677,7 +1677,7 @@
           <section className="bg-white px-4 pt-12 sm:px-6 md:pt-20" aria-labelledby="home-story-title">
             <div className="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2 md:gap-12">
               <figure className="relative m-0 overflow-hidden rounded-3xl bg-[var(--sf-hero-bg)]">
-                <img src="/home/consultant-scene.svg" alt="顧問與企業主一起查看查詢結果的情境（示意圖）" width="1600" height="1200" loading="lazy" decoding="async"
+                <img src="/home/consultant-scene.webp" alt="顧問與企業主一起查看查詢結果的情境（示意圖）" width="1600" height="1200" loading="lazy" decoding="async"
                   className="block aspect-[4/3] h-auto w-full object-cover" />
                 <figcaption className="absolute bottom-3 right-3 rounded bg-white/85 px-1.5 py-0.5 text-[10px] text-slate-500">示意圖</figcaption>
               </figure>
@@ -1811,7 +1811,7 @@
                 <h2 id="home-mcp-title" className="mt-3 text-[32px] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--sf-hero-title)] md:text-[44px]">
                   <span className="inline-block whitespace-nowrap">AI 帶路，</span><wbr /><span className="inline-block whitespace-nowrap text-[var(--sf-hero-kicker)]">暢行無阻</span>
                 </h2>
-                <p className="mt-4 max-w-md text-base leading-7 text-[var(--sf-hero-lead)]">不用開瀏覽器，不用寫 SQL。在 Claude 對話裡直接說需求，AI 幫你查顧問智援資料庫。</p>
+                <p className="mt-4 max-w-md text-base leading-7 text-[var(--sf-hero-lead)]">不用開瀏覽器，不用寫 SQL。在 Claude 對話裡直接說需求，AI 幫你查 ConsulGent 資料庫。</p>
                 <ul className="mt-7 grid gap-4">
                   {HOME_MCP_POINTS.map(point => (
                     <li key={point.title} className="flex gap-3">
@@ -1830,7 +1830,7 @@
               </div>
               <div className="rounded-3xl border border-[var(--sf-nav-border)] bg-[var(--sf-nav-pill)] p-4 sm:p-6" aria-label="MCP 對話示意">
                 <div className="mb-4 flex items-center justify-between text-xs text-[var(--sf-hero-lead)]">
-                  <span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-brand-500" aria-hidden="true"></span>已連接：顧問智援</span>
+                  <span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-brand-500" aria-hidden="true"></span>已連接：ConsulGent</span>
                   <span>示意</span>
                 </div>
                 <div className="grid gap-3 text-sm leading-6">
@@ -1903,7 +1903,7 @@
                   <div className="flex items-center gap-3">
                     <img src="/brand/logo-mark.svg" alt="" width="32" height="32" />
                     <div>
-                      <p className="font-bold text-[var(--sf-hero-title)]">顧問智援</p>
+                      <p className="font-bold text-[var(--sf-hero-title)]">ConsulGent</p>
                       <p className="text-[11px] tracking-[0.08em]">CONSULTANT + AGENT · 資服產業資料庫</p>
                     </div>
                   </div>
@@ -1914,7 +1914,7 @@
                   <ul className="mt-3 space-y-2 text-sm">
                     <li><a className="hover:text-[var(--sf-hero-title)] hover:underline" href="/" onClick={homeLinkClick(openHomeSolution)}>找方案</a></li>
                     <li><a className="hover:text-[var(--sf-hero-title)] hover:underline" href="/?tab=company" onClick={homeLinkClick(openHomeCompany)}>找公司</a></li>
-                    <li><a className="hover:text-[var(--sf-hero-title)] hover:underline" href="/manufacturing.html">AI 方案分析</a></li>
+                    <li><a className="hover:text-[var(--sf-hero-title)] hover:underline" href="/manufacturing.html">AI 評估</a></li>
                     <li><a className="hover:text-[var(--sf-hero-title)] hover:underline" href="/dashboard.html">知識庫</a></li>
                   </ul>
                 </nav>
@@ -1935,7 +1935,7 @@
                 </div>
               </div>
               <div className="mt-10 flex flex-col gap-2 border-t border-[var(--sf-nav-border)] pt-6 text-xs sm:flex-row sm:justify-between">
-                <p>© 2026 顧問智援・資服產業資料庫</p>
+                <p>© 2026 ConsulGent・資服產業資料庫</p>
                 <p>多源彙整・來源可溯・定期查核</p>
               </div>
             </div>
