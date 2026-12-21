@@ -355,6 +355,55 @@ test('P2.1 protected sources byte-match d9f1529 and config adds exactly one sign
     let baseline = readBaseline('d9f1529', path).toString('utf8');
     // PR #329 (866aecc) intentionally updated only the ask.js model id.
     if (path === 'api/ask.js') baseline = baseline.replace("model: 'claude-sonnet-4-5',", "model: 'claude-sonnet-5-5',");
+    // PR #8 (2026-12-21) intentionally replaced the separate companies fetch with a solutions→companies embed.
+    if (path === 'api/solutions.js') {
+      baseline = baseline
+        .replace('      coRows,\n', '')
+        .replace(
+          "        'monthly_price,monthly_price_tier,subscription_months,features_list,pricing_model',",
+          `        'monthly_price,monthly_price_tier,subscription_months,features_list,pricing_model,' +
+        'companies(company_id,company_name,region,is_startup,city,tech_tags,industry_vertical,logo_url,it_code_rank,tax_primary_name)',`)
+        .replace(`      fetchAllSupabasePaged(
+        supabaseUrl, supabaseAnonKey, 'companies',
+        'company_id,company_name,region,is_startup,city,tech_tags,industry_vertical,logo_url,it_code_rank,tax_primary_name',
+        'company_id.asc'
+      ),
+`, '')
+        .replace('    coRows.forEach(row => {', `    // 公司資料改由 solutions 的 embed 帶出（solutions left join companies），不再單獨抓整張 companies
+    const coRows = solRows.map(row => row.companies).filter(Boolean);
+    coRows.forEach(row => {`);
+    }
+    if (path === 'api/stats.js') {
+      baseline = baseline
+        .replace(`    const activeCompaniesFilter = {
+      // Supabase companies uses its own enum, distinct from Solutions.record_status.
+      company_status: 'neq.暫停營業',
+    };
+`, '')
+        .replace('    const [solutionRecords, companyRecords, caseRecords] = await Promise.all([',
+          '    const [solutionRecords, caseRecords] = await Promise.all([')
+        .replace(
+          "        'solution_id,company_id,solution_name,has_ai,industry_category,program_type,data_source,price,price_tier,created_at',",
+          `        'solution_id,company_id,solution_name,has_ai,industry_category,program_type,data_source,price,price_tier,created_at,' +
+        'companies(company_id,company_name,region,city,company_status,created_at)',`)
+        .replace(`      fetchAllSupabasePaged(
+        supabaseUrl,
+        supabaseAnonKey,
+        'companies',
+        'company_id,company_name,region,is_startup,city,company_status,created_at',
+        'company_id.asc',
+        activeCompaniesFilter
+      ),
+`, '')
+        .replace('    const companies = companyRecords;', `    // 母體：前台方案所屬的公司（去重），排除暫停營業。原本抓整張 companies，稅籍匯入後會灌入 3.6 萬家無方案公司
+    const companyMap = new Map();
+    solutionRecords.forEach(rec => {
+      const co = rec.companies;
+      if (!co || !co.company_id || co.company_status === '暫停營業') return;
+      companyMap.set(String(co.company_id).trim(), co);
+    });
+    const companies = Array.from(companyMap.values());`);
+    }
     const actual = readFileSync(new URL(path, root)).toString('utf8').replace(/\r\n/g, '\n');
     assert.equal(actual, baseline);
   }

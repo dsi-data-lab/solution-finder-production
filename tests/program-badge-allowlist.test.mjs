@@ -42,11 +42,18 @@ async function loadSolutions(programs, { source = 'supabase' } = {}) {
       if (table === 'solutions') {
         // Model PostgREST filtering and assert the existing query remains unchanged.
         assert.equal(url.searchParams.get('or'), activeFilter);
-        data = url.searchParams.get('select') === 'solution_id,data_source'
-          ? activeRows.map(row => ({ solution_id: row.solution_id, data_source: 'Synthetic data source' }))
-          : activeRows;
-      } else if (table === 'companies') {
-        data = [{ company_id: '12345678', company_name: 'Synthetic company' }];
+        const select = url.searchParams.get('select');
+        if (select === 'solution_id,data_source') {
+          data = activeRows.map(row => ({ solution_id: row.solution_id, data_source: 'Synthetic data source' }));
+        } else if (select === 'solution_id,record_status') {
+          data = activeRows;
+        } else {
+          assert.match(select, /,companies\(/);
+          data = activeRows.map(row => ({
+            ...row,
+            companies: row.company_id ? { company_id: row.company_id, company_name: 'Synthetic company' } : null,
+          }));
+        }
       } else {
         assert.ok(['gov_registrations', 'company_cdm_categories', 'cases', 'awards', 'solution_images'].includes(table));
       }
@@ -61,13 +68,14 @@ async function loadSolutions(programs, { source = 'supabase' } = {}) {
     };
     await handler(req, res);
     assert.equal(res.statusCode, 200);
-    // 既有 7 個請求，加上各一次狀態與圖片選用查詢。
+    assert.equal(requests.some(r => r.url.pathname === '/rest/v1/companies'), false);
+    // 公司資料隨方案帶出，剩 6 個請求，加上各一次狀態與圖片選用查詢。
     const statusRequests = requests.filter(r => r.url.pathname.endsWith('/solutions')
       && r.url.searchParams.get('select') === 'solution_id,record_status');
     assert.equal(statusRequests.length, 1);
     const imageRequests = requests.filter(r => r.url.pathname === '/rest/v1/solution_images');
     assert.equal(imageRequests.length, 1);
-    assert.equal(requests.length - statusRequests.length - imageRequests.length, 7);
+    assert.equal(requests.length - statusRequests.length - imageRequests.length, 6);
     assert.ok(requests.every(request => !request.options.method || request.options.method === 'GET'));
     return res.body;
   } finally {
