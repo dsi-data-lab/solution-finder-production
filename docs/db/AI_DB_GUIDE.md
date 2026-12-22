@@ -53,6 +53,7 @@
 - `contact_access_logs`、`usage_logs`、`user_roles`、`upload_submissions` 只有 service_role 可讀寫，AI 不要查。
 - `upload_submissions` 的內容永不修改，審核通過後由 `upload_approve()` 寫入正式表。
 - 任何寫入、DDL 或刪除，先和資料維護者（崇惟）確認。
+- Storage bucket `public-stats` 為公開讀取，只放彙總數字（`home/stats.json`），不得放公司名單、聯絡資訊等明細。寫入只用專用 secret key `stats_json_job`，不要用其他 key 寫入。
 
 ## 5. 其他表一覽（要用時才查細節）
 
