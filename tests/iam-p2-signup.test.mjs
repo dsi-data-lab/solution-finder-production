@@ -411,5 +411,7 @@ test('P2.1 protected sources byte-match d9f1529 and config adds exactly one sign
   const current = JSON.parse(readFileSync(new URL('vercel.json', root), 'utf8'));
   const added = current.rewrites.filter(row => row.source === '/api/signup');
   assert.deepEqual(added, [{ source: '/api/signup', destination: '/api/auth?action=signup' }]);
+  // 2026-12-22: Function Region pinned to Tokyo (same region as Supabase); this is the only other permitted config change.
+  assert.deepEqual(current.regions, ['hnd1']); delete current.regions;
   current.rewrites = current.rewrites.filter(row => row.source !== '/api/signup'); assert.deepEqual(current, baseline);
 });

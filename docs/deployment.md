@@ -27,6 +27,7 @@
 - `.vercelignore` 排除 tests、docs、migrations、supabase，這些在執行期間都用不到。
 - Serverless Functions 已達 Hobby 上限 12 個（測試也會檢查數量）；要新增 API 時，先合併現有 API，或升級 Vercel 方案。
 - 流程：PR → Vercel Preview 驗收 → merge `main` → 自動部署。
+- Function Region：`hnd1`（東京，與 Supabase `ap-northeast-1` 同區），由 `vercel.json` 的 `"regions"` 指定（Vercel 後台 Settings → Functions 也已設定相同值）。2026-12-21 前預設在 `iad1`（美國），API 每次查 DB 都要跨太平洋；改到東京後 `/api/stats` 由約 4 秒降到 0.5 秒。Hobby 方案只能選 1 個 region。確認方式：任一 API 回應標頭 `x-vercel-id` 第二段應為 `hnd1`。
 
 **Supabase**
 - 新的 SQL 放在 `migrations/`，由負責人在 Supabase SQL Editor 執行，執行前先做備份。歷史 migration 不要改寫。
@@ -38,6 +39,7 @@
   ```
   `sf-mcp` 過去是在 Supabase Dashboard 貼上 `index.ts` 部署（所以檔案內不 import 其他本地模組），Verify JWT 維持關閉，認證由 OAuth 與 RLS 負責；工具 schema 變更後，要在 Claude 重新連線連接器。
   `dash-data` 只允許正式網域 `https://solution-finder-gray.vercel.app` 跨來源呼叫（寫在 `handler.mjs`）。
+- Storage：bucket `public-stats`（公開讀取、檔案上限 1 MB、只允許 `application/json`、沒有任何 policy，所以只有持 secret key 的程式能寫入）。目前只放 `home/stats.json`：首頁統計數字，由崇惟的 DAG 每小時產生並覆蓋，寫入使用專用 secret key `stats_json_job`（只放在 DAG 執行環境；排程停用或換人時到 Settings → API Keys 撤銷）。前端讀取網址：`https://apdbvjruevjprslhhvlx.supabase.co/storage/v1/object/public/public-stats/home/stats.json`。
 
 ## 3. 上線驗證
 

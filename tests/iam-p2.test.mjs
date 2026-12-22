@@ -549,6 +549,8 @@ test('restricted sources match main 2675eb5 exactly after only explicitly permit
   const added = config.rewrites.filter(item => ['/api/change-password', '/api/signup'].includes(item.source));
   assert.deepEqual(added, [{ source: '/api/change-password', destination: '/api/auth?action=change-password' },
     { source: '/api/signup', destination: '/api/auth?action=signup' }]);
+  // 2026-12-22: Function Region pinned to Tokyo (same region as Supabase); this is the only other permitted config change.
+  assert.deepEqual(config.regions, ['hnd1']); delete config.regions;
   config.rewrites = config.rewrites.filter(item => !['/api/change-password', '/api/signup'].includes(item.source));
   assert.deepEqual(config, configBefore);
   assert.equal(readdirSync(new URL('api/', root)).filter(file => file.endsWith('.js')).length, 12);
