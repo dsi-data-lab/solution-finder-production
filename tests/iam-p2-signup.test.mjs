@@ -413,5 +413,6 @@ test('P2.1 protected sources byte-match d9f1529 and config adds exactly one sign
   assert.deepEqual(added, [{ source: '/api/signup', destination: '/api/auth?action=signup' }]);
   // 2026-12-22: Function Region pinned to Tokyo (same region as Supabase); this is the only other permitted config change.
   assert.deepEqual(current.regions, ['hnd1']); delete current.regions;
-  current.rewrites = current.rewrites.filter(row => row.source !== '/api/signup'); assert.deepEqual(current, baseline);
+  // D8（2026-12-22）：csp-report 併入 feedback，另以 tests/csp-report-merge.test.mjs 檢查
+  current.rewrites = current.rewrites.filter(row => row.source !== '/api/signup' && row.source !== '/api/csp-report'); assert.deepEqual(current, baseline);
 });

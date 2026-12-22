@@ -552,6 +552,8 @@ test('restricted sources match main 2675eb5 exactly after only explicitly permit
   // 2026-12-22: Function Region pinned to Tokyo (same region as Supabase); this is the only other permitted config change.
   assert.deepEqual(config.regions, ['hnd1']); delete config.regions;
   config.rewrites = config.rewrites.filter(item => !['/api/change-password', '/api/signup'].includes(item.source));
+  // D8（2026-12-22）：csp-report 併入 feedback，另以 tests/csp-report-merge.test.mjs 檢查
+  config.rewrites = config.rewrites.filter(item => item.source !== '/api/csp-report');
   assert.deepEqual(config, configBefore);
-  assert.equal(readdirSync(new URL('api/', root)).filter(file => file.endsWith('.js')).length, 12);
+  assert.ok(readdirSync(new URL('api/', root)).filter(file => file.endsWith('.js')).length <= 12, 'Vercel Hobby 上限 12 個函式');
 });

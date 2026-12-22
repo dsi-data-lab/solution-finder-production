@@ -1,5 +1,6 @@
 import { requireAuth } from '../_lib/auth.js';
 import { insertSupabase } from '../_lib/supabase-insert.js';
+import cspReportHandler from '../_lib/csp-report.js';
 
 const ALLOWED_MILESTONES = new Set([
   'M1 AI語意搜尋',
@@ -28,6 +29,9 @@ function checkRateLimit(ip) {
 }
 
 export default async function handler(req, res) {
+  // /api/csp-report 由 vercel.json rewrite 到 /api/feedback?action=csp-report（不需登入，行為同原 api/csp-report.js）
+  if (String(req.query?.action || '').trim() === 'csp-report') return cspReportHandler(req, res);
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
