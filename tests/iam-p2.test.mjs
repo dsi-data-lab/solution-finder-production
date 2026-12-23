@@ -542,6 +542,13 @@ test('restricted sources match main 2675eb5 exactly after only explicitly permit
     const coRows = solRows.map(row => row.companies).filter(Boolean);
     coRows.forEach(row => {`);
     }
+    if (path === 'api/solutions.js') {
+      // 2026-12-23: solutions without a company are hidden; one query condition is the only permitted change.
+      expected = expected.replace("      or: '(record_status.is.null,record_status.not.like.已下架*)',\n", `      or: '(record_status.is.null,record_status.not.like.已下架*)',
+      // 沒有對到公司的方案不在前台顯示；ETL 補上 company_id 後會自動出現。
+      company_id: 'not.is.null',
+`);
+    }
     assert.equal(readFileSync(new URL(path, root), 'utf8').replace(/\r\n/g, '\n'), expected.replace(/\r\n/g, '\n'), path);
   }
   const configBefore = JSON.parse(readBaseline('2675eb5', 'vercel.json', 'utf8'));

@@ -37,7 +37,7 @@
 ## 3. 必知陷阱（查詢和回答都要遵守）
 
 1. **價格**：`price`／`monthly_price` 為 0 或 NULL 代表「未提供」，**不是免費**。
-2. **上下架**：前台可見範圍是 `record_status not like '已下架%'`。值有：`正常`、`疑似已下架_…`（未逐筆驗證，回答時要標 ⚠）、`已下架_…`（已確認失效）。`solutions.is_active` 和 `record_status` **不會自動同步**。
+2. **上下架**：前台可見範圍是 `(record_status is null or record_status not like '已下架%') and company_id is not null`（沒有對到公司的方案不顯示，2026-12-23 起）。值有：`正常`、`疑似已下架_…`（未逐筆驗證，回答時要標 ⚠）、`已下架_…`（已確認失效）。`solutions.is_active` 和 `record_status` **不會自動同步**。
 3. **地區有三種意思**：`companies.region`／`city` 是公司所在地；`solutions.service_region` 是服務範圍，詞彙是另一套；第三種是口語的「北部」。回答前要說明用的是哪一種，並說明有多少筆因為未填而沒被涵蓋。`city` 用官方寫法「臺」。`district` 要搭配 `city` 一起讀（例如東區、北區在多個縣市重名）。
 4. **稅籍**：`it_code_rank`：1～4 是 62/63 代號首次出現的順位，0 表示登記中沒有 62/63，**NULL 表示不在名冊、未知，不能當 0**。稅籍代號是設立時自行申報，只能說「稅籍登記主業」，不能說成「主力業務」。`tax_address` 是稅籍地址，和 `city`（營運據點）可能不同。`hq_tax_id` 有值代表這筆是分支機構。
 5. **獲獎**：官網的「獲獎肯定」來自 `awards` 表（公司層級），**不是** `solutions.has_award`，兩者差很多。`awards.award_category` 是層級（國家級等），`award_level` 是得獎結果，不要弄反。

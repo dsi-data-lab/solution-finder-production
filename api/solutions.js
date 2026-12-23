@@ -95,6 +95,8 @@ export default async function handler(req, res) {
     const solutionFilters = {
       // Exclude every confirmed retired status beginning with 「已下架」; retain NULL and unverified 「疑似已下架」 statuses.
       or: '(record_status.is.null,record_status.not.like.已下架*)',
+      // 沒有對到公司的方案不在前台顯示；ETL 補上 company_id 後會自動出現。
+      company_id: 'not.is.null',
     };
     const [
       solRows,
