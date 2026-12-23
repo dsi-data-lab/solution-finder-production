@@ -50,8 +50,8 @@
 ## 4. 權限與敏感資料
 
 - 唯讀角色 `sf_readonly` 讀公司資料用 `companies_ro`（已去除 `contact_email`），聯絡人用 `contacts_masked`。
-- `contact_access_logs`、`usage_logs`、`user_roles`、`upload_submissions` 只有 service_role 可讀寫，AI 不要查。
-- `upload_submissions` 的內容永不修改，審核通過後由 `upload_approve()` 寫入正式表。
+- `contact_access_logs`、`usage_logs`、`user_roles`、`upload_documents`、`upload_submissions` 只有 service_role 可讀寫，AI 不要查。
+- 同仁上傳：一份文件＝一個卷宗（`upload_documents`），AI 抽出的每筆公司／方案／案例／獎項是一列 `upload_submissions`（`document_id`、`temp_ref` 互相關聯）。`ai_payload` 永不修改；草稿期間只能經由 `upload_update_draft()` 等函式修改；兩張表都不可刪除。審核通過後由 `upload_approve()` 寫入正式表。
 - 任何寫入、DDL 或刪除，先和資料維護者（崇惟）確認。
 - Storage bucket `public-stats` 為公開讀取，只放彙總數字（`home/stats.json`），不得放公司名單、聯絡資訊等明細。寫入只用專用 secret key `stats_json_job`，不要用其他 key 寫入。
 
