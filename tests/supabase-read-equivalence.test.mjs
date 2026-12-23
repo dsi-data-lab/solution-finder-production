@@ -140,7 +140,10 @@ function withCompanyEmbed(api, before) {
     const url = new URL(request.url);
     if (url.pathname === '/rest/v1/companies') return [];
     const select = url.searchParams.get('select');
-    if (url.pathname !== '/rest/v1/solutions' || select === 'solution_id,data_source') return [request];
+    if (url.pathname !== '/rest/v1/solutions') return [request];
+    // 2026-12-23: solutions without a company are hidden; this is the only added query condition.
+    url.searchParams.set('company_id', 'not.is.null');
+    if (select === 'solution_id,data_source') return [{ ...request, url: url.href }];
     url.searchParams.set('select', `${select},companies(${columns})`);
     return [{ ...request, url: url.href }];
   });

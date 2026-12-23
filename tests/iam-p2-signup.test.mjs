@@ -404,6 +404,13 @@ test('P2.1 protected sources byte-match d9f1529 and config adds exactly one sign
     });
     const companies = Array.from(companyMap.values());`);
     }
+    if (path === 'api/solutions.js' || path === 'api/stats.js') {
+      // 2026-12-23: solutions without a company are hidden; one query condition is the only permitted change.
+      baseline = baseline.replace("      or: '(record_status.is.null,record_status.not.like.已下架*)',\n", `      or: '(record_status.is.null,record_status.not.like.已下架*)',
+      // 沒有對到公司的方案不在前台顯示；ETL 補上 company_id 後會自動出現。
+      company_id: 'not.is.null',
+`);
+    }
     const actual = readFileSync(new URL(path, root)).toString('utf8').replace(/\r\n/g, '\n');
     assert.equal(actual, baseline);
   }
