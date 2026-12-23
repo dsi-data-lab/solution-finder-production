@@ -42,3 +42,10 @@ test('unclassified note refers to the listed sources', () => {
   assert.match(scripts, /unclassifiedNote\.textContent\s*=\s*[^;]*未列入上述方案來源。/);
   assert.doesNotMatch(html, /九大方案來源/);
 });
+
+test('source groups are named by purpose, without the old layer wording', () => {
+  const groups = html.match(/<div class="layer-grid">[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.deepEqual([...groups.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([, name]) => name), ['方案探索', '補助與輔導', '政府採購']);
+  assert.match(html, /<h2 class="section-head">三大來源分類<\/h2>/);
+  assert.doesNotMatch(html, /三層架構|探索層|補助層|採購層/);
+});

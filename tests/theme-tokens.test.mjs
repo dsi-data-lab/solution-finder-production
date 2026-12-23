@@ -106,10 +106,10 @@ test('normal solution status keeps its PR #310 colors', () => {
 
 test('brand name and ConsulAgent-style logo files are in place', () => {
   for (const page of ['compare', 'dashboard', 'manufacturing', 'sources', 'strategy-guide']) {
-    assert.match(readPublic(page + '.html'), /<div class="global-nav-title">ConsulGent<\/div>\n\s*<div class="global-nav-kicker">CONSULTANT \+ AGENT · 資服產業資料庫<\/div>/, page);
+    assert.match(readPublic(page + '.html'), /<div class="global-nav-title">ConsulGent<\/div>\n\s*<div class="global-nav-kicker">CONSULTANT \+ AGENT<\/div>/, page);
   }
   const html = readPublic('index.html');
-  assert.match(html, /<div className="global-nav-title">ConsulGent<\/div>\n\s*<div className="global-nav-kicker">CONSULTANT \+ AGENT · 資服產業資料庫<\/div>/);
+  assert.match(html, /<div className="global-nav-title">ConsulGent<\/div>\n\s*<div className="global-nav-kicker">CONSULTANT \+ AGENT<\/div>/);
   assert.match(html, /<title>ConsulGent｜資服產業資料庫<\/title>/);
   for (const file of ['favicon.svg', 'brand/logo-mark.svg']) {
     const svg = readPublic(file);
