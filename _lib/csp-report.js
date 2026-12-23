@@ -1,3 +1,7 @@
+// CSP 違規回報（原 api/csp-report.js）。
+// Vercel Hobby 方案最多 12 個 Serverless Functions，因此不再獨立成一支函式：
+// vercel.json 把 /api/csp-report rewrite 到 /api/feedback?action=csp-report，由 api/feedback.js 轉交本模組。
+// 網址、回應與寫入的資料表（csp_violations）都與原本相同。
 const rateLimitMap = new Map();
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 20;
@@ -5,12 +9,6 @@ const MAX_BODY_BYTES = 64 * 1024;
 const MAX_REPORTS_PER_REQUEST = 20;
 const MAX_URI_LENGTH = 2048;
 const MAX_DIRECTIVE_LENGTH = 512;
-
-export const config = {
-  api: {
-    bodyParser: false,
-  },
-};
 
 function checkRateLimit(ip) {
   const now = Date.now();
@@ -33,12 +31,35 @@ function getClientIp(req) {
     || 'unknown';
 }
 
+function tooLarge() {
+  const error = new Error('Request body too large');
+  error.statusCode = 413;
+  return error;
+}
+
+// 串流已被讀過時（平台先解析了 body），改用已解析的 req.body；大小限制相同
+function parsedBodyText(body) {
+  if (body === undefined || body === null) return '';
+  const text = Buffer.isBuffer(body) ? body.toString('utf8') : typeof body === 'string' ? body : JSON.stringify(body);
+  if (Buffer.byteLength(text, 'utf8') > MAX_BODY_BYTES) throw tooLarge();
+  return text;
+}
+
 async function readJsonBody(req) {
   const contentLength = Number(req.headers['content-length'] || 0);
   if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-    const error = new Error('Request body too large');
-    error.statusCode = 413;
-    throw error;
+    throw tooLarge();
+  }
+
+  if (req.readableEnded || typeof req[Symbol.asyncIterator] !== 'function') {
+    let body;
+    try {
+      body = req.body;
+    } catch {
+      throw new SyntaxError('Invalid JSON report');
+    }
+    const parsedText = parsedBodyText(body).trim();
+    return parsedText ? JSON.parse(parsedText) : null;
   }
 
   const chunks = [];
@@ -48,9 +69,7 @@ async function readJsonBody(req) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     totalBytes += buffer.length;
     if (totalBytes > MAX_BODY_BYTES) {
-      const error = new Error('Request body too large');
-      error.statusCode = 413;
-      throw error;
+      throw tooLarge();
     }
     chunks.push(buffer);
   }
@@ -126,7 +145,7 @@ async function writeReports(reports, req) {
   }
 }
 
-export default async function handler(req, res) {
+export default async function cspReportHandler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');

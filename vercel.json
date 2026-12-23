@@ -20,7 +20,8 @@
     { "source": "/api/session-check", "destination": "/api/auth?action=session-check" },
     { "source": "/api/change-password", "destination": "/api/auth?action=change-password" },
     { "source": "/api/signup", "destination": "/api/auth?action=signup" },
-    { "source": "/api/company-search", "destination": "/api/companies?action=search" }
+    { "source": "/api/company-search", "destination": "/api/companies?action=search" },
+    { "source": "/api/csp-report", "destination": "/api/feedback?action=csp-report" }
   ],
   "headers": [
     {

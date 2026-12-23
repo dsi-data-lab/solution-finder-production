@@ -18,7 +18,7 @@
 ## 維運注意事項
 
 - 儀表板使用的 View 已撤銷 anon 與 authenticated 權限。修改請使用 CREATE OR REPLACE VIEW；若先 DROP 再重建，必須由負責人重新執行 REVOKE，否則可能因預設授權而重新開放讀取。實際 View 清單見內部紀錄。
-- main 的 Serverless Functions 已達 Vercel Hobby 上限（12 個）；新增 API 前需先整併既有函式或升級方案。
+- Vercel Hobby 方案最多 12 個 Serverless Functions（2026-12-22 起 main 為 11 個）；新增 API 前需先確認名額，必要時整併既有函式或升級方案。
 - 更新 `platform_profiles` 時，`value`、`source`、`verified_at` 三欄需一起更新，確保內容、來源與查證日期一致。
 - 驗收 SQL 與更新範本由負責人保管，不納入 repo。
 - CORS 僅允許正式網域；若需使用預覽版測試，須經核准後暫時加回限定範圍的預覽規則，完成測試後立即移除。

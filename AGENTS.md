@@ -66,7 +66,7 @@ img=方案圖片網址（無圖為空字串）
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST');
   ```
 - Supabase 大量讀取必須分頁（Range header + 穩定 order），並處理 416 結束訊號，禁止單次撈取
-- Vercel Serverless Functions 已達 Hobby 上限 12 個：新增 API 前先整併既有函式
+- Vercel Serverless Functions 的 Hobby 上限是 12 個；目前 11 個（2026-12-22 csp-report 併入 feedback），剩 1 個保留給同仁上傳 API。再新增 API 前先整併既有函式
 - 新 API 檔案放 `api/`，新頁面放 `public/`
 - 外部 JS 套件只能用 CDN（優先 cdnjs.cloudflare.com）
 - 格式：`export default async function handler(req, res)`
