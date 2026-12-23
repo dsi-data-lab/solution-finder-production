@@ -22,6 +22,7 @@ index.html 例外使用 React UMD + Babel standalone（瀏覽器端編譯）。
 - 環境變數：見 `.env.example` 與 `docs/deployment.md`（SUPABASE_URL、SUPABASE_ANON_KEY、SUPABASE_SERVICE_ROLE_KEY、SESSION_SECRET、LOG_HASH_SALT、ANTHROPIC_API_KEY、CLAUDE_API_KEY 等）
 - Claude Model（問答 ask、製造業推薦）：claude-sonnet-5-5
 - Claude Model（搜尋 claude、製造業分析）：claude-haiku-4-5-20251001
+- Claude Model（同仁上傳抽取 upload）：claude-sonnet-5-5（可用環境變數 `UPLOAD_MODEL` 覆寫）
 - Schema 變更寫成 `migrations/YYYYMMDD_*.sql`，由負責人在 SQL Editor 執行；歷史 migration 不改寫
 - **AI 讀寫資料庫前必讀 `docs/db/AI_DB_GUIDE.md`**（核心表、關聯、業務陷阱、權限）；需要欄位型別再讀 `docs/db/public.dbml`。不要一開始就掃全部 schema 或 `select *` 大表
 - 改 schema 時，同一個 PR 同步更新 `docs/db/public.dbml` 與 `docs/db/AI_DB_GUIDE.md`
@@ -66,7 +67,7 @@ img=方案圖片網址（無圖為空字串）
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST');
   ```
 - Supabase 大量讀取必須分頁（Range header + 穩定 order），並處理 416 結束訊號，禁止單次撈取
-- Vercel Serverless Functions 的 Hobby 上限是 12 個；目前 11 個（2026-12-22 csp-report 併入 feedback），剩 1 個保留給同仁上傳 API。再新增 API 前先整併既有函式
+- Vercel Serverless Functions 的 Hobby 上限是 12 個；目前 12 個，已滿（2026-12-23 新增 `api/upload.js`）。再新增 API 前先整併既有函式
 - 新 API 檔案放 `api/`，新頁面放 `public/`
 - 外部 JS 套件只能用 CDN（優先 cdnjs.cloudflare.com）
 - 格式：`export default async function handler(req, res)`
