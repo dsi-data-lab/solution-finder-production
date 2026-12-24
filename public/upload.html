@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/auth-gate.js"></script>
+  <meta name="robots" content="noindex, nofollow">
+  <title>資料上傳｜ConsulGent</title>
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    :root {
+      --up-bg: #EEF3F1;
+      --up-card: #FFFFFF;
+      --up-ink: #13232C;
+      --up-mut: #44545C;
+      --up-line: #D5E0DC;
+      --up-soft: #F6FBF7;
+      --up-navy: #081E2A;
+      --up-lime: #D0F46B;
+      --up-green: #286751;
+      --up-okb: #E5F4EC; --up-okf: #145A36;
+      --up-wb: #FFF4D6; --up-wf: #5C3B00;
+      --up-db: #FDECEC; --up-df: #7A1C1C;
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--up-bg);
+      color: var(--up-ink);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      overflow-x: clip;
+    }
+    #global-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    .global-nav-brand { display: flex; align-items: center; gap: 10px; line-height: 1.25; }
+    .global-nav-logo { width: 36px; height: 36px; flex: 0 0 36px; display: flex; align-items: center; justify-content: center; }
+    .global-nav-kicker { font-size: 10px; color: #6b7280; letter-spacing: 0.1em; }
+    .global-nav-title { font-size: 14px; font-weight: 600; color: #111827; }
+    .global-nav-actions { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 8px; }
+    .global-nav-more { position: relative; }
+    .global-nav-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid var(--sf-accent-200);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--sf-accent-700);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .global-nav-toggle:hover,
+    .global-nav-toggle[aria-expanded="true"] { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .global-nav-toggle::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+    }
+    .global-nav-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+    .global-nav-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 1;
+      box-sizing: border-box;
+      width: min(176px, calc(100vw - 32px));
+      padding: 6px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    .global-nav-menu[hidden] { display: none; }
+    .global-nav-link {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: var(--sf-accent-700);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .global-nav-link:hover,
+    .global-nav-link[aria-current="page"] { background: var(--sf-accent-50); color: var(--sf-accent-800); }
+    .global-nav-toggle:focus-visible,
+    .global-nav-link:focus-visible { outline: 2px solid var(--sf-accent-400); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      #global-nav { padding-inline: 16px; }
+    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .45; }
+    :focus-visible { outline: 3px solid #9CC23A; outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    main.up { width: min(1180px, calc(100% - 36px)); margin: 0 auto; padding: 24px 0 56px; }
+    .card { background: var(--up-card); border: 1px solid var(--up-line); border-radius: 12px; padding: 20px; }
+    .chip { display: inline-block; border-radius: 6px; padding: 1px 9px; font-size: 13px; font-weight: 500; background: #E3ECE8; color: var(--up-mut); }
+    h1 { font-size: 26px; line-height: 1.2; margin: 0 0 4px; }
+    h2 { font-size: 18px; margin: 0 0 10px; }
+    .lead { color: var(--up-mut); margin: 0 0 14px; font-size: 15px; }
+    .hint { font-size: 13px; color: var(--up-mut); margin-top: 4px; }
+    .banner { border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 14px; background: var(--up-wb); color: var(--up-wf); }
+    .top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
+    @media (max-width: 860px) { .top { grid-template-columns: minmax(0, 1fr); } }
+    .mode { border: 0; padding: 0; margin: 0; }
+    .mode legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
+    .once { background: var(--up-wb); color: var(--up-wf); border-radius: 8px; padding: 8px 12px; font-size: 14px; margin: 6px 0 10px; }
+    .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: var(--up-soft); border: 1px solid var(--up-line); border-radius: 10px; padding: 5px; margin: 0 0 14px; }
+    .seg label { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 7px; cursor: pointer; font-weight: 500; text-align: center; }
+    .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .seg label:has(input:checked) { background: var(--up-navy); color: var(--up-lime); }
+    .seg label:has(input:focus-visible) { outline: 3px solid #9CC23A; outline-offset: 2px; }
+    .drop { position: relative; border: 2px dashed #9DB3AB; border-radius: 12px; padding: 20px; text-align: center; background: var(--up-soft); }
+    .drop.on { border-color: var(--up-green); }
+    .drop label { display: inline-block; margin-top: 8px; background: var(--up-navy); color: var(--up-lime); border-radius: 8px; padding: 10px 16px; font-weight: 500; cursor: pointer; }
+    .drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .fmts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; font-size: 13px; }
+    .fmts span { background: #E3ECE8; border-radius: 6px; padding: 1px 9px; }
+    .fname { margin-top: 10px; font-weight: 500; overflow-wrap: anywhere; }
+    .fld { display: block; margin: 14px 0 6px; font-weight: 500; font-size: 15px; }
+    textarea, input[type=text], input[type=url], select { width: 100%; border: 1px solid var(--up-line); border-radius: 8px; padding: 10px 12px; background: var(--up-card); color: var(--up-ink); font-size: 16px; }
+    textarea { min-height: 110px; resize: vertical; }
+    .quick { display: flex; flex-wrap: wrap; gap: 8px; }
+    .quick label { flex: 1 1 150px; border: 2px solid var(--up-line); border-radius: 8px; padding: 9px 12px; min-height: 44px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+    .quick label:has(input:checked) { border-color: var(--up-green); background: #EEF7E0; }
+    .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 18px; align-items: center; margin-bottom: 22px; border: 2px solid var(--up-green); }
+    @media (max-width: 760px) { .bar { grid-template-columns: minmax(0, 1fr); } }
+    .bar .src b { display: block; font-size: 13px; color: var(--up-mut); font-weight: 500; }
+    .bar .src span { font-weight: 500; overflow-wrap: anywhere; }
+    .bar .err, .bar .hint, .bar .again { grid-column: 1 / -1; margin: 0; }
+    .go { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn { border: 0; border-radius: 10px; padding: 12px 20px; min-height: 48px; font-size: 16px; font-weight: 700; background: var(--up-lime); color: var(--up-navy); }
+    .btn2 { border: 1px solid var(--up-line); border-radius: 10px; padding: 10px 16px; min-height: 44px; background: var(--up-card); color: var(--up-ink); }
+    .btn3 { border: 1px solid #B33A3A; border-radius: 10px; padding: 10px 16px; min-height: 44px; background: var(--up-card); color: var(--up-df); }
+    .err { color: var(--up-df); font-size: 14px; margin-top: 8px; }
+    .steps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
+    .step { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; align-items: center; border: 1px solid var(--up-line); border-radius: 10px; padding: 9px 12px; background: var(--up-card); }
+    .step .st { text-align: center; border-radius: 6px; font-size: 13px; font-weight: 500; padding: 2px 0; }
+    .step .lb { font-weight: 500; }
+    .step .nt { display: block; font-size: 13px; color: var(--up-mut); font-weight: 400; }
+    .step .ms { font-size: 13px; color: var(--up-mut); white-space: nowrap; }
+    .s-wait { background: #E3ECE8; color: var(--up-mut); }
+    .s-run { background: var(--up-lime); color: var(--up-navy); }
+    .s-done { background: var(--up-green); color: #fff; }
+    .s-fail { background: var(--up-db); color: var(--up-df); }
+    .dossier { display: flex; flex-direction: column; gap: 14px; margin-bottom: 26px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; margin-top: 6px; }
+    .cmp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .cmp div { border: 1px solid var(--up-line); border-radius: 10px; padding: 10px 12px; }
+    .cmp small { display: block; color: var(--up-mut); font-size: 13px; }
+    .flag { border-radius: 8px; padding: 9px 13px; font-size: 14px; margin-top: 10px; }
+    .flag ul { margin: 4px 0 0; padding-left: 18px; }
+    .f-w { background: var(--up-wb); color: var(--up-wf); }
+    .f-d { background: var(--up-db); color: var(--up-df); }
+    .f-o { background: var(--up-okb); color: var(--up-okf); }
+    .ent { background: var(--up-card); border: 1px solid var(--up-line); border-radius: 12px; padding: 16px; }
+    .ent.off { opacity: .6; }
+    .ent .hd { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .ent .nm { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+    .k-company { background: #E3EEF9; color: #0C3A66; }
+    .k-solution { background: #E7F5C8; color: #2E4A00; }
+    .k-case { background: #F3E6FA; color: #4E2266; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+    .grid .wide { grid-column: 1 / -1; }
+    @media (max-width: 700px) { .grid, .cmp { grid-template-columns: minmax(0, 1fr); } }
+    .grid label.fld { font-size: 14px; margin: 10px 0 4px; }
+    .ro { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--up-line); overflow-wrap: anywhere; white-space: pre-wrap; }
+    .checks { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+    .checks label { display: inline-flex; gap: 6px; align-items: center; min-height: 32px; }
+    .acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+    .saved { font-size: 13px; color: var(--up-okf); }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; font-weight: 500; }
+    .ev { font-size: 14px; margin: 6px 0 0; padding-left: 18px; }
+    .final { border: 2px solid var(--up-green); }
+    .uses { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .uses label { flex: 1 1 220px; border: 2px solid var(--up-line); border-radius: 8px; padding: 9px 12px; cursor: pointer; display: flex; gap: 8px; align-items: flex-start; }
+    .uses label:has(input:checked) { border-color: var(--up-green); background: #EEF7E0; }
+    .uses small { display: block; color: var(--up-mut); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--up-line); vertical-align: top; }
+    th { color: var(--up-mut); font-weight: 500; }
+    td.name { overflow-wrap: anywhere; }
+    td button { background: none; border: 0; color: var(--up-green); text-decoration: underline; padding: 6px 0; min-height: 32px; }
+    .scroll { overflow-x: auto; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <nav id="global-nav">
+    <a class="global-nav-brand" href="/" style="text-decoration:none;">
+      <div class="global-nav-logo"><img src="/brand/logo-mark.svg" alt="" width="36" height="36"></div>
+      <div>
+        <div class="global-nav-title">ConsulGent</div>
+        <div class="global-nav-kicker">CONSULTANT + AGENT</div>
+      </div>
+    </a>
+    <div class="global-nav-bar">
+      <a class="global-nav-bar-link" href="/">找方案</a>
+      <a class="global-nav-bar-link" href="/?tab=company">找公司</a>
+      <a class="global-nav-bar-link" href="/dashboard.html">知識庫</a>
+      <a class="global-nav-bar-link" href="/sources.html">資料來源</a>
+    </div>
+    <div class="global-nav-actions">
+      <a class="global-nav-cta" href="/manufacturing.html">AI 評估</a>
+      <div class="global-nav-more">
+        <button type="button" class="global-nav-toggle" aria-label="選單" aria-expanded="false" aria-controls="global-nav-menu">
+          <svg class="global-nav-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+          <span class="global-nav-avatar" data-sf-account-avatar></span>
+        </button>
+        <div id="global-nav-menu" class="global-nav-menu" hidden>
+          <div class="global-nav-account" data-sf-account-identity></div>
+          <p class="global-nav-section">功能</p>
+          <a class="global-nav-link" href="/">首頁搜尋</a>
+          <a class="global-nav-link" href="/sources.html">資料來源</a>
+          <a class="global-nav-link" href="/dashboard.html">知識庫</a>
+          <a class="global-nav-link" href="/manufacturing.html">AI 評估</a>
+          <div class="global-nav-account-actions" data-sf-account-actions></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main class="up">
+    <div class="banner" id="accountNote" hidden></div>
+
+    <div class="top">
+      <section class="card" aria-labelledby="up-h">
+        <h1 id="up-h">上傳資料，AI 幫你整理</h1>
+        <p class="lead">上傳一篇報導或介紹，AI 會整理出裡面的公司、方案和案例，標出文章裡的依據，並和資料庫對照有沒有重複。整理好的內容先放在你的草稿，你確認後再送審；審核通過才會進資料庫。</p>
+        <fieldset class="mode">
+          <legend>選一種方式提供資料</legend>
+          <p class="once">一次只處理<b>一篇</b>資料，三種方式只能選一種。有好幾篇的話，請一篇一篇上傳，不要把多篇內容貼在一起，AI 會分不清楚哪些資料屬於哪一篇。只能上傳公開資料。</p>
+          <div class="seg">
+            <label><input type="radio" name="mode" id="m-file" value="file" checked>上傳檔案</label>
+            <label><input type="radio" name="mode" id="m-url" value="url">貼上網址</label>
+            <label><input type="radio" name="mode" id="m-text" value="text">貼上文字</label>
+          </div>
+        </fieldset>
+        <div id="p-file">
+          <div class="drop" id="drop">
+            <div>把一個檔案拖到這裡</div>
+            <label for="file">選擇檔案</label><input id="file" type="file" accept=".pdf,.docx,.png,.jpg,.jpeg,.webp,.gif,.txt,.md">
+            <div class="fmts"><span>PDF（20 頁內）</span><span>Word .docx</span><span>圖片</span><span>.txt／.md</span></div>
+            <div class="fname" id="fname"></div>
+          </div>
+          <div class="hint">原檔不會存起來，只會存讀出來的文字。掃描版 PDF 最多讀前 6 頁。</div>
+        </div>
+        <div id="p-url" hidden>
+          <label class="fld" for="url">報導網址（一個）</label>
+          <input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.digitimes.com.tw/…">
+          <div class="hint">AI 會去讀這個網址的內容。需要登入、付費或是動態網頁可能讀不到，這時請改用「上傳檔案」（先存成 PDF）或「貼上文字」。</div>
+        </div>
+        <div id="p-text" hidden>
+          <label class="fld" for="paste">文章內容（一篇）</label>
+          <textarea id="paste" placeholder="把一篇報導或介紹的全文貼在這裡（至少 50 字）"></textarea>
+        </div>
+        <label class="fld" for="note">補充說明（選填）</label>
+        <input id="note" type="text" maxlength="500" placeholder="例：計畫：新創嚴選；我方邀約廠商上架 DIGITIMES">
+        <div class="hint">背景說明給審核者看，也會提供給 AI 參考；AI 以文件內容為準。</div>
+      </section>
+
+      <section class="card" aria-labelledby="q-h">
+        <h2 id="q-h">你覺得這篇的主角是？</h2>
+        <p class="hint" style="margin:0 0 10px">憑第一印象選一個就好，系統會拿來和 AI 的判斷對照。</p>
+        <div class="quick" role="radiogroup" aria-labelledby="q-h">
+          <label><input type="radio" name="quick" id="q-vendor" value="vendor">方案商或技術介紹</label>
+          <label><input type="radio" name="quick" id="q-adopter" value="adopter">導入企業的成果</label>
+          <label><input type="radio" name="quick" id="q-unsure" value="unsure">不確定</label>
+        </div>
+        <p class="hint" style="margin-top:14px">選好後，按下方的「開始 AI 掃描」。每人每天最多上傳 20 份。</p>
+      </section>
+    </div>
+
+    <section class="card bar" aria-label="操作">
+      <div class="src"><b>這次要處理的資料</b><span id="srcText">還沒選擇：請選檔案、貼網址或貼文字</span></div>
+      <div class="go">
+        <button class="btn" id="run" type="button">開始 AI 掃描</button>
+        <button class="btn2" id="stop" type="button" hidden>停止等待</button>
+        <button class="btn3" id="reset" type="button">全部重設</button>
+      </div>
+      <div class="err" id="err" role="alert"></div>
+      <div class="again" id="again" hidden><button class="btn2" id="openPrev" type="button">打開上次的結果</button></div>
+    </section>
+
+    <section aria-labelledby="st-h" id="stsec" hidden>
+      <h2 id="st-h">處理進度</h2>
+      <div class="steps" id="steps"></div>
+    </section>
+
+    <section aria-labelledby="ds-h" id="dsec" hidden>
+      <h2 id="ds-h">AI 整理結果</h2>
+      <div class="dossier" id="dossier"></div>
+    </section>
+
+    <section aria-labelledby="mine-h">
+      <h2 id="mine-h">我的上傳</h2>
+      <p class="hint" style="margin-top:-6px">還沒送審的草稿可以打開繼續修改；送審後就不能再改。</p>
+      <div class="card scroll">
+        <table>
+          <thead><tr><th>資料</th><th>狀態</th><th>內容</th><th>上傳時間</th><th></th></tr></thead>
+          <tbody id="mine"><tr><td colspan="5" class="hint">讀取中…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+    // 上限與 api/upload.js 一致；伺服器會再檢查一次
+    const MAX_FILE_BYTES = 20 * 1024 * 1024;
+    const MAX_PDF_PAGES = 20;
+    const MAX_IMAGES = 6;
+    const MAX_IMAGE_CHARS = 700000;
+    const MIN_TEXT = 50;
+    const MAX_TEXT = 300000;
+    const TEXT_PER_PAGE = 80;
+    const STALE_MS = 10 * 60 * 1000;
+    // 只在需要時才載入；SRI 雜湊與 cdnjs 檔案相符，檔案被改過瀏覽器會拒絕執行
+    const LIBS = {
+      pdf: [
+        { src: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', integrity: 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e' },
+        // 以 script 載入 worker：網站的 CSP 不允許 Web Worker，pdf.js 會改在主執行緒處理
+        { src: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', integrity: 'sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2' },
+      ],
+      docx: [
+        { src: 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js', integrity: 'sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y' },
+      ],
+    };
+
+    const $ = id => document.getElementById(id);
+    // 所有文字一律用 textContent／value 放進畫面：AI 與文件的內容不能被當成 HTML 執行
+    const h = (tag, props, ...kids) => {
+      const e = document.createElement(tag);
+      for (const [k, v] of Object.entries(props || {})) {
+        if (v == null || v === false) continue;
+        if (k === 'class') e.className = v;
+        else if (k === 'text') e.textContent = v;
+        else if (k === 'value') e.value = v;
+        else if (k === 'checked' || k === 'disabled') e[k] = Boolean(v);
+        else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+        else e.setAttribute(k, v === true ? '' : String(v));
+      }
+      for (const c of kids.flat()) {
+        if (c == null || c === false) continue;
+        e.append(c instanceof Node ? c : String(c));
+      }
+      return e;
+    };
+
+    const QL = { vendor: '方案商或技術介紹', adopter: '導入企業的成果', unsure: '不確定' };
+    const AIL = { vendor: '方案商或技術介紹', adopter: '導入企業的成果', other: '跟收錄範圍無關，或看不出來' };
+    const KL = { company: '公司', solution: '方案', case: '案例' };
+    const DOC_ST = { extracting: '處理中', failed: '沒有完成', draft: '草稿（還沒送審）', withdrawn: '已捨棄', submitted: '已送審' };
+    const ITEM_ST = { draft: '草稿', withdrawn: '已排除', pending: '待審核', approved: '已核准', rejected: '已退回' };
+    const SRC = { file: '檔案', url: '網址', text: '貼上的文字' };
+    const FK = { pdf: 'PDF', docx: 'Word', image: '圖片', txt: '文字檔' };
+    const CATS = ['銷售管理', '行銷推廣', '生產物流', '協作辦公', '人力資源', '資安合規', '研發創新', '醫療照護', '暫無法分類'];
+    const ROLE = { provider: '提供方案的廠商', adopter: '導入的企業', other: '其他' };
+    const NONE = '（審核時決定）';
+    // 只開放媒合案例與客戶案例（12/07 決策）；舊值仍會顯示
+    const FIELDS = {
+      company: [
+        ['company_name', '公司名稱', 'text'],
+        ['company_id', '統編（8 碼，不確定就留空）', 'taxid'],
+        ['role', '在文章裡的角色', 'select', ROLE],
+        ['city', '縣市', 'text'],
+        ['website_url', '公司網站', 'text', null, 'wide'],
+      ],
+      solution: [
+        ['solution_name', '方案名稱', 'text', null, 'wide'],
+        ['company_ref', '提供方案的公司', 'ref'],
+        ['company_id', '提供公司統編', 'taxid'],
+        ['description', '方案說明', 'area', null, 'wide'],
+        ['industry_category', '服務類別（最多 2 類）', 'cats', null, 'wide'],
+        ['has_ai', '有沒有用到 AI', 'bool'],
+        ['target_industry', '適用產業（用頓號分隔，最多 5 個）', 'list'],
+        ['website_url', '方案網址', 'text', null, 'wide'],
+      ],
+      case: [
+        ['case_name', '案例名稱', 'text', null, 'wide'],
+        ['adopter_ref', '導入企業', 'ref'],
+        ['company_real_name', '導入企業名稱', 'text'],
+        ['linked_company_id', '導入企業統編', 'taxid'],
+        ['provider_ref', '提供廠商', 'ref'],
+        ['solution_vendor', '提供廠商名稱', 'text'],
+        ['provider_linked_company_id', '提供廠商統編', 'taxid'],
+        ['solution_refs', '用到的方案', 'refs', null, 'wide'],
+        ['industry', '產業', 'text'],
+        ['pain_points', '導入前的問題', 'area', null, 'wide'],
+        ['resolution', '怎麼解決', 'area', null, 'wide'],
+        ['outcome', '成效', 'area', null, 'wide'],
+      ],
+      caseMore: [
+        ['case_relationship_type', '案例關係', 'select', { '': NONE, '媒合案例': '媒合案例（我方促成）', '客戶案例': '客戶案例（非我方促成）' }],
+        ['case_type', '案例類型', 'select', { '': NONE, '輔導規劃': '輔導規劃', '實績案例': '實績案例' }],
+        ['outcome_status', '成效狀態', 'select', { '': NONE, '實際成效': '實際成效', '預期成效': '預期成效' }],
+        ['diagnosis', '診斷', 'area', null, 'wide'],
+        ['resistance', '導入阻力', 'area', null, 'wide'],
+      ],
+    };
+
+    let running = false;
+    let ctl = null;
+    let picked = null;
+    let current = null; // { document, items }
+    let prevId = null;
+    const dirty = new Set();
+
+    // ---------- API ----------
+    async function api(action, { method = 'GET', body, query = '', signal } = {}) {
+      let response;
+      try {
+        response = await fetch('/api/upload?action=' + action + query, {
+          method,
+          credentials: 'same-origin',
+          headers: body ? { 'Content-Type': 'application/json' } : undefined,
+          body: body ? JSON.stringify(body) : undefined,
+          signal,
+        });
+      } catch (err) {
+        if (err?.name === 'AbortError') throw err;
+        return { ok: false, status: 0, data: { error: '連不上伺服器，請確認網路後再試' } };
+      }
+      let data = {};
+      try { data = await response.json(); } catch { data = {}; }
+      if (!response.ok && typeof data.error !== 'string') {
+        data.error = response.status === 401 ? '請先登入' : response.status === 413 ? '檔案太大，請減少頁數或改貼文字' : '上傳服務暫時無法使用，請稍後再試';
+      }
+      return { ok: response.ok, status: response.status, data };
+    }
+
+    // ---------- 輸入 ----------
+    const mode = () => document.querySelector('input[name=mode]:checked').value;
+    const quick = () => document.querySelector('input[name=quick]:checked')?.value || '';
+    const showErr = text => { $('err').textContent = text || ''; };
+
+    function syncMode() {
+      const m = mode();
+      $('p-file').hidden = m !== 'file';
+      $('p-url').hidden = m !== 'url';
+      $('p-text').hidden = m !== 'text';
+      syncSource();
+    }
+    function syncSource() {
+      const m = mode();
+      const text = $('paste').value.trim();
+      const url = $('url').value.trim();
+      $('srcText').textContent = m === 'file'
+        ? (picked ? '檔案：' + picked.name + '（' + Math.max(1, Math.round(picked.size / 1024)) + ' KB）' : '還沒選擇檔案')
+        : m === 'url' ? (url ? '網址：' + url : '還沒貼上網址')
+          : (text ? '貼上的文字（' + text.length.toLocaleString() + ' 字）' : '還沒貼上文字');
+    }
+    function pickFile(file) {
+      picked = file || null;
+      $('fname').textContent = picked ? picked.name + '（' + Math.max(1, Math.round(picked.size / 1024)) + ' KB）' : '';
+      syncSource();
+    }
+
+    // ---------- 進度 ----------
+    const STEPS = [['check', '檢查資料'], ['read', '讀取內容'], ['ai', 'AI 整理並和資料庫對照']];
+    const ST = { wait: '等待', run: '進行中', done: '完成', fail: '沒有完成' };
+    const stepState = {};
+    function renderSteps() {
+      $('steps').replaceChildren(...STEPS.map(([id, label]) => {
+        const s = stepState[id] || { st: 'wait' };
+        return h('div', { class: 'step' },
+          h('span', { class: 'st s-' + s.st, text: ST[s.st] }),
+          h('span', { class: 'lb' }, label, h('span', { class: 'nt', text: s.note || '' })),
+          h('span', { class: 'ms', text: s.ms != null ? (s.ms / 1000).toFixed(1) + ' 秒' : '' }));
+      }));
+    }
+    function setStep(id, st, note, ms) { stepState[id] = { st, note, ms }; renderSteps(); }
+    function resetSteps() { for (const [id] of STEPS) delete stepState[id]; renderSteps(); }
+
+    // ---------- 讀檔（都在瀏覽器裡做，原檔不送出） ----------
+    const loading = new Map();
+    function loadScript({ src, integrity }) {
+      if (loading.has(src)) return loading.get(src);
+      const p = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.integrity = integrity;
+        s.crossOrigin = 'anonymous';
+        s.onload = resolve;
+        s.onerror = () => { loading.delete(src); s.remove(); reject(new Error('lib')); };
+        document.head.append(s);
+      });
+      loading.set(src, p);
+      return p;
+    }
+    async function loadLib(name, label) {
+      try {
+        for (const lib of LIBS[name]) await loadScript(lib);
+      } catch {
+        throw new Error('讀取' + label + '的元件沒有載入成功，請重新整理頁面再試，或改貼文字');
+      }
+    }
+
+    const extOf = name => (name.split('.').pop() || '').toLowerCase();
+    function kindOf(name) {
+      const ext = extOf(name);
+      if (ext === 'pdf') return 'pdf';
+      if (ext === 'docx') return 'docx';
+      if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) return 'image';
+      if (['txt', 'md'].includes(ext)) return 'txt';
+      if (ext === 'doc') throw new Error('舊版 Word（.doc）無法讀取，請另存成 .docx 或 PDF');
+      if (['xls', 'xlsx', 'csv'].includes(ext)) throw new Error('Excel 名單之後會另外提供上傳方式，這裡請上傳報導或介紹');
+      throw new Error('目前不支援這種檔案，請上傳 PDF、Word（.docx）、圖片或文字檔');
+    }
+    const hex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+    async function sha256(buf) { return hex(await crypto.subtle.digest('SHA-256', buf)); }
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+        reader.onerror = () => reject(new Error('圖片處理失敗，請換一個檔案'));
+        reader.readAsDataURL(blob);
+      });
+    }
+    function scaledCanvas(source, width, height, maxW) {
+      const scale = Math.min(1, maxW / width);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(width * scale));
+      c.height = Math.max(1, Math.round(height * scale));
+      const g = c.getContext('2d');
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(source, 0, 0, c.width, c.height);
+      return c;
+    }
+    // 每張頁面圖片壓到 700 KB（base64）以內，6 張加起來才不會超過伺服器的 4.5 MB 上限
+    async function canvasToJpeg(canvas) {
+      for (let round = 0; round < 4; round += 1) {
+        for (const q of [0.85, 0.72, 0.6]) {
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', q));
+          if (!blob) break;
+          const b64 = await blobToBase64(blob);
+          if (b64.length <= MAX_IMAGE_CHARS && b64.startsWith('/9j/')) return b64;
+        }
+        canvas = scaledCanvas(canvas, canvas.width, canvas.height, Math.round(canvas.width * 0.7));
+      }
+      throw new Error('圖片太大，壓縮後仍超過上限，請改貼文字');
+    }
+    async function readImage(file) {
+      let bmp;
+      try { bmp = await createImageBitmap(file); } catch { throw new Error('這張圖片打不開，請換一個檔案'); }
+      return canvasToJpeg(scaledCanvas(bmp, bmp.width, bmp.height, 1600));
+    }
+    async function readPdf(buf) {
+      await loadLib('pdf', ' PDF ');
+      const lib = window.pdfjsLib;
+      if (!lib) throw new Error('讀取 PDF 的元件沒有載入成功，請重新整理頁面再試');
+      lib.GlobalWorkerOptions.workerSrc = LIBS.pdf[1].src;
+      let pdf;
+      try {
+        pdf = await lib.getDocument({ data: new Uint8Array(buf.slice(0)), isEvalSupported: false }).promise;
+      } catch (err) {
+        throw new Error(err?.name === 'PasswordException' ? '這份 PDF 有密碼保護，請先解除密碼' : '這份 PDF 打不開，請確認檔案沒有損壞');
+      }
+      const pages = pdf.numPages;
+      if (pages > MAX_PDF_PAGES) throw new Error('這份 PDF 有 ' + pages + ' 頁，超過 20 頁，請拆成幾份再上傳');
+      const texts = [];
+      for (let i = 1; i <= pages; i += 1) texts.push(pageText(await (await pdf.getPage(i)).getTextContent()));
+      const chars = texts.join('').replace(/\s/g, '').length;
+      if (chars / pages >= TEXT_PER_PAGE) {
+        return { mode: 'text', pages, text: texts.map((t, i) => '[第' + (i + 1) + '頁]\n' + t).join('\n\n'), note: '讀到 ' + pages + ' 頁文字' };
+      }
+      const images = [];
+      for (let i = 1; i <= Math.min(pages, MAX_IMAGES); i += 1) {
+        const page = await pdf.getPage(i);
+        const base = page.getViewport({ scale: 1 });
+        const vp = page.getViewport({ scale: Math.min(2, 1400 / base.width) });
+        const c = document.createElement('canvas');
+        c.width = Math.ceil(vp.width);
+        c.height = Math.ceil(vp.height);
+        const g = c.getContext('2d');
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, c.width, c.height);
+        await page.render({ canvasContext: g, viewport: vp }).promise;
+        images.push(await canvasToJpeg(c));
+      }
+      return { mode: 'images', pages, images,
+        note: '讀不到文字（可能是掃描檔），改用 ' + images.length + ' 張頁面圖片' + (pages > images.length ? '（共 ' + pages + ' 頁，只讀前 ' + images.length + ' 頁）' : '') };
+    }
+    // pdf.js 把每個中文字當成一段：直接相連，只在換行處斷行（用空白相連會變成「測 試 科 技」）
+    // Word 轉出的 PDF 常把「方」讀成部首「⽅」（U+2F45），只把部首區轉回一般字，全形標點不動
+    function pageText(tc) {
+      let s = '';
+      for (const it of tc.items) {
+        if (typeof it.str === 'string') s += it.str;
+        if (it.hasEOL) s += '\n';
+      }
+      return s.replace(/[\u2E80-\u2FDF]/g, c => c.normalize('NFKC'))
+        .replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    }
+    function decodeText(buf) {
+      try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { return new TextDecoder('big5').decode(buf); }
+    }
+
+    async function buildBody() {
+      const q = quick();
+      if (!q) throw new Error('請先回答「你覺得這篇的主角是？」');
+      const note = $('note').value.trim();
+      if (Array.from(note).length > 500) throw new Error('補充說明最多 500 字');
+      const base = { quick_pick: q, context_note: note };
+      const m = mode();
+      if (m === 'text') {
+        const text = $('paste').value.trim();
+        if (text.length < MIN_TEXT) throw new Error('貼上的文字太短（至少 50 字）');
+        if (text.length > MAX_TEXT) throw new Error('貼上的文字太長，請分成幾份上傳');
+        return { body: { ...base, source_type: 'text', snapshot_text: text }, label: '貼上的文字，' + text.length.toLocaleString() + ' 字' };
+      }
+      if (m === 'url') {
+        const raw = $('url').value.trim();
+        let u;
+        try { u = new URL(raw); } catch { throw new Error('網址看起來不完整，請貼完整網址（開頭是 https://）'); }
+        if (!/^https?:$/.test(u.protocol)) throw new Error('只接受一般網頁網址（http 或 https 開頭）');
+        return { body: { ...base, source_type: 'url', source_url: raw }, label: '網址（' + u.hostname + '）' };
+      }
+      if (!picked) throw new Error('請先選擇一個檔案');
+      const kind = kindOf(picked.name);
+      if (picked.size > MAX_FILE_BYTES) throw new Error('檔案太大（超過 20 MB），請壓縮或拆成幾份');
+      if (!picked.size) throw new Error('這個檔案是空的');
+      return { kind, file: picked, base, label: FK[kind] + ' 檔，' + Math.max(1, Math.round(picked.size / 1024)) + ' KB' };
+    }
+
+    async function readFile(prep) {
+      const { kind, file, base } = prep;
+      const buf = await file.arrayBuffer();
+      const body = { ...base, source_type: 'file', file_kind: kind, file_name: file.name, content_sha256: await sha256(buf), page_count: null };
+      let note;
+      if (kind === 'pdf') {
+        const snap = await readPdf(buf);
+        body.page_count = snap.pages;
+        note = snap.note;
+        if (snap.mode === 'images') Object.assign(body, { snapshot_mode: 'images', page_images: snap.images });
+        else Object.assign(body, { snapshot_mode: 'text', snapshot_text: snap.text });
+      } else if (kind === 'image') {
+        Object.assign(body, { snapshot_mode: 'images', page_images: [await readImage(file)] });
+        note = '圖片 1 張';
+      } else {
+        let text;
+        if (kind === 'docx') {
+          await loadLib('docx', ' Word ');
+          if (!window.mammoth) throw new Error('讀取 Word 的元件沒有載入成功，請重新整理頁面再試');
+          try { text = (await window.mammoth.extractRawText({ arrayBuffer: buf })).value; } catch { throw new Error('這份 Word 檔打不開，請另存成 PDF 再試'); }
+        } else {
+          text = decodeText(buf);
+        }
+        text = text.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+        if (text.length < MIN_TEXT) throw new Error('檔案讀不到足夠的文字，請確認內容');
+        if (text.length > MAX_TEXT) throw new Error('檔案文字太長，請分成幾份上傳');
+        Object.assign(body, { snapshot_mode: 'text', snapshot_text: text });
+        note = '讀到 ' + text.length.toLocaleString() + ' 字';
+      }
+      return { body, note };
+    }
+
+    // ---------- 執行 ----------
+    function setRunning(on) {
+      running = on;
+      $('run').disabled = on;
+      $('stop').hidden = !on;
+      $('reset').disabled = on;
+    }
+
+    async function run() {
+      if (running) return;
+      showErr('');
+      $('again').hidden = true;
+      prevId = null;
+      $('stsec').hidden = false;
+      resetSteps();
+      setRunning(true);
+      ctl = new AbortController();
+      let t = performance.now();
+      try {
+        let prep;
+        try { prep = await buildBody(); } catch (err) { setStep('check', 'fail', err.message); throw err; }
+        setStep('check', 'done', prep.label, performance.now() - t);
+        t = performance.now();
+        setStep('read', 'run', prep.file ? '在你的電腦上讀檔，原檔不會上傳' : '');
+        let body = prep.body;
+        let readNote = prep.body?.source_type === 'url' ? '由 AI 去讀這個網址' : '直接使用貼上的文字';
+        if (prep.file) {
+          try { ({ body, note: readNote } = await readFile(prep)); } catch (err) { setStep('read', 'fail', err.message); throw err; }
+        }
+        if (ctl.signal.aborted) throw new DOMException('stop', 'AbortError');
+        setStep('read', 'done', readNote, performance.now() - t);
+        t = performance.now();
+        setStep('ai', 'run', '通常需要 30～90 秒，請不要關閉這個頁面');
+        const r = await api('extract', { method: 'POST', body, signal: ctl.signal });
+        if (!r.ok) {
+          setStep('ai', 'fail', r.data.error, performance.now() - t);
+          if (r.status === 409 && r.data.document_id) {
+            prevId = r.data.document_id;
+            $('again').hidden = false;
+          }
+          throw new Error(r.data.error);
+        }
+        const n = Array.isArray(r.data.items) ? r.data.items.length : 0;
+        setStep('ai', 'done', '整理出 ' + n + ' 筆資料，請在下方確認', performance.now() - t);
+        await openDocument(r.data.document_id);
+      } catch (err) {
+        if (err?.name === 'AbortError') {
+          showErr('已停止等待。如果伺服器已經開始處理，幾分鐘內結果會出現在下方「我的上傳」。');
+          for (const [id] of STEPS) if (stepState[id]?.st === 'run') setStep(id, 'fail', '已停止等待');
+        } else {
+          showErr(err?.message || '發生錯誤，請稍後再試');
+        }
+      } finally {
+        setRunning(false);
+        ctl = null;
+        loadMine();
+      }
+    }
+
+    function resetAll() {
+      if (running) return;
+      if (dirty.size && !window.confirm('草稿還有沒儲存的修改，確定要全部重設嗎？')) return;
+      $('file').value = '';
+      pickFile(null);
+      $('url').value = '';
+      $('paste').value = '';
+      $('note').value = '';
+      for (const r of document.querySelectorAll('input[name=quick]')) r.checked = false;
+      $('m-file').checked = true;
+      syncMode();
+      showErr('');
+      $('again').hidden = true;
+      $('stsec').hidden = true;
+      resetSteps();
+      closeDocument();
+    }
+
+    // ---------- 卷宗 ----------
+    const fmtTime = s => {
+      const d = new Date(s);
+      return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('zh-TW', { hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    };
+    const docName = d => d.file_name || d.source_url || '貼上的文字';
+    const docStatus = d => (d.status === 'extracting' && Date.parse(d.created_at) < Date.now() - STALE_MS ? '處理中斷（可以重新上傳）' : DOC_ST[d.status] || d.status);
+    const editableDoc = d => d.status === 'draft' && d.is_mine === true;
+
+    function closeDocument() {
+      current = null;
+      dirty.clear();
+      $('dsec').hidden = true;
+      $('dossier').replaceChildren();
+    }
+
+    async function openDocument(id, { scroll = true } = {}) {
+      if (dirty.size && current && String(current.document.document_id) !== String(id)
+        && !window.confirm('目前的草稿還有沒儲存的修改，確定要離開嗎？')) return;
+      const r = await api('get', { query: '&id=' + encodeURIComponent(id) });
+      if (!r.ok) { showErr(r.data.error); return; }
+      current = { document: r.data.document, items: Array.isArray(r.data.items) ? r.data.items : [] };
+      dirty.clear();
+      renderDocument();
+      $('dsec').hidden = false;
+      if (scroll) $('dsec').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function companyOptions() {
+      return current.items.filter(i => i.kind === 'company');
+    }
+    function itemLabel(it) {
+      const p = it.payload || {};
+      return it.temp_ref + '｜' + (p.company_name || p.solution_name || p.case_name || '');
+    }
+
+    function matchFlags(it, editable) {
+      const m = it.match_result || {};
+      const out = [];
+      const companyLine = (c, who) => {
+        if (!c) return;
+        if (c.status === 'found') out.push(h('div', { class: 'flag f-o', text: who + '資料庫已有：' + c.company_name + '（' + c.company_id + '）' }));
+        else if (c.status === 'similar') {
+          out.push(h('div', { class: 'flag f-w' }, who + '資料庫有名稱相似的公司，請確認是不是同一家；是的話把統編填進來：',
+            h('ul', null, (c.candidates || []).map(x => h('li', null, x.company_name + '（' + x.company_id + '）',
+              editable && it.kind === 'company' && /^[0-9]{8}$/.test(x.company_id || '')
+                ? h('button', { class: 'btn2', type: 'button', style: 'margin-left:8px;min-height:32px;padding:2px 10px', 'data-fill-id': x.company_id, text: '用這家' })
+                : null)))));
+        } else if (c.status === 'not_found') out.push(h('div', { class: 'flag f-w', text: who + '資料庫沒有這家公司；審核時才會決定要不要新建' }));
+        else if (c.status === 'unchecked') out.push(h('div', { class: 'flag f-w', text: who + '這次沒有完成資料庫對照，審核時會再確認' }));
+      };
+      if (it.kind === 'company') companyLine(m.company, '');
+      if (it.kind === 'solution') {
+        if (m.company?.status === 'no_company') out.push(h('div', { class: 'flag f-w', text: '還沒對到提供方案的公司，請在「提供方案的公司」選一家' }));
+        else companyLine(m.company, '提供公司：');
+        if (Array.isArray(m.duplicates) && m.duplicates.length) {
+          out.push(h('div', { class: 'flag f-d' }, '這家公司在資料庫裡可能已有相同的方案，請確認是不是重複：',
+            h('ul', null, m.duplicates.map(x => h('li', { text: x.solution_name })))));
+        } else if (m.duplicates === 'unchecked') out.push(h('div', { class: 'flag f-w', text: '這次沒有完成重複方案的檢查' }));
+      }
+      if (it.kind === 'case') {
+        if (m.adopter && m.adopter.status !== 'no_company') companyLine(m.adopter, '導入企業：');
+        if (m.provider && m.provider.status !== 'no_company') companyLine(m.provider, '提供廠商：');
+      }
+      return out;
+    }
+
+    function fieldControl(it, def, editable) {
+      const [key, label, type, opts, wide] = def;
+      const p = it.payload || {};
+      const id = 'f-' + it.submission_id + '-' + key;
+      const value = p[key];
+      const wrap = h('div', { class: wide ? 'wide' : null });
+      const lab = h('label', { class: 'fld', for: id, text: label });
+      if (!editable) {
+        let shown = value;
+        if (type === 'select') shown = (opts && opts[value]) || value;
+        if (type === 'bool') shown = value === true ? '有' : value === false ? '沒有' : '';
+        if (type === 'ref') shown = value ? (current.items.find(x => x.temp_ref === value) ? itemLabel(current.items.find(x => x.temp_ref === value)) : value) : '';
+        if (type === 'refs' || type === 'list') shown = Array.isArray(value) ? value.join('、') : '';
+        wrap.append(h('div', { class: 'fld', text: label }), h('p', { class: 'ro', text: shown || '—' }));
+        return wrap;
+      }
+      let control;
+      if (type === 'area') control = h('textarea', { id, value: value || '', rows: 3 });
+      else if (type === 'select' || type === 'bool' || type === 'ref') {
+        let choices;
+        if (type === 'bool') choices = { '': '還不確定', true: '有', false: '沒有' };
+        else if (type === 'ref') {
+          choices = { '': '（沒有）' };
+          for (const c of companyOptions()) choices[c.temp_ref] = itemLabel(c);
+        } else choices = { ...opts };
+        const cur = type === 'bool' ? (value === true ? 'true' : value === false ? 'false' : '') : (value || '');
+        if (cur && !(cur in choices)) choices[cur] = cur;
+        control = h('select', { id }, Object.entries(choices).map(([v, t]) => h('option', { value: v, text: t })));
+        control.value = cur;
+      } else if (type === 'cats') {
+        const chosen = String(value || '').split(',').filter(Boolean);
+        control = h('div', { class: 'checks', id, role: 'group', 'aria-label': label },
+          CATS.map(c => h('label', null, h('input', { type: 'checkbox', value: c, checked: chosen.includes(c) }), c)));
+      } else if (type === 'refs') {
+        const chosen = Array.isArray(value) ? value : [];
+        const sols = current.items.filter(x => x.kind === 'solution');
+        control = h('div', { class: 'checks', id, role: 'group', 'aria-label': label },
+          sols.length ? sols.map(s => h('label', null, h('input', { type: 'checkbox', value: s.temp_ref, checked: chosen.includes(s.temp_ref) }), itemLabel(s)))
+            : h('span', { class: 'hint', text: '這份文件沒有整理出方案' }));
+      } else {
+        const shown = type === 'list' ? (Array.isArray(value) ? value.join('、') : '') : (value || '');
+        control = h('input', { id, type: 'text', value: shown, inputmode: type === 'taxid' ? 'numeric' : null, maxlength: type === 'taxid' ? 8 : null });
+      }
+      control.dataset.key = key;
+      control.dataset.type = type;
+      wrap.append(type === 'cats' || type === 'refs' ? h('div', { class: 'fld', text: label }) : lab, control);
+      return wrap;
+    }
+
+    function readChanges(card, it) {
+      const p = it.payload || {};
+      const changes = {};
+      for (const el of card.querySelectorAll('[data-key]')) {
+        const key = el.dataset.key;
+        const type = el.dataset.type;
+        let v;
+        if (type === 'cats') {
+          // 保留原本的順序（第一個可能代表主要類別），新勾的接在後面
+          const checked = Array.from(el.querySelectorAll('input:checked'), x => x.value);
+          const before = String(p[key] || '').split(',').filter(Boolean);
+          const vals = [...before.filter(c => checked.includes(c)), ...checked.filter(c => !before.includes(c))];
+          if (vals.length > 2) throw new Error('服務類別最多選 2 類');
+          v = vals.join(',');
+          if (v === String(p[key] || '')) continue;
+        } else if (type === 'refs') {
+          v = Array.from(el.querySelectorAll('input:checked'), x => x.value).slice(0, 5);
+          if (JSON.stringify(v) === JSON.stringify(p[key] || [])) continue;
+        } else if (type === 'list') {
+          v = el.value.split(/[、,，;；\n]/).map(x => x.trim()).filter(Boolean).slice(0, 5);
+          if (JSON.stringify(v) === JSON.stringify(p[key] || [])) continue;
+        } else if (type === 'bool') {
+          v = el.value === 'true' ? true : el.value === 'false' ? false : null;
+          if (v === (p[key] ?? null)) continue;
+        } else {
+          v = el.value.trim();
+          if (type === 'taxid' && v && !/^[0-9]{8}$/.test(v)) throw new Error('統編須為 8 碼數字，不確定就留空');
+          if (v === String(p[key] ?? '')) continue;
+        }
+        changes[key] = v;
+      }
+      return changes;
+    }
+
+    // 選了關聯的公司，順手帶入那家公司的名稱與統編（仍可手動改）
+    function onRefChange(card, it, key, ref) {
+      const c = current.items.find(x => x.temp_ref === ref)?.payload || {};
+      const set = (k, v) => { const el = card.querySelector('[data-key="' + k + '"]'); if (el) el.value = v || ''; };
+      if (it.kind === 'solution' && key === 'company_ref') set('company_id', c.company_id);
+      if (it.kind === 'case' && key === 'adopter_ref') { set('company_real_name', c.company_name); set('linked_company_id', c.company_id); }
+      if (it.kind === 'case' && key === 'provider_ref') { set('solution_vendor', c.company_name); set('provider_linked_company_id', c.company_id); }
+    }
+
+    function entityCard(it, docEditable) {
+      const p = it.payload || {};
+      const editable = docEditable && it.status === 'draft';
+      const name = p.company_name || p.solution_name || p.case_name || '（沒有名稱）';
+      const status = h('span', { class: 'chip', text: ITEM_ST[it.status] || it.status });
+      const card = h('article', { class: 'ent' + (it.status === 'withdrawn' ? ' off' : ''), 'data-submission': it.submission_id },
+        h('div', { class: 'hd' },
+          h('span', { class: 'chip k-' + it.kind, text: KL[it.kind] || it.kind }),
+          h('span', { class: 'chip', text: it.temp_ref }),
+          h('span', { class: 'nm', text: name }),
+          status,
+          p._confidence != null ? h('span', { class: 'hint', text: 'AI 把握度 ' + Math.round(p._confidence * 100) + '%（僅供參考）' }) : null));
+      if (it.status === 'rejected' && it.review_note) card.append(h('div', { class: 'flag f-d', text: '退回原因：' + it.review_note }));
+      if (it.status !== 'withdrawn') card.append(...matchFlags(it, editable));
+      const grid = h('div', { class: 'grid' }, FIELDS[it.kind].map(def => fieldControl(it, def, editable)));
+      card.append(grid);
+      if (it.kind === 'case') {
+        card.append(h('details', null, h('summary', { text: '更多欄位（審核時也可以補）' }),
+          h('div', { class: 'grid' }, FIELDS.caseMore.map(def => fieldControl(it, def, editable)))));
+      }
+      if (Array.isArray(p._evidence) && p._evidence.length) {
+        card.append(h('details', null, h('summary', { text: 'AI 的依據（文章原句）' }),
+          h('ul', { class: 'ev' }, p._evidence.map(e => h('li', { text: '「' + e.quote + '」' + (e.page ? '（第 ' + e.page + ' 頁）' : '') })))));
+      }
+      if (editable) {
+        const msg = h('span', { class: 'saved', role: 'status' });
+        const errEl = h('div', { class: 'err', role: 'alert' });
+        const save = h('button', { class: 'btn2', type: 'button', text: '儲存修改' });
+        const excl = h('button', { class: 'btn3', type: 'button', text: '排除這筆' });
+        card.addEventListener('input', () => { dirty.add(it.submission_id); msg.textContent = '有沒儲存的修改'; });
+        card.addEventListener('change', e => {
+          dirty.add(it.submission_id);
+          msg.textContent = '有沒儲存的修改';
+          const k = e.target?.dataset?.key;
+          if (e.target?.dataset?.type === 'ref') onRefChange(card, it, k, e.target.value);
+        });
+        card.addEventListener('click', e => {
+          const fill = e.target?.dataset?.fillId;
+          if (!fill) return;
+          const input = card.querySelector('[data-key="company_id"]');
+          input.value = fill;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.focus();
+        });
+        save.addEventListener('click', async () => {
+          errEl.textContent = '';
+          let changes;
+          try { changes = readChanges(card, it); } catch (err) { errEl.textContent = err.message; return; }
+          if (!Object.keys(changes).length) { dirty.delete(it.submission_id); msg.textContent = '沒有需要儲存的修改'; return; }
+          save.disabled = true;
+          const r = await api('update', { method: 'POST', body: { submission_id: it.submission_id, changes } });
+          save.disabled = false;
+          if (!r.ok) { errEl.textContent = r.data.error; return; }
+          it.payload = r.data.payload;
+          dirty.delete(it.submission_id);
+          renderDocument();
+          document.querySelector('[data-submission="' + it.submission_id + '"] .saved')?.replaceChildren('已儲存');
+        });
+        excl.addEventListener('click', async () => {
+          if (!window.confirm('確定要排除「' + name + '」嗎？排除後這筆不會送審。')) return;
+          errEl.textContent = '';
+          excl.disabled = true;
+          const r = await api('exclude', { method: 'POST', body: { submission_id: it.submission_id } });
+          excl.disabled = false;
+          if (!r.ok) { errEl.textContent = r.data.error; return; }
+          it.status = 'withdrawn';
+          dirty.delete(it.submission_id);
+          renderDocument();
+          loadMine();
+        });
+        card.append(h('div', { class: 'acts' }, save, excl, msg), errEl);
+      }
+      return card;
+    }
+
+    function renderDocument() {
+      const d = current.document;
+      const items = current.items;
+      const editable = editableDoc(d);
+      const box = $('dossier');
+      const head = h('section', { class: 'card' },
+        h('h3', { style: 'margin:0;font-size:18px;overflow-wrap:anywhere', text: docName(d) }),
+        h('div', { class: 'meta' },
+          h('span', { class: 'chip', text: docStatus(d) }),
+          h('span', { class: 'chip', text: SRC[d.source_type] + (d.file_kind ? '・' + FK[d.file_kind] : '') + (d.page_count ? '・' + d.page_count + ' 頁' : '') }),
+          h('span', { class: 'chip', text: '上傳 ' + fmtTime(d.created_at) }),
+          d.is_mine === false ? h('span', { class: 'chip', text: '別人的上傳（唯讀）' }) : null));
+      if (d.ai_summary) head.append(h('p', { style: 'margin:12px 0 0', text: d.ai_summary }));
+      if (d.quick_pick || d.ai_kind) {
+        head.append(h('div', { class: 'cmp' },
+          h('div', null, h('small', { text: '你的判斷' }), QL[d.quick_pick] || '—'),
+          h('div', null, h('small', { text: 'AI 的判斷' }), AIL[d.ai_kind] || '—')));
+        if ((d.quick_pick === 'vendor' && d.ai_kind === 'adopter') || (d.quick_pick === 'adopter' && d.ai_kind === 'vendor')) {
+          head.append(h('div', { class: 'flag f-w', text: '你和 AI 的判斷不同，請特別確認下面整理的內容。' }));
+        }
+      }
+      if (d.status === 'failed' && d.fail_reason) head.append(h('div', { class: 'flag f-d', text: '沒有完成的原因：' + d.fail_reason }));
+      const warnings = Array.isArray(d.ai_warnings) ? d.ai_warnings : [];
+      if (warnings.length) head.append(h('div', { class: 'flag f-w' }, 'AI 的提醒：', h('ul', null, warnings.map(w => h('li', { text: w })))));
+      if (d.context_note) head.append(h('p', { class: 'hint', text: '補充說明：' + d.context_note }));
+      head.append(h('details', null, h('summary', { text: '技術紀錄（給管理者看的）' }),
+        h('p', { class: 'hint', text: '卷宗編號 ' + d.document_id + (d.source_url ? '；網址 ' + d.source_url : '') + (d.submitted_at ? '；送審 ' + fmtTime(d.submitted_at) : '') + (d.withdrawn_at ? '；捨棄 ' + fmtTime(d.withdrawn_at) : '') + (d.external_use ? '；對外用途 ' + d.external_use : '') })));
+
+      const order = { company: 0, solution: 1, case: 2 };
+      const cards = items.slice().sort((a, b) => (order[a.kind] - order[b.kind]) || (a.submission_id - b.submission_id)).map(it => entityCard(it, editable));
+      const parts = [head];
+      if (!items.length && d.status !== 'failed') parts.push(h('p', { class: 'hint', text: '這份資料沒有整理出內容。' }));
+      parts.push(...cards);
+      if (editable) parts.push(finalPanel());
+      else if (d.status === 'submitted') parts.push(h('div', { class: 'flag f-o', text: '已送審，等待管理者審核。審核結果會顯示在每一筆上。' }));
+      box.replaceChildren(...parts);
+    }
+
+    function finalPanel() {
+      const d = current.document;
+      const left = current.items.filter(i => i.status === 'draft').length;
+      const errEl = h('div', { class: 'err', role: 'alert' });
+      const submit = h('button', { class: 'btn', type: 'button', text: '送出審核（' + left + ' 筆）', disabled: !left });
+      const drop = h('button', { class: 'btn3', type: 'button', text: '捨棄整份' });
+      const panel = h('section', { class: 'card final', 'aria-labelledby': 'fin-h' },
+        h('h3', { id: 'fin-h', style: 'margin:0 0 6px;font-size:18px', text: '確認好了就送審' }),
+        h('p', { class: 'hint', style: 'margin:0', text: '送出後就不能再修改；管理者審核通過，資料才會進資料庫。不要的那幾筆請先按「排除這筆」。' }),
+        h('div', { class: 'uses', role: 'radiogroup', 'aria-label': '這份資料可以怎麼用' },
+          h('label', null, h('input', { type: 'radio', name: 'use-' + d.document_id, value: 'allowed' }),
+            h('span', null, '可用於對外服務', h('small', { text: '公開報導或介紹，可以出現在對外的服務或報告裡' }))),
+          h('label', null, h('input', { type: 'radio', name: 'use-' + d.document_id, value: 'internal_only' }),
+            h('span', null, '僅限院內', h('small', { text: '只給院內同仁參考，不對外' })))),
+        h('div', { class: 'acts' }, submit, drop), errEl);
+      submit.addEventListener('click', async () => {
+        errEl.textContent = '';
+        const use = panel.querySelector('input[name="use-' + d.document_id + '"]:checked')?.value;
+        if (!use) { errEl.textContent = '請先選擇這份資料可以怎麼用'; return; }
+        if (dirty.size) { errEl.textContent = '還有沒儲存的修改，請先在那幾筆按「儲存修改」'; return; }
+        if (!window.confirm('確定送出 ' + left + ' 筆給管理者審核嗎？送出後就不能再修改。')) return;
+        submit.disabled = true;
+        const r = await api('submit', { method: 'POST', body: { document_id: d.document_id, external_use: use } });
+        submit.disabled = false;
+        if (!r.ok) { errEl.textContent = r.data.error; return; }
+        await openDocument(d.document_id, { scroll: false });
+        loadMine();
+      });
+      drop.addEventListener('click', async () => {
+        if (!window.confirm('確定捨棄整份嗎？捨棄後這份資料的所有草稿都不會送審。')) return;
+        errEl.textContent = '';
+        drop.disabled = true;
+        const r = await api('withdraw', { method: 'POST', body: { document_id: d.document_id } });
+        drop.disabled = false;
+        if (!r.ok) { errEl.textContent = r.data.error; return; }
+        dirty.clear();
+        await openDocument(d.document_id, { scroll: false });
+        loadMine();
+      });
+      return panel;
+    }
+
+    // ---------- 我的上傳 ----------
+    function countText(c) {
+      const parts = Object.entries(c || {}).filter(([, n]) => n > 0).map(([s, n]) => (ITEM_ST[s] || s) + ' ' + n);
+      return parts.length ? parts.join('、') : '—';
+    }
+    async function loadMine() {
+      const tbody = $('mine');
+      const r = await api('mine');
+      if (!r.ok) {
+        if (r.status === 403) {
+          $('accountNote').textContent = r.data.error + '。共用密碼登入只能查詢，不能上傳；請登出後改用個人帳號登入。';
+          $('accountNote').hidden = false;
+          $('run').disabled = true;
+        }
+        tbody.replaceChildren(h('tr', null, h('td', { colspan: 5, class: 'hint', text: r.data.error })));
+        return;
+      }
+      const docs = Array.isArray(r.data.documents) ? r.data.documents : [];
+      if (!docs.length) { tbody.replaceChildren(h('tr', null, h('td', { colspan: 5, class: 'hint', text: '還沒有上傳紀錄' }))); return; }
+      tbody.replaceChildren(...docs.map(d => h('tr', null,
+        h('td', { class: 'name', text: docName(d) }),
+        h('td', { text: docStatus(d) }),
+        h('td', { text: countText(d.item_counts) }),
+        h('td', { text: fmtTime(d.created_at) }),
+        h('td', null, h('button', { type: 'button', text: d.status === 'draft' ? '繼續編輯' : '查看', onclick: () => openDocument(d.document_id) })))));
+    }
+
+    // ---------- 綁定 ----------
+    for (const r of document.querySelectorAll('input[name=mode]')) r.addEventListener('change', syncMode);
+    $('file').addEventListener('change', e => pickFile(e.target.files[0]));
+    $('url').addEventListener('input', syncSource);
+    $('paste').addEventListener('input', syncSource);
+    const drop = $('drop');
+    drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('on'));
+    drop.addEventListener('drop', e => {
+      e.preventDefault();
+      drop.classList.remove('on');
+      if (e.dataTransfer.files.length > 1) { showErr('一次只能放一個檔案，已先選第一個'); }
+      pickFile(e.dataTransfer.files[0]);
+    });
+    $('run').addEventListener('click', run);
+    $('stop').addEventListener('click', () => ctl?.abort());
+    $('reset').addEventListener('click', resetAll);
+    $('openPrev').addEventListener('click', () => { if (prevId) openDocument(prevId); });
+    window.addEventListener('beforeunload', e => { if (running || dirty.size) { e.preventDefault(); e.returnValue = ''; } });
+    syncMode();
+    renderSteps();
+    loadMine();
+  })();
+  </script>
+  <script src="/global-nav.js"></script>
+</body>
+</html>
