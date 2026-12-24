@@ -9,7 +9,7 @@ const fetchAllSource = html.match(/(async function fetchAll\(\) \{[\s\S]*?\n    
 const countExpression = html.match(/<dd id="home-queryable-count"[^>]*>\{([^{}]+)\}<\/dd>/)[1];
 
 function harness(fetcher) {
-  const state = { allData: [], loading: true, error: null };
+  const state = { allData: [], loading: true, error: null, homeStats: null };
   const requests = [];
   const context = vm.createContext({
     ...state,
@@ -66,4 +66,18 @@ test('successful response displays the formatted length', async () => {
   assert.equal(app.context.loading, false);
   assert.equal(app.context.error, null);
   assert.equal(app.count(), '2,268');
+});
+
+test('stats.json values take precedence even while the solution list is still loading', () => {
+  const app = harness(() => {});
+  app.context.homeStats = { solution_total: 2493 };
+  assert.equal(app.context.loading, true);
+  assert.equal(app.count(), '2,493');
+});
+
+test('stats.json values also take precedence after a solution list failure', async () => {
+  const app = harness(() => ({ ok: false, status: 500 }));
+  await app.load();
+  app.context.homeStats = { solution_total: 2493 };
+  assert.equal(app.count(), '2,493');
 });
