@@ -9,7 +9,7 @@
 | 位置 | 內容 |
 |---|---|
 | `public/` | 靜態頁面。純 HTML + Vanilla JS；`index.html` 例外使用 React UMD + Babel standalone（瀏覽器端編譯）。外部套件一律走 CDN。 |
-| `api/` | Vercel Serverless Functions（Node.js ESM，`export default async function handler(req, res)`）。Hobby 方案上限 12 個，目前 11 個（`/api/csp-report` 由 `feedback.js` 處理）。 |
+| `api/` | Vercel Serverless Functions（Node.js ESM，`export default async function handler(req, res)`）。Hobby 方案上限 12 個，目前 12 個（已滿；`/api/csp-report` 由 `feedback.js` 處理）。 |
 | `_lib/` | API 共用模組：登入驗證與權限（`auth.js`）、密碼政策、公司搜尋、Supabase 寫入、用量記錄、CSP 違規回報（`csp-report.js`）。 |
 | `supabase/functions/` | Supabase Edge Functions：`dash-data`（`/platform-overview` 資料）、`sf-mcp`（唯讀 MCP 連接器）。 |
 | `migrations/` | Supabase SQL 變更紀錄（已在正式庫執行過的歷史；不要合併或改寫）。 |

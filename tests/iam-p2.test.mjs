@@ -488,7 +488,7 @@ test('recordUsage strips non-allowlisted keys and non-primitive values; hash fal
   await assert.doesNotReject(() => recordUsage(request, null, 'ai_search'));
 });
 
-test('static guard: every requireAuth call awaits; business 10, auth actions 2, total 12', () => {
+test('static guard: every requireAuth call awaits; business 11, auth actions 2, total 13', () => {
   const root = new URL('../', import.meta.url);
   const files = [];
   function scan(dir) {
@@ -508,9 +508,10 @@ test('static guard: every requireAuth call awaits; business 10, auth actions 2, 
     }
   }
   assert.deepEqual(errors, [], `Missing await: ${errors.join(', ')}`);
-  assert.equal(calls.filter(call => call.file !== 'api/auth.js').length, 10);
+  // 2026-12-23 PR-U2：api/upload.js 加 1 處
+  assert.equal(calls.filter(call => call.file !== 'api/auth.js').length, 11);
   assert.equal(calls.filter(call => call.file === 'api/auth.js').length, 2);
-  assert.equal(calls.length, 12);
+  assert.equal(calls.length, 13);
 });
 test('restricted sources match main 2675eb5 exactly after only explicitly permitted edits', () => {
   const root = new URL('../', import.meta.url);

@@ -11,7 +11,8 @@
 | `SUPABASE_SERVICE_ROLE_KEY` | 必要（高權限） | `_lib/auth.js` 角色查詢、用量／回饋／聯絡資訊稽核／CSP 紀錄、申請帳號 |
 | `SESSION_SECRET` | 必要 | 簽發與驗證 `sf_session` cookie；更換會讓所有人登出 |
 | `LOG_HASH_SALT` | 必要 | 用量與聯絡資訊稽核紀錄的 IP 雜湊；缺少時雜湊存 null |
-| `ANTHROPIC_API_KEY` | AI 功能必要 | `/api/ask`、`/api/manufacturing-analyze`、`/api/manufacturing-recommend` |
+| `ANTHROPIC_API_KEY` | AI 功能必要 | `/api/ask`、`/api/manufacturing-analyze`、`/api/manufacturing-recommend`、`/api/upload` |
+| `UPLOAD_MODEL` | 選用 | `/api/upload` 的 AI 抽取模型，預設 `claude-sonnet-5-5` |
 | `CLAUDE_API_KEY` | AI 搜尋必要 | `/api/claude`（首頁 AI 搜尋；失敗時前端退回關鍵字解析） |
 | `SHARED_PASSWORD_ENABLED`、`SITE_PASSWORD` | 選用，預設關閉 | 緊急共用密碼登入；改為 `true` 後需 redeploy |
 | `API_KEYS_ALLOWLIST` | 選用 | `x-api-key` 伺服器對伺服器存取 |
@@ -25,7 +26,7 @@
 - Framework preset：Other；不需要 Build Command；輸出為 `public/`，`api/*.js` 自動成為 Serverless Functions。
 - `vercel.json` 管理 rewrite、`/diagnosis.html` 永久 redirect，以及安全標頭與 CSP（CSP 的 `connect-src` 指定了 Supabase 專案網域，換專案時要一起改）。
 - `.vercelignore` 排除 tests、docs、migrations、supabase，這些在執行期間都用不到。
-- Serverless Functions 的 Hobby 上限是 12 個（測試也會檢查數量），目前 11 個：`/api/csp-report` 經 rewrite 由 `api/feedback.js` 處理（2026-12-22）。要新增 API 時，先確認名額，必要時合併現有 API，或升級 Vercel 方案。
+- Serverless Functions 的 Hobby 上限是 12 個（測試也會檢查數量），目前 12 個（已滿）：`/api/csp-report` 經 rewrite 由 `api/feedback.js` 處理（2026-12-22），`api/upload.js` 為第 12 個（2026-12-23）。要新增 API 時，先確認名額，必要時合併現有 API，或升級 Vercel 方案。
 - 流程：PR → Vercel Preview 驗收 → merge `main` → 自動部署。
 - Function Region：`hnd1`（東京，與 Supabase `ap-northeast-1` 同區），由 `vercel.json` 的 `"regions"` 指定（Vercel 後台 Settings → Functions 也已設定相同值）。2026-12-21 前預設在 `iad1`（美國），API 每次查 DB 都要跨太平洋；改到東京後 `/api/stats` 由約 4 秒降到 0.5 秒。Hobby 方案只能選 1 個 region。確認方式：任一 API 回應標頭 `x-vercel-id` 第二段應為 `hnd1`。
 
