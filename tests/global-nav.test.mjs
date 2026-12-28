@@ -21,6 +21,7 @@ const titles = {
   manufacturing: 'AI 評估｜ConsulGent',
   compare: '方案比較｜ConsulGent',
   'strategy-guide': '產業策略｜ConsulGent',
+  upload: '資料上傳｜ConsulGent',
 };
 const pages = [
   ['index', false],
@@ -29,6 +30,7 @@ const pages = [
   ['manufacturing', true],
   ['compare', false],
   ['strategy-guide', false],
+  ['upload', false],
 ];
 
 for (const [page, isDestination] of pages) {
