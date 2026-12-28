@@ -22,6 +22,7 @@ const titles = {
   compare: '方案比較｜ConsulGent',
   'strategy-guide': '產業策略｜ConsulGent',
   upload: '資料上傳｜ConsulGent',
+  review: '審核同仁上傳｜ConsulGent',
 };
 const pages = [
   ['index', false],
@@ -31,6 +32,7 @@ const pages = [
   ['compare', false],
   ['strategy-guide', false],
   ['upload', false],
+  ['review', false],
 ];
 
 for (const [page, isDestination] of pages) {

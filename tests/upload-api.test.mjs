@@ -96,7 +96,7 @@ test('uploads need a personal account: no login, shared password and API keys ar
 });
 
 test('unknown actions and wrong methods are refused before login', async () => {
-  let r = await invoke({ action: 'approve', body: {} });
+  let r = await invoke({ action: 'delete_all', body: {} });
   assert.equal(r.res.statusCode, 404);
   r = await invoke({ action: 'extract', method: 'GET' });
   assert.equal(r.res.statusCode, 405);
@@ -412,4 +412,106 @@ test('normalizeEntities keeps case diagnosis and resistance and drops technical 
   assert.equal(kase.payload.diagnosis, '品檢靠人眼，標準不一');
   assert.equal(kase.payload.resistance, '老師傅不信任系統');
   assert.deepEqual(out.warnings, ['文章疑似廠商自述，成效數字未經查證', '文件提到獎項：某某創新獎（目前不收錄）']);
+});
+
+// ---- PR-U4a 審核（2026-12-29）----
+const pendingRow = (over = {}) => ({ submission_id: 501, document_id: 7, temp_ref: 'k1', kind: 'case', status: 'pending',
+  payload: { case_name: '案例', case_type: '', outcome_status: '' }, ...over });
+
+test('review actions are for super and admin only', async () => {
+  for (const [action, method, body] of [['review_list', 'GET'], ['approve', 'POST', { submission_id: 501 }],
+    ['reject', 'POST', { submission_id: 501, note: 'x' }], ['approve_all', 'POST', { document_id: 7 }]]) {
+    const { res, calls } = await invoke({ action, method, body, role: 'user' });
+    assert.equal(res.statusCode, 403, action);
+    assert.ok(!calls.some(c => c.url.pathname.includes('rpc/upload_')), action);
+  }
+  const shared = await invoke({ action: 'approve', body: { submission_id: 501 }, auth: 'shared', role: 'super' });
+  assert.equal(shared.res.statusCode, 403);
+});
+
+test('review_list returns submitted dossiers with counts, uploader email and no uploader id', async () => {
+  const { res, find } = await invoke({ action: 'review_list', method: 'GET', role: 'admin', db: {
+    'GET upload_documents': () => [200, [
+      { document_id: 7, status: 'submitted', uploaded_by: otherId, uploaded_email: 'pm@iii.org.tw', submitted_at: '2026-12-29T01:00:00Z' },
+      { document_id: 8, status: 'submitted', uploaded_by: userId, uploaded_email: 'tester@iii.org.tw', submitted_at: '2026-12-29T02:00:00Z' }]],
+    'GET upload_submissions': () => [200, [{ document_id: 7, status: 'pending' }, { document_id: 7, status: 'approved' }, { document_id: 8, status: 'pending' }]] } });
+  assert.equal(res.statusCode, 200);
+  const q = find('GET', 'upload_documents')[0].url.searchParams;
+  assert.equal(q.get('status'), 'eq.submitted');
+  assert.match(q.get('select'), /uploaded_email/);
+  const [a, b] = res.body.documents;
+  assert.deepEqual(a.item_counts, { pending: 1, approved: 1 });
+  assert.equal(a.is_mine, false);
+  assert.equal(b.is_mine, true);
+  assert.ok(!('uploaded_by' in a));
+});
+
+test('approve sends only whitelisted reviewer changes and the reviewer from the session', async () => {
+  const { res, find } = await invoke({ action: 'approve', role: 'admin', body: { submission_id: 501, note: ' 補類型 ',
+    changes: { case_type: '實績案例', outcome_status: '實際成效', status: 'approved', approved_ids: ['x'] } }, db: {
+    'GET upload_submissions': () => [200, [pendingRow()]],
+    'POST rpc/upload_approve': () => [200, { submission_id: 501, kind: 'case', approved_ids: ['temp_case:3'] }] } });
+  assert.equal(res.statusCode, 200);
+  const body = find('POST', 'rpc/upload_approve')[0].body;
+  assert.deepEqual(body, { p_submission_id: 501, p_reviewer: userId, p_review: { case_type: '實績案例', outcome_status: '實際成效' }, p_note: '補類型' });
+  assert.equal(find('POST', 'usage_logs').length, 1);
+});
+
+test('approve reports database rule messages and refuses non-pending rows', async () => {
+  const blocked = await invoke({ action: 'approve', role: 'admin', body: { submission_id: 501 }, db: {
+    'GET upload_submissions': () => [200, [pendingRow({ kind: 'solution', temp_ref: 's1' })]],
+    'POST rpc/upload_approve': () => [400, { code: 'P0001', message: '提供公司 c1 還沒核准（pending），請先核准公司' }] } });
+  assert.equal(blocked.res.statusCode, 400);
+  assert.equal(blocked.res.body.error, '提供公司 c1 還沒核准（pending），請先核准公司');
+  const done = await invoke({ action: 'approve', role: 'super', body: { submission_id: 501 }, db: {
+    'GET upload_submissions': () => [200, [pendingRow({ status: 'approved' })]] } });
+  assert.equal(done.res.statusCode, 409);
+  assert.equal(done.find('POST', 'rpc/upload_approve').length, 0);
+  const missing = await invoke({ action: 'approve', role: 'super', body: { submission_id: 501 }, db: { 'GET upload_submissions': () => [200, []] } });
+  assert.equal(missing.res.statusCode, 404);
+  const badId = await invoke({ action: 'approve', role: 'super', body: { submission_id: '1;drop' } });
+  assert.equal(badId.res.statusCode, 400);
+  const badType = await invoke({ action: 'approve', role: 'super', body: { submission_id: 501, changes: { has_ai: 'maybe' } }, db: {
+    'GET upload_submissions': () => [200, [pendingRow({ kind: 'solution', payload: { solution_name: 'A' } })]] } });
+  assert.equal(badType.res.statusCode, 400);
+  assert.equal(badType.find('POST', 'rpc/upload_approve').length, 0);
+});
+
+test('reject needs a reason the uploader will see', async () => {
+  const none = await invoke({ action: 'reject', role: 'admin', body: { submission_id: 501, note: '  ' } });
+  assert.equal(none.res.statusCode, 400);
+  assert.equal(none.find('POST', 'rpc/upload_reject').length, 0);
+  const { res, find } = await invoke({ action: 'reject', role: 'admin', body: { submission_id: 501, note: '與既有方案重複' }, db: {
+    'POST rpc/upload_reject': () => [200, { submission_id: 501, status: 'rejected' }] } });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(find('POST', 'rpc/upload_reject')[0].body, { p_submission_id: 501, p_reviewer: userId, p_note: '與既有方案重複' });
+});
+
+test('approve_all goes company, solution, case and stops at the first failure', async () => {
+  const order = [];
+  const { res } = await invoke({ action: 'approve_all', role: 'super', body: { document_id: 7 }, db: {
+    'GET upload_submissions': call => {
+      assert.equal(call.url.searchParams.get('status'), 'eq.pending');
+      return [200, [{ submission_id: 10, temp_ref: 'k1', kind: 'case' }, { submission_id: 11, temp_ref: 's1', kind: 'solution' },
+        { submission_id: 12, temp_ref: 'c2', kind: 'company' }, { submission_id: 13, temp_ref: 'a1', kind: 'award' },
+        { submission_id: 14, temp_ref: 'c1', kind: 'company' }]];
+    },
+    'POST rpc/upload_approve': call => {
+      order.push(call.body.p_submission_id);
+      return call.body.p_submission_id === 10 ? [400, { code: 'P0001', message: '請選案例類型（輔導規劃或實績案例）' }] : [200, {}];
+    } } });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(order, [12, 14, 11, 10]);
+  assert.deepEqual(res.body.approved, ['c2', 'c1', 's1']);
+  assert.deepEqual(res.body.failed, { submission_id: 10, temp_ref: 'k1', error: '請選案例類型（輔導規劃或實績案例）' });
+  assert.deepEqual(res.body.skipped, ['a1']);
+  const empty = await invoke({ action: 'approve_all', role: 'super', body: { document_id: 7 }, db: { 'GET upload_submissions': () => [200, []] } });
+  assert.equal(empty.res.statusCode, 409);
+});
+
+test('get returns review results so uploaders can see why a row was rejected', async () => {
+  const { find } = await invoke({ action: 'get', method: 'GET', query: { id: '7' }, db: {
+    'GET upload_documents': () => [200, [{ document_id: 7, uploaded_by: userId, status: 'submitted' }]],
+    'GET upload_submissions': () => [200, []] } });
+  assert.match(find('GET', 'upload_submissions')[0].url.searchParams.get('select'), /review_note,review_payload,approved_ids/);
 });
