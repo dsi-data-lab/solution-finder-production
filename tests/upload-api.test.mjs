@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import handler, { normalizeUrl, resetUploadLimitsForTests } from '../api/upload.js';
 import { createSessionValue, createUserSessionValue, resetAuthCacheForTests } from '../_lib/auth.js';
-import { mergeDraft, normalizeEntities } from '../_lib/upload-extract.js';
+import { buildPrompt, mergeDraft, normalizeEntities } from '../_lib/upload-extract.js';
 
 // 全部是合成資料；Supabase 與 Claude API 都以假 fetch 回應，不連任何外部服務。
 const root = new URL('../', import.meta.url);
@@ -388,4 +388,28 @@ test('the upload API never names the service key in responses and documents its 
   assert.match(source, /原檔不存/);
   assert.doesNotMatch(source, /storage\/v1/);
   assert.doesNotMatch(source, /res\.status\([^)]*\)\.json\([^)]*SERVICE_ROLE/);
+});
+
+// ---- 小修一（2026-12-28）----
+test('extraction prompt asks for case diagnosis and resistance and plain-language warnings', () => {
+  const prompt = buildPrompt({ mode: 'text', note: '' });
+  assert.match(prompt, /"diagnosis":"","resistance":""/);
+  assert.match(prompt, /description、pain_points、diagnosis、resistance、resolution、outcome/);
+  assert.match(prompt, /不要併進 resolution/);
+  assert.match(prompt, /9\. warnings 是給一般同仁看的提醒/);
+  assert.match(prompt, /沒有頁碼、欄位沒寫是正常情況，不必提醒/);
+});
+
+test('normalizeEntities keeps case diagnosis and resistance and drops technical warnings', () => {
+  const out = normalizeEntities({
+    warnings: ['evidence 頁碼皆為 null', '內容為 JSON 格式', '文章疑似廠商自述，成效數字未經查證'],
+    entities: [
+      { ref: 'c1', kind: 'company', name: '澄光視覺', role: 'adopter' },
+      { ref: 'k1', kind: 'case', name: '澄光導入 AI 品檢', adopter_ref: 'c1',
+        fields: { pain_points: '退貨率高', diagnosis: '品檢靠人眼，標準不一', resistance: '老師傅不信任系統', resolution: '導入 AOI', outcome: '退貨率降到 0.3%' } },
+      { kind: 'award', name: '某某創新獎' }] });
+  const kase = out.rows.find(r => r.kind === 'case');
+  assert.equal(kase.payload.diagnosis, '品檢靠人眼，標準不一');
+  assert.equal(kase.payload.resistance, '老師傅不信任系統');
+  assert.deepEqual(out.warnings, ['文章疑似廠商自述，成效數字未經查證', '文件提到獎項：某某創新獎（目前不收錄）']);
 });

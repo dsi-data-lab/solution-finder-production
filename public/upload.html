@@ -156,6 +156,7 @@
     .btn2 { border: 1px solid var(--up-line); border-radius: 10px; padding: 10px 16px; min-height: 44px; background: var(--up-card); color: var(--up-ink); }
     .btn3 { border: 1px solid #B33A3A; border-radius: 10px; padding: 10px 16px; min-height: 44px; background: var(--up-card); color: var(--up-df); }
     .err { color: var(--up-df); font-size: 14px; margin-top: 8px; }
+    .armed, .armed:hover { background: #B33A3A; border-color: #B33A3A; color: #fff; }
     .steps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
     .step { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; align-items: center; border: 1px solid var(--up-line); border-radius: 10px; padding: 9px 12px; background: var(--up-card); }
     .step .st { text-align: center; border-radius: 6px; font-size: 13px; font-weight: 500; padding: 2px 0; }
@@ -324,6 +325,7 @@
           <tbody id="mine"><tr><td colspan="5" class="hint">讀取中…</td></tr></tbody>
         </table>
       </div>
+      <div class="err" id="mineMsg" role="alert"></div>
     </section>
   </main>
 
@@ -457,6 +459,42 @@
     const mode = () => document.querySelector('input[name=mode]:checked').value;
     const quick = () => document.querySelector('input[name=quick]:checked')?.value || '';
     const showErr = text => { $('err').textContent = text || ''; };
+
+    // 換了要處理的資料，就清掉上一次的錯誤、「打開上次的結果」和進度，免得看起來像新資料的結果
+    function clearOutcome() {
+      if (running) return;
+      showErr('');
+      $('again').hidden = true;
+      prevId = null;
+      $('stsec').hidden = true;
+      resetSteps();
+    }
+
+    // 兩段式確認：第一次按，按鈕變成「再按一次…」；3 秒內再按才執行，逾時恢復原狀。
+    // 不用瀏覽器的確認視窗（有些瀏覽器或 App 內嵌視窗會擋掉，按鈕看起來就像沒反應）。
+    // 連點兩下（兩次間隔不到 0.4 秒）只算第一下，避免手快直接執行。
+    const ARM_MS = 3000;
+    const DOUBLE_MS = 400;
+    function twoStep(btn, { armedText, needConfirm = () => true, precheck = () => true, action }) {
+      const label = btn.textContent;
+      let timer = null;
+      let armedAt = 0;
+      const disarm = () => { clearTimeout(timer); timer = null; btn.textContent = label; btn.classList.remove('armed'); };
+      btn.addEventListener('click', async () => {
+        if (!timer) {
+          if (!precheck()) return;
+          if (!needConfirm()) { await action(); return; }
+          armedAt = performance.now();
+          timer = setTimeout(disarm, ARM_MS);
+          btn.textContent = armedText;
+          btn.classList.add('armed');
+          return;
+        }
+        if (performance.now() - armedAt < DOUBLE_MS) return;
+        disarm();
+        await action();
+      });
+    }
 
     function syncMode() {
       const m = mode();
@@ -645,7 +683,7 @@
       const kind = kindOf(picked.name);
       if (picked.size > MAX_FILE_BYTES) throw new Error('檔案太大（超過 20 MB），請壓縮或拆成幾份');
       if (!picked.size) throw new Error('這個檔案是空的');
-      return { kind, file: picked, base, label: FK[kind] + ' 檔，' + Math.max(1, Math.round(picked.size / 1024)) + ' KB' };
+      return { kind, file: picked, base, label: FK[kind] + (kind === 'image' ? '' : ' 檔') + '，' + Math.max(1, Math.round(picked.size / 1024)) + ' KB' };
     }
 
     async function readFile(prep) {
@@ -741,7 +779,6 @@
 
     function resetAll() {
       if (running) return;
-      if (dirty.size && !window.confirm('草稿還有沒儲存的修改，確定要全部重設嗎？')) return;
       $('file').value = '';
       pickFile(null);
       $('url').value = '';
@@ -773,11 +810,23 @@
       $('dossier').replaceChildren();
     }
 
-    async function openDocument(id, { scroll = true } = {}) {
-      if (dirty.size && current && String(current.document.document_id) !== String(id)
-        && !window.confirm('目前的草稿還有沒儲存的修改，確定要離開嗎？')) return;
+    let leaveArm = null;
+    async function openDocument(id, { scroll = true, msgEl = $('err') } = {}) {
+      msgEl.textContent = '';
+      if (dirty.size && current && String(current.document.document_id) !== String(id)) {
+        // 和 twoStep 同一套規則：第一次只提醒，3 秒內再按同一份才放棄修改；連點兩下只算一下
+        const now = performance.now();
+        const age = leaveArm && leaveArm.id === String(id) ? now - leaveArm.at : Infinity;
+        if (age > ARM_MS) {
+          leaveArm = { id: String(id), at: now };
+          msgEl.textContent = '目前的草稿還有沒儲存的修改。要放棄修改、打開這一份，請在 3 秒內再按一次。';
+          return;
+        }
+        if (age < DOUBLE_MS) return;
+        leaveArm = null;
+      }
       const r = await api('get', { query: '&id=' + encodeURIComponent(id) });
-      if (!r.ok) { showErr(r.data.error); return; }
+      if (!r.ok) { msgEl.textContent = r.data.error; return; }
       current = { document: r.data.document, items: Array.isArray(r.data.items) ? r.data.items : [] };
       dirty.clear();
       renderDocument();
@@ -974,8 +1023,7 @@
           renderDocument();
           document.querySelector('[data-submission="' + it.submission_id + '"] .saved')?.replaceChildren('已儲存');
         });
-        excl.addEventListener('click', async () => {
-          if (!window.confirm('確定要排除「' + name + '」嗎？排除後這筆不會送審。')) return;
+        twoStep(excl, { armedText: '再按一次確認排除', action: async () => {
           errEl.textContent = '';
           excl.disabled = true;
           const r = await api('exclude', { method: 'POST', body: { submission_id: it.submission_id } });
@@ -985,7 +1033,7 @@
           dirty.delete(it.submission_id);
           renderDocument();
           loadMine();
-        });
+        } });
         card.append(h('div', { class: 'acts' }, save, excl, msg), errEl);
       }
       return card;
@@ -1044,21 +1092,21 @@
           h('label', null, h('input', { type: 'radio', name: 'use-' + d.document_id, value: 'internal_only' }),
             h('span', null, '僅限院內', h('small', { text: '只給院內同仁參考，不對外' })))),
         h('div', { class: 'acts' }, submit, drop), errEl);
-      submit.addEventListener('click', async () => {
+      const use = () => panel.querySelector('input[name="use-' + d.document_id + '"]:checked')?.value;
+      twoStep(submit, { armedText: '再按一次確認送出 ' + left + ' 筆', precheck: () => {
         errEl.textContent = '';
-        const use = panel.querySelector('input[name="use-' + d.document_id + '"]:checked')?.value;
-        if (!use) { errEl.textContent = '請先選擇這份資料可以怎麼用'; return; }
-        if (dirty.size) { errEl.textContent = '還有沒儲存的修改，請先在那幾筆按「儲存修改」'; return; }
-        if (!window.confirm('確定送出 ' + left + ' 筆給管理者審核嗎？送出後就不能再修改。')) return;
+        if (!use()) { errEl.textContent = '請先選擇這份資料可以怎麼用'; return false; }
+        if (dirty.size) { errEl.textContent = '還有沒儲存的修改，請先在那幾筆按「儲存修改」'; return false; }
+        return true;
+      }, action: async () => {
         submit.disabled = true;
-        const r = await api('submit', { method: 'POST', body: { document_id: d.document_id, external_use: use } });
+        const r = await api('submit', { method: 'POST', body: { document_id: d.document_id, external_use: use() } });
         submit.disabled = false;
         if (!r.ok) { errEl.textContent = r.data.error; return; }
         await openDocument(d.document_id, { scroll: false });
         loadMine();
-      });
-      drop.addEventListener('click', async () => {
-        if (!window.confirm('確定捨棄整份嗎？捨棄後這份資料的所有草稿都不會送審。')) return;
+      } });
+      twoStep(drop, { armedText: '再按一次確認捨棄', action: async () => {
         errEl.textContent = '';
         drop.disabled = true;
         const r = await api('withdraw', { method: 'POST', body: { document_id: d.document_id } });
@@ -1067,7 +1115,7 @@
         dirty.clear();
         await openDocument(d.document_id, { scroll: false });
         loadMine();
-      });
+      } });
       return panel;
     }
 
@@ -1095,26 +1143,28 @@
         h('td', { text: docStatus(d) }),
         h('td', { text: countText(d.item_counts) }),
         h('td', { text: fmtTime(d.created_at) }),
-        h('td', null, h('button', { type: 'button', text: d.status === 'draft' ? '繼續編輯' : '查看', onclick: () => openDocument(d.document_id) })))));
+        h('td', null, h('button', { type: 'button', text: d.status === 'draft' ? '繼續編輯' : '查看', onclick: () => openDocument(d.document_id, { msgEl: $('mineMsg') }) })))));
     }
 
     // ---------- 綁定 ----------
-    for (const r of document.querySelectorAll('input[name=mode]')) r.addEventListener('change', syncMode);
-    $('file').addEventListener('change', e => pickFile(e.target.files[0]));
-    $('url').addEventListener('input', syncSource);
-    $('paste').addEventListener('input', syncSource);
+    for (const r of document.querySelectorAll('input[name=mode]')) r.addEventListener('change', () => { syncMode(); clearOutcome(); });
+    for (const r of document.querySelectorAll('input[name=quick]')) r.addEventListener('change', clearOutcome);
+    $('file').addEventListener('change', e => { pickFile(e.target.files[0]); clearOutcome(); });
+    $('url').addEventListener('input', () => { syncSource(); clearOutcome(); });
+    $('paste').addEventListener('input', () => { syncSource(); clearOutcome(); });
     const drop = $('drop');
     drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
     drop.addEventListener('dragleave', () => drop.classList.remove('on'));
     drop.addEventListener('drop', e => {
       e.preventDefault();
       drop.classList.remove('on');
-      if (e.dataTransfer.files.length > 1) { showErr('一次只能放一個檔案，已先選第一個'); }
       pickFile(e.dataTransfer.files[0]);
+      clearOutcome();
+      if (e.dataTransfer.files.length > 1) showErr('一次只能放一個檔案，已先選第一個');
     });
     $('run').addEventListener('click', run);
     $('stop').addEventListener('click', () => ctl?.abort());
-    $('reset').addEventListener('click', resetAll);
+    twoStep($('reset'), { armedText: '再按一次放棄修改並重設', needConfirm: () => dirty.size > 0, action: resetAll });
     $('openPrev').addEventListener('click', () => { if (prevId) openDocument(prevId); });
     window.addEventListener('beforeunload', e => { if (running || dirty.size) { e.preventDefault(); e.returnValue = ''; } });
     syncMode();
