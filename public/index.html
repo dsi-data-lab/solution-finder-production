@@ -211,6 +211,25 @@
 
     const PAGE_SIZE = 20;
 
+    // 首頁統計數字：崇惟的排程每小時寫入 Supabase Storage 公開 JSON；讀不到、格式不符或過期時改回現行算法。
+    const HOME_STATS_URL = "https://apdbvjruevjprslhhvlx.supabase.co/storage/v1/object/public/public-stats/home/stats.json";
+    const HOME_STATS_MAX_AGE_MS = 3 * 60 * 60 * 1000; // 超過 3 小時視為過期，改用現行算法
+    const HOME_STATS_FIELDS = ["solution_total", "ai_solution_total", "new_solutions_30d", "company_total", "case_total", "source_total"];
+    const parseHomeStats = (data, now) => {
+      if (!data || typeof data !== "object" || data.version !== 1) return null;
+      const generatedAt = Date.parse(data.generated_at);
+      if (!Number.isFinite(generatedAt)) return null;
+      const age = now - generatedAt;
+      if (!(age >= 0 && age <= HOME_STATS_MAX_AGE_MS)) return null;
+      const stats = { generated_at: data.generated_at };
+      for (const field of HOME_STATS_FIELDS) {
+        const value = data[field];
+        if (typeof value !== "number" || !Number.isInteger(value) || value < 0) return null;
+        stats[field] = value;
+      }
+      return stats;
+    };
+
     const formatCurrency = (num) => {
       if (num === null || num === undefined || num === "") return "未提供";
       return "NT$ " + Number(num).toLocaleString();
@@ -683,6 +702,7 @@
       const [roiModal, setROIModal] = useState(null);
       const [showFilterTip, setShowFilterTip] = useState(false);
       const [databaseStats, setDatabaseStats] = useState(null);
+      const [homeStats, setHomeStats] = useState(null);
       const listTopRef = useRef(null);
       const companyDetailCache = useRef(new Map());
       const companyDetailPending = useRef(new Map());
@@ -883,6 +903,27 @@
         }
 
         fetchDatabaseStats();
+        return () => {
+          isCurrent = false;
+        };
+      }, []);
+
+      // 首頁統計數字（預先產生的 JSON）：與方案清單、/api/stats 平行讀取，失敗時保留 null 改用現行算法。
+      useEffect(() => {
+        let isCurrent = true;
+
+        async function fetchHomeStats() {
+          try {
+            const res = await fetch(HOME_STATS_URL);
+            if (!res.ok) return;
+            const stats = parseHomeStats(await res.json(), Date.now());
+            if (isCurrent && stats) setHomeStats(stats);
+          } catch {
+            // The homepage falls back to allData and /api/stats when the JSON is unavailable.
+          }
+        }
+
+        fetchHomeStats();
         return () => {
           isCurrent = false;
         };
@@ -1577,18 +1618,20 @@
       const renderHome = () => {
         const homeReady = !loading && !error;
         const homeCount = value => (homeReady ? value.toLocaleString() : "—");
-        const homeAiCount = homeCount(allData.filter(item => item.ai).length);
-        const homeSourceCount = homeCount(new Set(allData.map(item => item.p).filter(Boolean)).size);
-        const homeCaseCount = databaseStats?.caseTotal?.toLocaleString() ?? "—";
-        const homeCompanyCount = databaseStats?.companyTotal?.toLocaleString() ?? "—";
-        const homeNewCount = databaseStats?.newThisMonth?.toLocaleString() ?? "—";
+        // 統計數字以 homeStats（stats.json）為準；沒有時沿用現行算法。問答示範不改（示範筆數須等於「試試這題」的結果筆數）。
+        const homeSolutionCount = homeStats ? homeStats.solution_total.toLocaleString() : homeCount(allData.length);
+        const homeAiCount = homeStats ? homeStats.ai_solution_total.toLocaleString() : homeCount(allData.filter(item => item.ai).length);
+        const homeSourceCount = homeStats ? homeStats.source_total.toLocaleString() : homeCount(new Set(allData.map(item => item.p).filter(Boolean)).size);
+        const homeCaseCount = homeStats ? homeStats.case_total.toLocaleString() : (databaseStats?.caseTotal?.toLocaleString() ?? "—");
+        const homeCompanyCount = homeStats ? homeStats.company_total.toLocaleString() : (databaseStats?.companyTotal?.toLocaleString() ?? "—");
+        const homeNewCount = homeStats ? homeStats.new_solutions_30d.toLocaleString() : (databaseStats?.newThisMonth?.toLocaleString() ?? "—");
         const homeEntries = [
-          { id: "solution", icon: "fa-layer-group", kicker: "SOLUTIONS", title: "找合適方案", text: `${homeCount(allData.length)} 筆政府計畫收錄方案，可依地區、類別篩選並加入比較。`, action: "開始搜尋", href: "/", onClick: homeLinkClick(openHomeSolution) },
+          { id: "solution", icon: "fa-layer-group", kicker: "SOLUTIONS", title: "找合適方案", text: `${homeSolutionCount} 筆政府計畫收錄方案，可依地區、類別篩選並加入比較。`, action: "開始搜尋", href: "/", onClick: homeLinkClick(openHomeSolution) },
           { id: "company", icon: "fa-building", kicker: "COMPANIES", title: "查公司收錄狀況", text: `輸入統編或公司名稱，看 ${homeCompanyCount} 家廠商在各計畫的方案與狀態。`, action: "開始查詢", href: "/?tab=company", onClick: homeLinkClick(openHomeCompany) },
           { id: "cases", icon: "fa-book-open", kicker: "CASES", title: "看輔導案例", text: `${homeCaseCount} 則真實輔導案例，看同業怎麼導入、遇到哪些問題。`, action: "前往案例", href: "/dashboard.html#cases" },
         ];
         const homePillars = [
-          { id: "ai", name: "AI", title: "方案與選型", value: homeCount(allData.length), text: `筆可查詢方案・AI 方案 ${homeAiCount} 筆・本月新增 ${homeNewCount} 筆` },
+          { id: "ai", name: "AI", title: "方案與選型", value: homeSolutionCount, text: `筆可查詢方案・AI 方案 ${homeAiCount} 筆・本月新增 ${homeNewCount} 筆` },
           { id: "gov", name: "GOV", title: "政府資源", value: homeSourceCount, text: "個收錄來源，以政府計畫與平台為主，每筆標示出處與查核狀態。", link: { href: "/sources.html", label: "資料來源說明" } },
           { id: "case", name: "CASE", title: "案例與研究", value: homeCaseCount, text: "則輔導案例，看同業怎麼導入、遇到哪些問題。", link: { href: "/dashboard.html#cases", label: "案例知識庫" } },
           { id: "mcp", name: "MCP", title: "你的 Agent", value: "唯讀上線", text: "AI 助理可透過 MCP 直接查詢資料庫，不能寫入。", link: { href: "/mcp.html", label: "MCP 串接說明" } },
@@ -1661,7 +1704,7 @@
               </div>
               <div className="mt-4">
                 <a id="home-demo-capsule" href="/sources.html" className="inline-block rounded-full bg-brand-50 px-3 py-2 text-xs font-medium leading-5 text-brand-800 hover:underline">
-                  {loading || error ? "—" : allData.length.toLocaleString()} 筆方案・{loading || error ? "—" : databaseStats?.companyTotal?.toLocaleString() ?? "—"} 家廠商・來源狀態定期查核 →
+                  {homeStats ? homeStats.solution_total.toLocaleString() : (loading || error ? "—" : allData.length.toLocaleString())} 筆方案・{homeStats ? homeStats.company_total.toLocaleString() : (loading || error ? "—" : databaseStats?.companyTotal?.toLocaleString() ?? "—")} 家廠商・來源狀態定期查核 →
                 </a>
               </div>
             </div>
@@ -1808,7 +1851,7 @@
                       <span className="mt-2 block text-sm font-bold text-slate-800">{pillar.title}</span>
                     </dt>
                     {pillar.id === "ai"
-                      ? <dd id="home-queryable-count" data-countup="ai" className="mt-3 text-2xl font-black tabular-nums text-slate-900">{loading || error ? "—" : allData.length.toLocaleString()}</dd>
+                      ? <dd id="home-queryable-count" data-countup="ai" className="mt-3 text-2xl font-black tabular-nums text-slate-900">{homeStats ? homeStats.solution_total.toLocaleString() : (loading || error ? "—" : allData.length.toLocaleString())}</dd>
                       : <dd data-countup={pillar.id} className="mt-3 text-2xl font-black tabular-nums text-slate-900">{pillar.value}</dd>}
                     <dd className="mt-1 text-xs leading-5 text-slate-600">{pillar.text}</dd>
                     {pillar.link && <dd className="mt-2"><a className="text-xs font-semibold text-brand-700 hover:underline" href={pillar.link.href}>{pillar.link.label} →</a></dd>}
