@@ -17,6 +17,7 @@ export function buildPrompt({ mode, url, note, pages, imagesUsed }) {
 - company：公司（方案提供者，或導入方企業）
 - solution：數位轉型方案、產品或服務
 - case：導入案例。只有主角是「導入方企業」，而且內容具備「痛點 → 導入 → 成效」時才算案例；主角是方案商或技術介紹時，只建 solution，不建 case。每筆案例只能有 1 家導入企業，多家就拆成多筆。
+  案例欄位要分開寫，不要混在一起：pain_points 是導入前看到的問題；diagnosis 是找出的根本原因或診斷結論（例如「品檢靠人眼，標準不一」）；resolution 是導入了什麼、怎麼做；resistance 是導入過程遇到的阻力或困難（例如人員不習慣、資料不足、預算）；outcome 是成效。文件有寫診斷或阻力時，各自填進 diagnosis、resistance，不要併進 resolution；沒寫就留空。
 - 文件提到的獎項或認證不要建實體，寫進 warnings（例如「文件提到獎項：○○獎」）。
 
 規則：
@@ -26,8 +27,9 @@ export function buildPrompt({ mode, url, note, pages, imagesUsed }) {
 4. confidence 為 0～1，代表你對「這個實體存在、類型正確」的把握。
 5. 實體用 ref 互相關聯：公司 c1、c2…；方案 s1…；案例 k1…。
 6. industry_category 只能從這 9 類選 1～2 個：${CATS.join('、')}。
-7. description、pain_points、resolution、outcome 用你自己的話摘要，各 80 字以內，不要整段照抄。
+7. description、pain_points、diagnosis、resistance、resolution、outcome 用你自己的話摘要，各 80 字以內，不要整段照抄。
 8. 公司名稱以文件寫法為準；若上傳說明與文件矛盾，以文件為準，並寫進 warnings。
+9. warnings 是給一般同仁看的提醒：只寫需要人確認的事（例如文件前後矛盾、內容像廠商自述或廣告、提到獎項），每則一句白話中文。不要出現欄位名稱、英文代號或 evidence、null、JSON、ref 這類技術詞；沒有頁碼、欄位沒寫是正常情況，不必提醒。
 
 上傳者提供的背景（只供參考，不是事實來源）：${note || '（無）'}
 
@@ -38,7 +40,7 @@ ${mode === 'url' ? `這份文件是一個網址：${url}
  "entities":[
   {"ref":"c1","kind":"company","name":"某某股份有限公司","role":"provider","fields":{"company_id":"","website":"","city":""},"evidence":[{"quote":"…","page":1}],"confidence":0.9},
   {"ref":"s1","kind":"solution","name":"方案名稱","provider_ref":"c1","fields":{"description":"","industry_category":["生產物流"],"has_ai":true,"target_industry":["塑膠製品"],"website":""},"evidence":[{"quote":"…","page":1}],"confidence":0.85},
-  {"ref":"k1","kind":"case","name":"案例名稱","adopter_ref":"c2","provider_ref":"c1","solution_refs":["s1"],"fields":{"industry":"","pain_points":"","resolution":"","outcome":""},"evidence":[{"quote":"…","page":2}],"confidence":0.8}
+  {"ref":"k1","kind":"case","name":"案例名稱","adopter_ref":"c2","provider_ref":"c1","solution_refs":["s1"],"fields":{"industry":"","pain_points":"","diagnosis":"","resistance":"","resolution":"","outcome":""},"evidence":[{"quote":"…","page":2}],"confidence":0.8}
  ],
  "warnings":[]}
 ai_kind 只能是 vendor、adopter、other。role 只能是 provider、adopter、other。
@@ -100,8 +102,11 @@ function confidence(value) {
 }
 
 // 把 AI 的實體整理成草稿列：重新編 temp_ref、只留白名單欄位、欄位名稱對齊 upload_approve()
+// 給同仁看的提醒：拿掉講「我們自己的 JSON 格式」的技術提醒（例如「evidence 頁碼皆為 null」）
+const TECH_WARNING = /evidence|\bnull\b|json|\bref\b|temp_ref|confidence/i;
+
 export function normalizeEntities(json) {
-  const warnings = strList(json?.warnings, 20, 200);
+  const warnings = strList(json?.warnings, 20, 200).filter(w => !TECH_WARNING.test(w));
   const raw = (Array.isArray(json?.entities) ? json.entities : []).filter(e => e && typeof e === 'object');
   const kept = [];
   for (const e of raw) {
@@ -147,7 +152,8 @@ export function normalizeEntities(json) {
     return { temp_ref: e.__ref, kind: 'case', payload: {
       case_name: str(e.name, 200), adopter_ref: mapRef(e.adopter_ref, 'c'), provider_ref: mapRef(e.provider_ref, 'c'),
       solution_refs: (Array.isArray(e.solution_refs) ? e.solution_refs : []).map(r => mapRef(r, 's')).filter(Boolean).slice(0, 5),
-      industry: str(f.industry, 50), pain_points: str(f.pain_points, 500), diagnosis: '', resistance: '',
+      industry: str(f.industry, 50), pain_points: str(f.pain_points, 500),
+      diagnosis: str(f.diagnosis, 500), resistance: str(f.resistance, 500),
       resolution: str(f.resolution, 500), outcome: str(f.outcome, 500),
       case_type: '', outcome_status: '', case_relationship_type: '',
       linked_company_id: '', company_real_name: '', provider_linked_company_id: '', solution_vendor: '', ...common } };

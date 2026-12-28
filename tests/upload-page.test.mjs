@@ -83,3 +83,107 @@ test('upload page keeps file contents in the browser', () => {
   assert.doesNotMatch(script, /FormData|readAsBinaryString/);
   assert.match(html, /原檔不會存起來/);
 });
+
+// ---- 小修一（2026-12-28）----
+test('upload page confirms inside the page, never with browser dialogs', () => {
+  assert.doesNotMatch(script, /window\.(confirm|alert|prompt)\(|\bconfirm\(/);
+  assert.match(script, /const ARM_MS = 3000;/);
+  assert.match(script, /const DOUBLE_MS = 400;/);
+  for (const text of ['再按一次確認排除', '再按一次確認送出 ', '再按一次確認捨棄', '再按一次放棄修改並重設']) {
+    assert.ok(script.includes("armedText: '" + text), text);
+  }
+  assert.match(script, /needConfirm: \(\) => dirty\.size > 0, action: resetAll/);
+  assert.match(html, /<div class="err" id="mineMsg" role="alert"><\/div>/);
+  assert.match(script, /openDocument\(d\.document_id, \{ msgEl: \$\('mineMsg'\) \}\)/);
+});
+
+// 把 twoStep 拿出來，用假的按鈕和時鐘實際按按看
+function loadTwoStep() {
+  const src = script.match(/function twoStep\([\s\S]*?\n {4}\}\n/)?.[0];
+  assert.ok(src, 'twoStep found');
+  const clock = { now: 0, timers: [] };
+  const fn = new Function('performance', 'setTimeout', 'clearTimeout', 'ARM_MS', 'DOUBLE_MS', src + '\nreturn twoStep;')(
+    { now: () => clock.now },
+    (f, ms) => { const t = { f, at: clock.now + ms, live: true }; clock.timers.push(t); return t; },
+    t => { if (t) t.live = false; },
+    3000, 400);
+  const tick = ms => {
+    clock.now += ms;
+    for (const t of clock.timers) if (t.live && t.at <= clock.now) { t.live = false; t.f(); }
+  };
+  const button = label => {
+    const classes = new Set();
+    let handler;
+    return { textContent: label, classList: { add: c => classes.add(c), remove: c => classes.delete(c) },
+      addEventListener: (_, f) => { handler = f; }, click: () => handler(), armed: () => classes.has('armed') };
+  };
+  return { twoStep: fn, tick, button };
+}
+
+test('two-step confirm runs only on a second, deliberate click within 3 seconds', async () => {
+  const { twoStep, tick, button } = loadTwoStep();
+  const btn = button('捨棄整份');
+  let runs = 0;
+  twoStep(btn, { armedText: '再按一次確認捨棄', action: async () => { runs += 1; } });
+
+  await btn.click();
+  assert.equal(runs, 0, 'first click only arms');
+  assert.equal(btn.textContent, '再按一次確認捨棄');
+  assert.ok(btn.armed());
+
+  tick(100);
+  await btn.click();
+  assert.equal(runs, 0, 'a fast double-click counts as one click');
+
+  tick(500);
+  await btn.click();
+  assert.equal(runs, 1, 'second deliberate click runs');
+  assert.equal(btn.textContent, '捨棄整份');
+  assert.ok(!btn.armed());
+
+  await btn.click();
+  tick(3100);
+  assert.equal(btn.textContent, '捨棄整份', 'disarms after 3 seconds');
+  await btn.click();
+  assert.equal(runs, 1, 'click after timeout arms again instead of running');
+});
+
+test('two-step confirm checks inputs first and skips confirming when nothing would be lost', async () => {
+  const { twoStep, button } = loadTwoStep();
+  const submit = button('送出審核（2 筆）');
+  let ok = false;
+  let runs = 0;
+  twoStep(submit, { armedText: '再按一次確認送出 2 筆', precheck: () => ok, action: async () => { runs += 1; } });
+  await submit.click();
+  assert.ok(!submit.armed(), 'failed precheck does not arm');
+  ok = true;
+  await submit.click();
+  assert.ok(submit.armed());
+
+  const reset = button('全部重設');
+  let dirty = 0;
+  twoStep(reset, { armedText: 'x', needConfirm: () => dirty > 0, action: async () => { runs += 1; } });
+  await reset.click();
+  assert.equal(runs, 1, 'no unsaved edits: reset runs at once');
+  dirty = 1;
+  await reset.click();
+  assert.equal(runs, 1, 'unsaved edits: reset needs a second click');
+});
+
+test('upload page clears the last result when the input changes', () => {
+  const fn = script.match(/function clearOutcome\(\) \{[\s\S]*?\n {4}\}/)?.[0] || '';
+  for (const line of ["showErr('');", "$('again').hidden = true;", 'prevId = null;', "$('stsec').hidden = true;", 'resetSteps();']) {
+    assert.ok(fn.includes(line), line);
+  }
+  assert.match(fn, /if \(running\) return;/);
+  assert.match(script, /r\.addEventListener\('change', \(\) => \{ syncMode\(\); clearOutcome\(\); \}\)/);
+  assert.match(script, /input\[name=quick\]'\)\) r\.addEventListener\('change', clearOutcome\)/);
+  assert.match(script, /pickFile\(e\.target\.files\[0\]\); clearOutcome\(\);/);
+  assert.match(script, /\$\('url'\)\.addEventListener\('input', \(\) => \{ syncSource\(\); clearOutcome\(\); \}\)/);
+  assert.match(script, /\$\('paste'\)\.addEventListener\('input', \(\) => \{ syncSource\(\); clearOutcome\(\); \}\)/);
+  assert.match(script, /clearOutcome\(\);\n\s+if \(e\.dataTransfer\.files\.length > 1\) showErr/);
+});
+
+test('upload page labels an image as 圖片 without 檔', () => {
+  assert.match(script, /FK\[kind\] \+ \(kind === 'image' \? '' : ' 檔'\) \+ '，'/);
+});
