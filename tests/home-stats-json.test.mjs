@@ -24,7 +24,7 @@ const valid = () => ({
 
 test('stats.json URL points at the public-stats bucket', () => {
   assert.equal(HOME_STATS_URL, 'https://apdbvjruevjprslhhvlx.supabase.co/storage/v1/object/public/public-stats/home/stats.json');
-  assert.equal(HOME_STATS_MAX_AGE_MS, 3 * 60 * 60 * 1000);
+  assert.equal(HOME_STATS_MAX_AGE_MS, 48 * 60 * 60 * 1000);
 });
 
 test('valid JSON returns only the six counters and generated_at', () => {
@@ -49,8 +49,9 @@ test('unsupported version is rejected', () => {
 });
 
 test('stale, future or unparseable generated_at is rejected', () => {
-  assert.equal(parseHomeStats({ ...valid(), generated_at: '2026-12-21T05:59:59Z' }, NOW), null);
-  assert.notEqual(parseHomeStats({ ...valid(), generated_at: '2026-12-21T06:00:00Z' }, NOW), null);
+  assert.equal(parseHomeStats({ ...valid(), generated_at: '2026-12-19T08:59:59Z' }, NOW), null);
+  assert.notEqual(parseHomeStats({ ...valid(), generated_at: '2026-12-19T09:00:00Z' }, NOW), null);
+  assert.notEqual(parseHomeStats({ ...valid(), generated_at: '2026-12-20T03:00:00Z' }, NOW), null); // 一天前產生仍有效
   assert.equal(parseHomeStats({ ...valid(), generated_at: '2026-12-21T09:00:01Z' }, NOW), null);
   assert.equal(parseHomeStats({ ...valid(), generated_at: 'not a date' }, NOW), null);
   assert.equal(parseHomeStats({ ...valid(), generated_at: undefined }, NOW), null);
