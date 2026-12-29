@@ -211,16 +211,13 @@
 
     const PAGE_SIZE = 20;
 
-    // 首頁統計數字：崇惟的排程寫入 Supabase Storage 公開 JSON（至少每天一次）；讀不到、格式不符或過期時改回現行算法。
+    // 讀不到或格式不符時才改回現行算法；不檢查產生時間
     const HOME_STATS_URL = "https://apdbvjruevjprslhhvlx.supabase.co/storage/v1/object/public/public-stats/home/stats.json";
-    const HOME_STATS_MAX_AGE_MS = 48 * 60 * 60 * 1000; // 超過 48 小時（每天一次＋漏跑一次的緩衝）視為過期，改用現行算法
     const HOME_STATS_FIELDS = ["solution_total", "ai_solution_total", "new_solutions_30d", "company_total", "case_total", "source_total"];
-    const parseHomeStats = (data, now) => {
+    const parseHomeStats = (data) => {
       if (!data || typeof data !== "object" || data.version !== 1) return null;
       const generatedAt = Date.parse(data.generated_at);
       if (!Number.isFinite(generatedAt)) return null;
-      const age = now - generatedAt;
-      if (!(age >= 0 && age <= HOME_STATS_MAX_AGE_MS)) return null;
       const stats = { generated_at: data.generated_at };
       for (const field of HOME_STATS_FIELDS) {
         const value = data[field];
@@ -916,7 +913,7 @@
           try {
             const res = await fetch(HOME_STATS_URL);
             if (!res.ok) return;
-            const stats = parseHomeStats(await res.json(), Date.now());
+            const stats = parseHomeStats(await res.json());
             if (isCurrent && stats) setHomeStats(stats);
           } catch {
             // The homepage falls back to allData and /api/stats when the JSON is unavailable.
