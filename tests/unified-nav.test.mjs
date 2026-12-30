@@ -11,7 +11,7 @@ const reply = (status, body = {}) => ({ status, body });
 
 // Independent DOM fixture: each element owns its children, attributes and listeners.
 // It preserves assigned HTML separately so tests can distinguish textContent writes.
-function environment(replies, { nav = true, deferred = false } = {}) {
+function environment(replies, { nav = true, deferred = false, path = '/' } = {}) {
   const documentListeners = new Map();
   const calls = [];
   let reloaded = 0;
@@ -102,7 +102,7 @@ function environment(replies, { nav = true, deferred = false } = {}) {
   }
   if (deferred) document.body.append(new Element('div', { 'data-sf-nav': 'deferred' }));
   if (nav) addNav();
-  const window = { location: { reload() { reloaded++; } } };
+  const window = { location: { pathname: path, reload() { reloaded++; } } };
   vm.runInNewContext(source, { document, window,
     fetch: async (url, options = {}) => {
       calls.push({ url, ...options });
@@ -141,7 +141,7 @@ test('static navigation fills personal account safely with one request and no fl
   assert.equal(select(env, '.global-nav-account-change').textContent, '變更密碼');
   assert.equal(logout(env).textContent, '登出');
   assert.equal(select(env, '.global-nav-account-error').getAttribute('role'), 'alert');
-  assert.equal(slot(env, 'actions').querySelector('.global-nav-section').textContent, '帳號');
+  assert.deepEqual(slot(env, 'actions').querySelectorAll('.global-nav-section').map(n => n.textContent), ['我的工作', '帳號']);
   assert.deepEqual(env.calls, [{ url: '/api/session-check', credentials: 'same-origin' }]);
   assert.deepEqual(Object.keys(env.window.SFAccount), ['mountNav']);
 });
@@ -332,4 +332,39 @@ test('navigation CSS hides empty slots and preserves responsive Tiffany account 
     const media = line.match(/^@media \([^)]*\) \{ (.*) \}$/);
     assert.ok(line.startsWith('#global-nav') || (media && /^(?:#global-nav[^{}]*\{[^{}]*\} ?)+$/.test(media[1])), line);
   }
+});
+
+// ---- 選單入口：資料上傳／審核（2026-12-30）----
+const workLinks = env => slot(env, 'actions').querySelectorAll('.global-nav-link')
+  .map(a => [a.getAttribute('href'), a.textContent.replace(/新$/, '')]);
+for (const [role, expected] of [
+  ['user', [['/upload.html', '資料上傳']]],
+  ['unknown', [['/upload.html', '資料上傳']]],
+  ['admin', [['/upload.html', '資料上傳'], ['/review.html', '審核']]],
+  ['super', [['/upload.html', '資料上傳'], ['/review.html', '審核']]],
+]) test('personal ' + role + ' sees the right work links', async () => {
+  const env = environment([reply(200, { ...user, role })]); await env.start();
+  assert.deepEqual(workLinks(env), expected);
+});
+
+test('shared password login has no work links', async () => {
+  const env = environment([reply(200, { authenticated: true, method: 'shared', must_change_password: false })]); await env.start();
+  assert.deepEqual(workLinks(env), []);
+  assert.deepEqual(slot(env, 'actions').querySelectorAll('.global-nav-section').map(n => n.textContent), ['帳號']);
+});
+
+test('work link marks the current page and the new badge expires on 2027-03-01', async () => {
+  const env = environment([reply(200, { ...user, role: 'admin' })], { path: '/review.html' }); await env.start();
+  const [upload, review] = slot(env, 'actions').querySelectorAll('.global-nav-link');
+  assert.equal(upload.getAttribute('aria-current'), null);
+  assert.equal(review.getAttribute('aria-current'), 'page');
+  const showBadge = Date.now() < Date.parse('2027-03-01T00:00:00+08:00');
+  assert.equal(slot(env, 'actions').querySelectorAll('.global-nav-new').length, showBadge ? 2 : 0);
+  assert.match(source, /const NEW_UNTIL = Date\.parse\('2027-03-01T00:00:00\+08:00'\);/);
+});
+
+test('work links never put session text into HTML', () => {
+  const fn = source.match(/function workLinks\(role\) \{[\s\S]*?\n {2}\}/)?.[0] || '';
+  assert.ok(fn);
+  assert.doesNotMatch(fn, /\+ role|role \+|session\./);
 });
