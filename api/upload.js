@@ -2,16 +2,22 @@
 // 一份文件＝一個卷宗（upload_documents）；AI 抽出的每筆公司／方案／案例是一列草稿（upload_submissions）。
 // 動作：extract（建卷宗＋AI 抽取）、mine（我的卷宗）、get（一個卷宗）、update（改草稿）、
 //       exclude（排除一筆）、submit（整份送審）、withdraw（捨棄整份）。
+// 審核（PR-U4a，super／admin）：review_list（待審卷宗）、approve（核准一筆）、reject（退回一筆）、
+//       approve_all（整份依 公司 → 方案 → 案例 順序核准）。核准只寫 temp 表，正式表由每日批次寫入。
 // 只收個人帳號；共用密碼與 API 金鑰不能上傳（每筆都要追得到人）。
 // 原檔不存（12/23 D2 修訂）：只存讀出的文字快照。
 import crypto from 'node:crypto';
 import { requireAuth } from '../_lib/auth.js';
 import { recordUsage } from '../_lib/usage.js';
 import { rpc, sb } from '../_lib/upload-db.js';
-import { buildRequest, mergeDraft, normalizeEntities, readResponse } from '../_lib/upload-extract.js';
+import { EDITABLE, buildRequest, mergeDraft, normalizeEntities, readResponse } from '../_lib/upload-extract.js';
 import { matchRows } from '../_lib/upload-match.js';
 
-const ACTIONS = { extract: 'POST', mine: 'GET', get: 'GET', update: 'POST', exclude: 'POST', submit: 'POST', withdraw: 'POST' };
+const ACTIONS = { extract: 'POST', mine: 'GET', get: 'GET', update: 'POST', exclude: 'POST', submit: 'POST', withdraw: 'POST',
+  review_list: 'GET', approve: 'POST', reject: 'POST', approve_all: 'POST' };
+const REVIEWERS = ['super', 'admin'];
+// 整份核准的順序：方案要先知道公司統編、案例要先知道方案編號
+const KIND_ORDER = { company: 1, solution: 2, case: 3, award: 9 };
 const FILE_KINDS = ['pdf', 'docx', 'image', 'txt'];
 const QUICK = ['vendor', 'adopter', 'unsure'];
 const MAX_SNAPSHOT_CHARS = 300000;
@@ -253,7 +259,7 @@ async function get(req, res, auth) {
   const loaded = await loadDocument(req.query?.id, auth);
   if (loaded.error) return fail(res, loaded.status, loaded.error);
   const items = await sb('GET', 'upload_submissions', { query: {
-    select: 'submission_id,temp_ref,kind,status,payload,match_result,external_use,review_note',
+    select: 'submission_id,temp_ref,kind,status,payload,match_result,external_use,review_note,review_payload,approved_ids',
     document_id: `eq.${loaded.doc.document_id}`, order: 'submission_id.asc' } });
   if (!items.ok) return fail(res, 503, '上傳服務暫時無法使用，請稍後再試');
   const { uploaded_by: owner, ...doc } = loaded.doc;
@@ -306,7 +312,114 @@ async function withdraw(req, res, auth) {
   return res.status(200).json(r.data);
 }
 
-const HANDLERS = { extract, mine, get, update, exclude, submit, withdraw };
+// ---------- 審核（super／admin） ----------
+const isReviewer = auth => REVIEWERS.includes(auth.role);
+const SERVICE_DOWN = '上傳服務暫時無法使用，請稍後再試';
+
+async function countItems(ids) {
+  const counts = new Map(ids.map(id => [id, {}]));
+  if (!ids.length) return { counts };
+  const items = await sb('GET', 'upload_submissions', { query: { select: 'document_id,status', document_id: `in.(${ids.join(',')})` } });
+  if (!items.ok) return { error: true };
+  for (const it of items.data || []) {
+    const c = counts.get(it.document_id);
+    if (c) c[it.status] = (c[it.status] || 0) + 1;
+  }
+  return { counts };
+}
+
+async function reviewList(req, res, auth) {
+  if (!isReviewer(auth)) return fail(res, 403, '只有 super 或 admin 可以審核');
+  const docs = await sb('GET', 'upload_documents', { query: { select: `${DOC_FIELDS},uploaded_email`,
+    status: 'eq.submitted', order: 'submitted_at.asc', limit: '100' } });
+  if (!docs.ok) return fail(res, 503, SERVICE_DOWN);
+  const list = Array.isArray(docs.data) ? docs.data : [];
+  const { counts, error } = await countItems(list.map(d => d.document_id));
+  if (error) return fail(res, 503, SERVICE_DOWN);
+  return res.status(200).json({ documents: list.map(({ uploaded_by: owner, ...d }) => ({
+    ...d, is_mine: owner === auth.userId, item_counts: counts.get(d.document_id) || {} })) });
+}
+
+// 審核者的修改：只收上傳者也能改的欄位（白名單），只送出有改的那幾個鍵
+function reviewChanges(kind, payload, changes) {
+  if (changes == null) return { review: {} };
+  const merged = mergeDraft(kind, payload || {}, changes);
+  if (merged.error) return { error: merged.error };
+  const allowed = EDITABLE[kind] || [];
+  const review = {};
+  for (const key of Object.keys(changes)) if (allowed.includes(key)) review[key] = merged.payload[key];
+  return { review };
+}
+
+const readNote = value => (typeof value === 'string' ? value.trim() : '');
+
+async function loadPending(id) {
+  const current = await sb('GET', 'upload_submissions', { query: { select: 'submission_id,document_id,temp_ref,kind,status,payload',
+    submission_id: `eq.${id}`, limit: '1' } });
+  if (!current.ok) return { status: 503, error: SERVICE_DOWN };
+  const row = current.data?.[0];
+  if (!row) return { status: 404, error: '找不到這筆資料' };
+  if (row.status !== 'pending') return { status: 409, error: '這筆已經審核過了' };
+  return { row };
+}
+
+async function approve(req, res, auth) {
+  if (!isReviewer(auth)) return fail(res, 403, '只有 super 或 admin 可以審核');
+  const id = req.body?.submission_id;
+  if (!ID.test(String(id || ''))) return fail(res, 400, '上傳編號錯誤');
+  const note = readNote(req.body?.note);
+  if ([...note].length > 500) return fail(res, 400, '審核備註最多 500 字');
+  const loaded = await loadPending(id);
+  if (loaded.error) return fail(res, loaded.status, loaded.error);
+  const { review, error } = reviewChanges(loaded.row.kind, loaded.row.payload, req.body?.changes);
+  if (error) return fail(res, 400, error);
+  const r = await rpc('upload_approve', { p_submission_id: Number(id), p_reviewer: auth.userId, p_review: review, p_note: note || null });
+  await recordUsage(req, auth, 'upload_review', { endpoint: 'upload', ok: r.ok, status: r.ok ? 200 : (r.status || 0) });
+  if (!r.ok) return rpcError(res, r);
+  return res.status(200).json(r.data);
+}
+
+async function reject(req, res, auth) {
+  if (!isReviewer(auth)) return fail(res, 403, '只有 super 或 admin 可以審核');
+  const id = req.body?.submission_id;
+  if (!ID.test(String(id || ''))) return fail(res, 400, '上傳編號錯誤');
+  const note = readNote(req.body?.note);
+  if (!note) return fail(res, 400, '退回要寫原因，上傳者會看到');
+  if ([...note].length > 500) return fail(res, 400, '退回原因最多 500 字');
+  const r = await rpc('upload_reject', { p_submission_id: Number(id), p_reviewer: auth.userId, p_note: note });
+  await recordUsage(req, auth, 'upload_review', { endpoint: 'upload', ok: r.ok, status: r.ok ? 200 : (r.status || 0) });
+  if (!r.ok) return rpcError(res, r);
+  return res.status(200).json(r.data);
+}
+
+// 整份核准：依 公司 → 方案 → 案例 一筆一筆核准（每筆各自一個交易）；
+// 遇到第一筆失敗就停（後面的多半依賴它），回報已核准與失敗原因。獎項不收錄，略過。
+async function approveAll(req, res, auth) {
+  if (!isReviewer(auth)) return fail(res, 403, '只有 super 或 admin 可以審核');
+  const id = req.body?.document_id;
+  if (!ID.test(String(id || ''))) return fail(res, 400, '卷宗編號錯誤');
+  const items = await sb('GET', 'upload_submissions', { query: { select: 'submission_id,temp_ref,kind',
+    document_id: `eq.${id}`, status: 'eq.pending', order: 'submission_id.asc' } });
+  if (!items.ok) return fail(res, 503, SERVICE_DOWN);
+  const queue = (items.data || []).filter(it => it.kind !== 'award')
+    .sort((a, b) => (KIND_ORDER[a.kind] || 9) - (KIND_ORDER[b.kind] || 9) || a.submission_id - b.submission_id);
+  const skipped = (items.data || []).filter(it => it.kind === 'award').map(it => it.temp_ref);
+  if (!queue.length) return fail(res, 409, '這份沒有待審核的資料');
+  const approved = [];
+  for (const it of queue) {
+    const r = await rpc('upload_approve', { p_submission_id: it.submission_id, p_reviewer: auth.userId, p_review: {}, p_note: null });
+    await recordUsage(req, auth, 'upload_review', { endpoint: 'upload', ok: r.ok, status: r.ok ? 200 : (r.status || 0) });
+    if (!r.ok) {
+      if (r.code !== 'P0001') return fail(res, 503, SERVICE_DOWN, { approved });
+      return res.status(200).json({ approved, failed: { submission_id: it.submission_id, temp_ref: it.temp_ref, error: r.message }, skipped });
+    }
+    approved.push(it.temp_ref);
+  }
+  return res.status(200).json({ approved, failed: null, skipped });
+}
+
+const HANDLERS = { extract, mine, get, update, exclude, submit, withdraw,
+  review_list: reviewList, approve, reject, approve_all: approveAll };
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');

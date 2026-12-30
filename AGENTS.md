@@ -101,6 +101,7 @@ img=方案圖片網址（無圖為空字串）
 | feedback.html | 回饋表單（導覽列無入口，直接網址） |
 | platform-overview.html | 政府數位工具平台盤點（`/platform-overview`，資料來自 Supabase `dash-data`） |
 | upload.html | 同仁資料上傳＋我的草稿（導覽列暫無入口，直接網址；只限個人帳號；呼叫 `/api/upload`；PDF／Word 在瀏覽器讀取，原檔不上傳） |
+| review.html | 審核同仁上傳（導覽列暫無入口，直接網址；只限 super／admin；核准只寫 temp 表 `upload_temp_*`，正式表由每日批次寫入） |
 
 `diagnosis.html` 已移除，`/diagnosis.html` 由 vercel.json 永久導向 `/manufacturing.html`。
 
