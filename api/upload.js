@@ -266,8 +266,14 @@ async function get(req, res, auth) {
   return res.status(200).json({ document: { ...doc, is_mine: owner === auth.userId }, items: items.data || [] });
 }
 
+// 資料庫檢查訊息裡的狀態是英文代碼（例如「還沒核准（pending）」），給同仁看之前換成中文
+const STATUS_ZH = { pending: '待審核', approved: '已核准', rejected: '已退回', withdrawn: '已排除', draft: '草稿',
+  submitted: '已送審', extracting: '處理中', failed: '處理失敗' };
+export const plainMessage = msg => String(msg || '').replace(/（(pending|approved|rejected|withdrawn|draft|submitted|extracting|failed)）/g,
+  (_, s) => '（' + STATUS_ZH[s] + '）');
+
 const rpcError = (res, r) => (r.code === 'P0001' && r.message
-  ? fail(res, 400, r.message)
+  ? fail(res, 400, plainMessage(r.message))
   : fail(res, 503, '上傳服務暫時無法使用，請稍後再試'));
 
 async function update(req, res, auth) {
@@ -411,7 +417,7 @@ async function approveAll(req, res, auth) {
     await recordUsage(req, auth, 'upload_review', { endpoint: 'upload', ok: r.ok, status: r.ok ? 200 : (r.status || 0) });
     if (!r.ok) {
       if (r.code !== 'P0001') return fail(res, 503, SERVICE_DOWN, { approved });
-      return res.status(200).json({ approved, failed: { submission_id: it.submission_id, temp_ref: it.temp_ref, error: r.message }, skipped });
+      return res.status(200).json({ approved, failed: { submission_id: it.submission_id, temp_ref: it.temp_ref, error: plainMessage(r.message) }, skipped });
     }
     approved.push(it.temp_ref);
   }
