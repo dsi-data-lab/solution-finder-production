@@ -827,7 +827,10 @@
       }
       const r = await api('get', { query: '&id=' + encodeURIComponent(id) });
       if (!r.ok) { msgEl.textContent = r.data.error; return; }
-      current = { document: r.data.document, items: Array.isArray(r.data.items) ? r.data.items : [] };
+      // 審核者改過的欄位存在 review_payload；畫面顯示合併後的值，才看得到實際核准的內容
+      const items = (Array.isArray(r.data.items) ? r.data.items : []).map(it =>
+        (it.review_payload && typeof it.review_payload === 'object' ? { ...it, payload: { ...(it.payload || {}), ...it.review_payload } } : it));
+      current = { document: r.data.document, items };
       dirty.clear();
       renderDocument();
       $('dsec').hidden = false;
@@ -1073,8 +1076,19 @@
       if (!items.length && d.status !== 'failed') parts.push(h('p', { class: 'hint', text: '這份資料沒有整理出內容。' }));
       parts.push(...cards);
       if (editable) parts.push(finalPanel());
-      else if (d.status === 'submitted') parts.push(h('div', { class: 'flag f-o', text: '已送審，等待管理者審核。審核結果會顯示在每一筆上。' }));
+      else if (d.status === 'submitted') parts.push(reviewSummary(items));
       box.replaceChildren(...parts);
+    }
+
+    // 送審後的狀態：還有待審就說等待審核；全部審完就說核准、退回各幾筆
+    function reviewSummary(items) {
+      const n = s => items.filter(i => i.status === s).length;
+      if (n('pending')) return h('div', { class: 'flag f-o', text: '已送審，等待管理者審核（還有 ' + n('pending') + ' 筆）。審核結果會顯示在每一筆上。' });
+      const parts = [];
+      if (n('approved')) parts.push('核准 ' + n('approved') + ' 筆');
+      if (n('rejected')) parts.push('退回 ' + n('rejected') + ' 筆');
+      return h('div', { class: 'flag f-o', text: '審核完成：' + (parts.join('、') || '沒有需要審核的資料') + '。'
+        + (n('approved') ? '核准的資料每天由批次寫進資料庫，之後就能在網站上查到。' : '') });
     }
 
     function finalPanel() {

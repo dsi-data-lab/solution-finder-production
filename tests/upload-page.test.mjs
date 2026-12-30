@@ -187,3 +187,15 @@ test('upload page clears the last result when the input changes', () => {
 test('upload page labels an image as 圖片 without 檔', () => {
   assert.match(script, /FK\[kind\] \+ \(kind === 'image' \? '' : ' 檔'\) \+ '，'/);
 });
+
+// ---- 小修二（2026-12-30）----
+test('upload page shows reviewer edits and a finished-review summary', () => {
+  assert.match(script, /\{ \.\.\.it, payload: \{ \.\.\.\(it\.payload \|\| \{\}\), \.\.\.it\.review_payload \} \}/);
+  assert.match(script, /else if \(d\.status === 'submitted'\) parts\.push\(reviewSummary\(items\)\);/);
+  const fn = script.match(/function reviewSummary\(items\) \{[\s\S]*?\n {4}\}/)?.[0] || '';
+  const reviewSummary = new Function('h', fn + '\nreturn reviewSummary;')((tag, attrs) => attrs.text);
+  assert.equal(reviewSummary([{ status: 'pending' }, { status: 'approved' }]), '已送審，等待管理者審核（還有 1 筆）。審核結果會顯示在每一筆上。');
+  assert.equal(reviewSummary([{ status: 'approved' }, { status: 'approved' }, { status: 'rejected' }, { status: 'withdrawn' }]),
+    '審核完成：核准 2 筆、退回 1 筆。核准的資料每天由批次寫進資料庫，之後就能在網站上查到。');
+  assert.equal(reviewSummary([{ status: 'rejected' }]), '審核完成：退回 1 筆。');
+});

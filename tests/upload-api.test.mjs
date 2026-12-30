@@ -462,7 +462,7 @@ test('approve reports database rule messages and refuses non-pending rows', asyn
     'GET upload_submissions': () => [200, [pendingRow({ kind: 'solution', temp_ref: 's1' })]],
     'POST rpc/upload_approve': () => [400, { code: 'P0001', message: '提供公司 c1 還沒核准（pending），請先核准公司' }] } });
   assert.equal(blocked.res.statusCode, 400);
-  assert.equal(blocked.res.body.error, '提供公司 c1 還沒核准（pending），請先核准公司');
+  assert.equal(blocked.res.body.error, '提供公司 c1 還沒核准（待審核），請先核准公司');
   const done = await invoke({ action: 'approve', role: 'super', body: { submission_id: 501 }, db: {
     'GET upload_submissions': () => [200, [pendingRow({ status: 'approved' })]] } });
   assert.equal(done.res.statusCode, 409);
@@ -514,4 +514,20 @@ test('get returns review results so uploaders can see why a row was rejected', a
     'GET upload_documents': () => [200, [{ document_id: 7, uploaded_by: userId, status: 'submitted' }]],
     'GET upload_submissions': () => [200, []] } });
   assert.match(find('GET', 'upload_submissions')[0].url.searchParams.get('select'), /review_note,review_payload,approved_ids/);
+});
+
+// ---- 小修二（2026-12-30）----
+test('database messages show statuses in Chinese', async () => {
+  const { plainMessage } = await import('../api/upload.js');
+  assert.equal(plainMessage('提供公司 c1 還沒核准（pending），請先核准公司'), '提供公司 c1 還沒核准（待審核），請先核准公司');
+  assert.equal(plainMessage('上傳編號 5 不是待審核（approved）'), '上傳編號 5 不是待審核（已核准）');
+  assert.equal(plainMessage('統編須為 8 碼數字：（abc）'), '統編須為 8 碼數字：（abc）', 'other words stay');
+  const blocked = await invoke({ action: 'approve', role: 'admin', body: { submission_id: 501 }, db: {
+    'GET upload_submissions': () => [200, [pendingRow({ kind: 'solution', temp_ref: 's1' })]],
+    'POST rpc/upload_approve': () => [400, { code: 'P0001', message: '提供公司 c1 還沒核准（pending），請先核准公司' }] } });
+  assert.equal(blocked.res.body.error, '提供公司 c1 還沒核准（待審核），請先核准公司');
+  const all = await invoke({ action: 'approve_all', role: 'super', body: { document_id: 7 }, db: {
+    'GET upload_submissions': () => [200, [{ submission_id: 11, temp_ref: 's1', kind: 'solution' }]],
+    'POST rpc/upload_approve': () => [400, { code: 'P0001', message: '用到的方案 s1 還沒審核（pending）' }] } });
+  assert.equal(all.res.body.failed.error, '用到的方案 s1 還沒審核（待審核）');
 });

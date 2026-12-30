@@ -48,3 +48,7 @@ test('review page tells reviewers that approval waits for the daily batch', () =
   assert.match(script, /等每日批次寫進資料庫/);
   assert.match(script, /admin 不能審自己的上傳/);
 });
+
+test('review page shows the values the reviewer approved, not only the AI draft', () => {
+  assert.match(script, /\{ \.\.\.it, payload: \{ \.\.\.\(it\.payload \|\| \{\}\), \.\.\.it\.review_payload \} \}/);
+});

@@ -721,7 +721,10 @@
       const r = await api('get', { query: '&id=' + encodeURIComponent(id) });
       if (!r.ok) { msgEl.textContent = r.data.error; return; }
       if (String(current?.document.document_id) !== String(id)) $('docMsg').replaceChildren();
-      current = { document: r.data.document, items: Array.isArray(r.data.items) ? r.data.items : [] };
+      // 審核者改過的欄位存在 review_payload；畫面顯示合併後的值，才看得到實際核准的內容
+      const items = (Array.isArray(r.data.items) ? r.data.items : []).map(it =>
+        (it.review_payload && typeof it.review_payload === 'object' ? { ...it, payload: { ...(it.payload || {}), ...it.review_payload } } : it));
+      current = { document: r.data.document, items };
       dirty.clear();
       renderDocument();
       $('dsec').hidden = false;
