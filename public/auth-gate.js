@@ -217,6 +217,22 @@
     }
   }
 
+  // 「我的工作」：個人帳號才看得到上傳；super／admin 再加審核。只是捷徑，權限由 API 把關。
+  // 「新」標籤到 2027-02-28 為止（用使用者電腦的時間，設錯只會多看或少看到標籤）。
+  const NEW_UNTIL = Date.parse('2027-03-01T00:00:00+08:00');
+  const WORK = [
+    { href: '/upload.html', label: '資料上傳', roles: null },
+    { href: '/review.html', label: '審核', roles: ['super', 'admin'] },
+  ];
+  function workLinks(role) {
+    const here = String(window.location?.pathname || '');
+    const badge = Date.now() < NEW_UNTIL
+      ? '<span class="global-nav-new" style="margin-left:6px;padding:1px 6px;border-radius:6px;background:#c6f04d;color:#2d3b06;font-size:11px">新</span>' : '';
+    const links = WORK.filter(w => !w.roles || w.roles.includes(role))
+      .map(w => '<a class="global-nav-link" href="' + w.href + '"' + (here === w.href ? ' aria-current="page"' : '') + '>' + w.label + badge + '</a>');
+    return '<p class="global-nav-section">我的工作</p>' + links.join('');
+  }
+
   function fillNavAccount(session) {
     const nav = document.getElementById('global-nav');
     const identity = nav?.querySelector('[data-sf-account-identity]');
@@ -241,7 +257,7 @@
         identity.querySelector('.global-nav-account-details').append(role);
       }
     } else identity.textContent = '共用密碼登入中';
-    actions.innerHTML = '<p class="global-nav-section">帳號</p>'
+    actions.innerHTML = (personal ? workLinks(session.role) : '') + '<p class="global-nav-section">帳號</p>'
       + (personal ? '<button type="button" class="global-nav-account-change">變更密碼</button>' : '')
       + '<button type="button" class="global-nav-account-logout">登出</button><p class="global-nav-account-error" role="alert"></p>';
     if (personal) actions.querySelector('.global-nav-account-change').addEventListener('click', () => {
