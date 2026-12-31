@@ -89,7 +89,7 @@ JSON 格式：
       }),
     });
 
-    await recordUsage(req, auth, 'ai_manufacturing', { endpoint: 'manufacturing-analyze', ok: response.ok, status: response.status });
+    await recordUsage(req, auth, 'ai_manufacturing', { endpoint: 'manufacturing-analyze', ok: response.ok, status: response.status, ai: response });
     if (!response.ok) {
       const errorText = await response.text();
       console.error('Manufacturing analyze API error:', response.status, errorText);

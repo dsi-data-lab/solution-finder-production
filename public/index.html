@@ -1578,7 +1578,7 @@
         document.getElementById(`home-tab-${nextTab}`).focus();
       };
 
-      const homeDemo = demoCombo ?? { region: "中部", filterRegion: "中部", category: "生產物流", resultCount: null, examples: [], source: "" };
+      const homeDemo = demoCombo ?? { region: "中部", filterRegion: "中部", category: "生產物流", resultCount: null, sourceCount: null, examples: [], source: "" };
       const demoQuestion = `${homeDemo.region}有哪些${homeDemo.category}相關方案？`;
       const openHomeCompany = () => {
         setHomeTab("company");
@@ -1778,7 +1778,7 @@
                     <span>AI 解析</span>
                     {homeDemo.filterRegion !== null && <span className="rounded bg-violet-50 px-1.5 text-violet-800">區域：{homeDemo.region} ✓</span>}
                     <span className="rounded bg-brand-50 px-1.5 text-brand-800">類別：{homeDemo.category} ✓</span>
-                    <span>1 點（示意）</span>
+                    <span id="home-demo-basis" className="tabular-nums">依據 {loading ? "—" : homeDemo.resultCount?.toLocaleString() ?? "—"} 筆方案・{loading ? "—" : homeDemo.sourceCount?.toLocaleString() ?? "—"} 個來源</span>
                   </div>
                   <div className="mt-2 flex items-start gap-2">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white" aria-hidden="true">
@@ -1832,7 +1832,7 @@
                   <p className="mt-3 text-sm leading-6 text-slate-800">切到「找公司」，輸入 8 碼統編或公司名稱，就能看到這家公司在各計畫收錄的方案與目前狀態。</p>
                   <button type="button" onClick={openHomeCompany} className="mt-3 min-h-[44px] rounded-full border border-brand-200 bg-white px-5 py-2 text-sm font-bold text-brand-800 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400">前往找公司 →</button>
                 </section>
-                <p className="mt-6 text-center text-xs leading-5 text-slate-600">示範內容依目前資料即時計算・「點」為計量示意，尚未實作</p>
+                <p className="mt-6 text-center text-xs leading-5 text-slate-600">示範內容依目前資料即時計算</p>
               </div>
             </div>
           </section>

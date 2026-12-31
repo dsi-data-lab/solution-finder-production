@@ -173,7 +173,7 @@ async function extract(req, res, auth) {
   const started = Date.now();
   const ai = await callClaude(input);
   const extractMs = Date.now() - started;
-  await recordUsage(req, auth, 'upload_extract', { endpoint: 'upload', ok: !ai.error, status: ai.status ?? (ai.error ? 0 : 200) });
+  await recordUsage(req, auth, 'upload_extract', { endpoint: 'upload', ok: !ai.error, status: ai.status ?? (ai.error ? 0 : 200), ai: ai.data });
   if (ai.error) {
     await markFailed(doc.document_id, ai.error === 'ai_timeout' ? 'AI 處理逾時' : 'AI 服務暫時無法使用',
       { ai_model: ai.model || null, extract_ms: extractMs });

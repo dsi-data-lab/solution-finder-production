@@ -63,6 +63,21 @@ test('takes the first two normal rows by ascending id and reports the first row 
   assert.equal(items[0].id, 'SOL-0000');
 });
 
+test('counts distinct named sources across every matching row, not just the examples', () => {
+  const items = rows(10, '中部', '生產物流');
+  items.forEach((item, index) => { item.p = ['來源甲', '來源乙', '', null][index % 4]; });
+  items.push({ id: 'SOL-9999', s: '別區方案', p: '來源丙', r: '北部', cat: '生產物流', rs: '正常' });
+  const demo = pickDemoCombo(items, eligible(items));
+  assert.equal(demo.resultCount, 10);
+  assert.equal(demo.sourceCount, 2);
+});
+
+test('home demo shows its evidence instead of a points price', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="home-demo-basis"[^>]*>依據 .*筆方案・.*個來源<\/span>/);
+  assert.doesNotMatch(html, /1 點|「點」為計量/);
+});
+
 test('omits missing names from the first two rows, including when both are missing', () => {
   const items = rows(10, '中部', '生產物流');
   items[0].s = null;

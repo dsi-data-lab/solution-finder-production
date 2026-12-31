@@ -488,7 +488,7 @@ test('recordUsage strips non-allowlisted keys and non-primitive values; hash fal
   await assert.doesNotReject(() => recordUsage(request, null, 'ai_search'));
 });
 
-test('static guard: every requireAuth call awaits; business 11, auth actions 2, total 13', () => {
+test('static guard: every requireAuth call awaits; business 12, auth actions 2, total 14', () => {
   const root = new URL('../', import.meta.url);
   const files = [];
   function scan(dir) {
@@ -508,10 +508,10 @@ test('static guard: every requireAuth call awaits; business 11, auth actions 2, 
     }
   }
   assert.deepEqual(errors, [], `Missing await: ${errors.join(', ')}`);
-  // 2026-12-23 PR-U2：api/upload.js 加 1 處
-  assert.equal(calls.filter(call => call.file !== 'api/auth.js').length, 11);
+  // 2026-12-23 PR-U2：api/upload.js 加 1 處；2026-12-30 M1：_lib/export-log.js 加 1 處
+  assert.equal(calls.filter(call => call.file !== 'api/auth.js').length, 12);
   assert.equal(calls.filter(call => call.file === 'api/auth.js').length, 2);
-  assert.equal(calls.length, 13);
+  assert.equal(calls.length, 14);
 });
 test('restricted sources match main 2675eb5 exactly after only explicitly permitted edits', () => {
   const root = new URL('../', import.meta.url);
@@ -521,9 +521,10 @@ test('restricted sources match main 2675eb5 exactly after only explicitly permit
     expected = expected.replace('if (!requireAuth(req, res)) return;', name === 'solutions' ? 'if (!(await requireAuth(req, res))) return;' : 'const auth = await requireAuth(req, res); if (!auth) return;');
     // PR #329 (866aecc) intentionally updated only the ask.js model id.
     if (name === 'ask') expected = expected.replace("model: 'claude-sonnet-4-5',", "model: 'claude-sonnet-5-5',");
+    // 2026-12-30: usage rows also record model and token counts; `ai: response` is the only permitted addition.
     if (name !== 'solutions') {
       expected = expected.replace("import { requireAuth } from '../_lib/auth.js';", "import { requireAuth } from '../_lib/auth.js';\nimport { recordUsage } from '../_lib/usage.js';")
-        .replace('    if (!response.ok) {', `    await recordUsage(req, auth, '${name === 'claude' ? 'ai_search' : 'ai_ask'}', { endpoint: '${name}', ok: response.ok, status: response.status });\n    if (!response.ok) {`);
+        .replace('    if (!response.ok) {', `    await recordUsage(req, auth, '${name === 'claude' ? 'ai_search' : 'ai_ask'}', { endpoint: '${name}', ok: response.ok, status: response.status, ai: response });\n    if (!response.ok) {`);
     }
     // PR #8 (2026-12-21) intentionally replaced the separate companies fetch with a solutions→companies embed.
     if (path === 'api/solutions.js') {

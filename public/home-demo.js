@@ -23,6 +23,7 @@
       filterRegion: combo.filterRegion,
       category: combo.category,
       resultCount: results.length,
+      sourceCount: new Set(results.map(item => item.p).filter(name => typeof name === 'string' && name.trim())).size,
       examples: examples.map(item => item.s).filter(name => typeof name === 'string' && name.trim()),
       source: examples[0]?.p || '',
     };

@@ -109,7 +109,7 @@ export default async function handler(req, res) {
       }),
     });
 
-    await recordUsage(req, auth, 'ai_ask', { endpoint: 'ask', ok: response.ok, status: response.status });
+    await recordUsage(req, auth, 'ai_ask', { endpoint: 'ask', ok: response.ok, status: response.status, ai: response });
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(`Anthropic API error: ${response.status} ${errorText}`);
