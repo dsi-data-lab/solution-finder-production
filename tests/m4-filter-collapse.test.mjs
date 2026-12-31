@@ -66,10 +66,17 @@ test('M4 only renders the filter help and five groups when filters are open', ()
   assert.match(filters, /CATEGORIES\.map[\s\S]*?\)\}\s*<\/div>\s*<\/div>\s*\)\}\s*<\/div>\s*$/);
 });
 
-test('M4 keeps 資策會產業調查 and its help together when source buttons wrap', () => {
+test('M4 marks only the 資策會產業調查 button and always shows its source note', () => {
   const sources = between(filters, '{/* Program */}', '{/* Industry Vertical */}');
-  assert.match(sources, /const button = \(\s*<button key=\{p\} onClick=\{\(\) => toggleFilter\("program", p\)\}[\s\S]*?>\s*\{p\}\s*<\/button>\s*\);/);
-  assert.match(sources, /if \(p !== "資策會產業調查"\) return button;\s*return \(\s*<div key=\{p\} className="inline-flex items-center gap-2 shrink-0">\s*\{button\}\s*<FloatingHelp label="資策會產業調查來源說明" [^>]*\/>\s*<\/div>/);
+  const note = '＊資策會產業調查：源自資策會產業調查專案，非政府計畫審核名單；收錄不代表推薦或認證。';
+  assert.doesNotMatch(sources, /FloatingHelp|inline-flex/);
+  assert.match(sources, /PROGRAMS\.map\(p => \(\s*<button key=\{p\} onClick=\{\(\) => toggleFilter\("program", p\)\}/);
+  assert.match(sources, /filters\.program\.includes\(p\)/);
+  assert.match(sources, /\{p === "資策會產業調查" \? "資策會產業調查＊" : p\}\s*<\/button>\s*\)\)\}/);
+  assert.match(chips, /來源：\{p\}\s*<i/);
+  assert.match(sources, /\{\/\* Program \*\/\}\s*<div>\s*<div className="flex flex-wrap items-center gap-2">/);
+  const footnote = sources.match(/\)\)\}\s*<\/div>\s*<p className="mt-1\.5 pl-14 text-xs text-slate-600 leading-relaxed">([^<]+)<\/p>\s*<\/div>\s*$/);
+  assert.equal(footnote?.[1], note);
 });
 
 test('M4 only renders AI for an open, available panel and signals a saved answer when closed', () => {

@@ -2301,23 +2301,17 @@
                     </button>
                   </div>
                   {/* Program */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-slate-600 w-12 shrink-0">來源</span>
-                    {PROGRAMS.map(p => {
-                      const button = (
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs text-slate-600 w-12 shrink-0">來源</span>
+                      {PROGRAMS.map(p => (
                         <button key={p} onClick={() => toggleFilter("program", p)}
                           className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.program.includes(p) ? "bg-amber-100 border-amber-300 text-amber-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
-                          {p}
+                          {p === "資策會產業調查" ? "資策會產業調查＊" : p}
                         </button>
-                      );
-                      if (p !== "資策會產業調查") return button;
-                      return (
-                        <div key={p} className="inline-flex items-center gap-2 shrink-0">
-                          {button}
-                          <FloatingHelp label="資策會產業調查來源說明" detail="源自資策會產業調查專案，非政府計畫審核名單；收錄不代表推薦或認證。" />
-                        </div>
-                      );
-                    })}
+                      ))}
+                    </div>
+                    <p className="mt-1.5 pl-14 text-xs text-slate-600 leading-relaxed">＊資策會產業調查：源自資策會產業調查專案，非政府計畫審核名單；收錄不代表推薦或認證。</p>
                   </div>
                   {/* Industry Vertical */}
                   <div className="flex flex-wrap items-center gap-2">
