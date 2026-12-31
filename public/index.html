@@ -698,6 +698,10 @@
       const [askLoading, setAskLoading] = useState(false);
       const [askError, setAskError] = useState("");
       const [roiModal, setROIModal] = useState(null);
+      const [openPanel, setOpenPanel] = useState(null); // null | 'filters' | 'ask'
+      useEffect(() => {
+        if (activePage === "home") setOpenPanel(null);
+      }, [activePage]);
       const [showFilterTip, setShowFilterTip] = useState(false);
       const [databaseStats, setDatabaseStats] = useState(null);
       const [homeStats, setHomeStats] = useState(null);
@@ -2133,6 +2137,15 @@
       };
 
       // ===== LIST PAGE =====
+      const canAsk = !loading && allData.length > 0 && filteredResults.length > 0;
+      const askPanelOpen = openPanel === 'ask' && canAsk;
+      const activeFilterCount = filters.region.length + filters.category.length + filters.program.length +
+        filters.industry_vertical.length + [
+          filters.isAI === true, filters.isStartup === true, filters.isGov === true,
+          filters.pricingModel, filters.keyword, filters.industryKeyword, filters.maxPrice
+        ].filter(Boolean).length;
+      const panelButtonClass = "group inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold text-slate-700 hover:bg-slate-50 aria-expanded:border-brand-700 aria-expanded:bg-brand-100 aria-expanded:text-brand-800 aria-expanded:ring-1 aria-expanded:ring-brand-700 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600";
+
       const renderList = () => (
         <div className="max-w-4xl mx-auto px-4 py-8 pb-36 animate-in" ref={listTopRef}>
           {/* Header */}
@@ -2167,105 +2180,40 @@
           )}
 
           {/* Filters */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-6">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                <i className="fa-solid fa-sliders text-slate-400"></i> 篩選條件
-                <div className="relative" id="filter-help-wrap">
-                  <button
-                    onClick={() => setShowFilterTip(prev => !prev)}
-                    className="w-4 h-4 rounded-full border border-slate-300 bg-slate-50 text-slate-400 text-[10px] flex items-center justify-center hover:bg-slate-100 transition-colors"
-                    aria-label="篩選說明">
-                    ?
-                  </button>
-                  {showFilterTip && (
-                    <div className="absolute left-0 top-6 w-56 bg-white border border-slate-200 rounded-lg p-3 z-50 shadow-sm text-xs text-slate-500 leading-relaxed">
-                      <div className="mb-2">
-                        <span className="text-brand-700 font-bold">同類條件多選 = OR</span><br/>
-                        例：北部＋中部 → 顯示兩地區方案
-                      </div>
-                      <div>
-                        <span className="text-blue-700 font-bold">不同類條件 = AND</span><br/>
-                        例：北部＋AI方案 → 只顯示北部的AI方案
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </h3>
-              {hasActiveFilters && (
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={clearAll}
-                    className="px-3 py-1.5 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg font-bold shadow-sm hover:bg-red-100 hover:border-red-300 transition-colors"
-                  >
-                    清除全部
-                  </button>
-                  <FloatingHelp label="清除全部說明" detail="會清空關鍵字、已勾選的篩選條件、排序方式，並回到第一頁" />
-                </div>
-              )}
-            </div>
+          <div className="bg-white p-3 sm:px-5 rounded-2xl border border-slate-200 shadow-sm mb-6 [&_button]:min-h-9 [&_button]:min-w-9">
             <div className="space-y-3">
-              {/* Region */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-slate-400 w-12 shrink-0">區域</span>
-                {REGIONS.map(r => (
-                  <button key={r} onClick={() => toggleFilter("region", r)}
-                    className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.region.includes(r) ? "bg-blue-100 border-blue-300 text-blue-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
-                    {r}
-                  </button>
-                ))}
-              </div>
-              {/* Trait */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-slate-400 w-12 shrink-0">特質</span>
-                <button onClick={() => toggleFilter("isAI", true)}
-                  className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.isAI === true ? "bg-yellow-100 border-yellow-300 text-yellow-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
-                  <i className="fa-solid fa-bolt mr-1"></i>AI 方案
+                <button type="button" aria-expanded={openPanel === 'filters'} aria-controls="results-filter-panel"
+                  onClick={() => setOpenPanel(prev => prev === 'filters' ? null : 'filters')}
+                  className={panelButtonClass}>
+                  <i className="fa-solid fa-sliders" aria-hidden="true"></i>
+                  篩選條件{activeFilterCount > 0 && <span className="rounded-full bg-brand-100 px-1.5 text-xs tabular-nums text-brand-800">{activeFilterCount}</span>}
+                  <i className="fa-solid fa-chevron-down text-xs group-aria-expanded:rotate-180" aria-hidden="true"></i>
                 </button>
-                <button onClick={() => toggleFilter("isStartup", true)}
-                  className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.isStartup === true ? "bg-green-100 border-green-300 text-green-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
-                  <i className="fa-solid fa-seedling mr-1"></i>新創
+                <button type="button" aria-expanded={askPanelOpen} aria-controls="results-ask-panel"
+                  disabled={!canAsk}
+                  onClick={() => setOpenPanel(prev => prev === 'ask' ? null : 'ask')}
+                  className={panelButtonClass}>
+                  <i className="fa-solid fa-comments" aria-hidden="true"></i>
+                  {askAnswer && !askPanelOpen ? "詢問 AI（已有回答）" : "詢問 AI"}
+                  <i className="fa-solid fa-chevron-down text-xs group-aria-expanded:rotate-180" aria-hidden="true"></i>
                 </button>
-              </div>
-              {/* Program */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-slate-400 w-12 shrink-0">來源</span>
-                {PROGRAMS.map(p => (
-                  <React.Fragment key={p}>
-                  <button onClick={() => toggleFilter("program", p)}
-                    className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.program.includes(p) ? "bg-amber-100 border-amber-300 text-amber-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
-                    {p}
-                  </button>
-                  {p === "資策會產業調查" && (
-                    <FloatingHelp label="資策會產業調查來源說明" detail="源自資策會產業調查專案，非政府計畫審核名單；收錄不代表推薦或認證。" />
-                  )}
-                  </React.Fragment>
-                ))}
-              </div>
-              {/* Industry Vertical */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-slate-400 w-12 shrink-0">領域</span>
-                {INDUSTRY_VERTICALS.map(iv => (
-                  <button key={iv} onClick={() => toggleFilter("industry_vertical", iv)}
-                    className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.industry_vertical.includes(iv) ? "bg-pink-100 border-pink-300 text-pink-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
-                    {iv}
-                  </button>
-                ))}
-              </div>
-              {/* Category */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-slate-400 w-12 shrink-0">類別</span>
-                {CATEGORIES.map(c => (
-                  <button key={c} onClick={() => toggleFilter("category", c)}
-                    className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.category.includes(c) ? "bg-purple-100 border-purple-300 text-purple-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
-                    {c}
-                  </button>
-                ))}
+                {hasActiveFilters && (
+                  <div className="ml-auto flex items-center gap-2">
+                    <button type="button"
+                      onClick={clearAll}
+                      className="px-3 py-1.5 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg font-bold shadow-sm hover:bg-red-100 hover:border-red-300 transition-colors"
+                    >
+                      清除全部
+                    </button>
+                    <FloatingHelp label="清除全部說明" detail="會清空關鍵字、已勾選的篩選條件、排序方式，並回到第一頁" />
+                  </div>
+                )}
               </div>
               {/* Active filter chips */}
               {hasActiveFilters && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-slate-400 w-12 shrink-0">套用</span>
+                <div className="flex flex-wrap items-center gap-2 [overflow-wrap:anywhere] [&>span]:max-w-full">
+                  <span className="text-xs text-slate-600 w-12 shrink-0">已套用</span>
                   {filters.region.map(r => (
                     <span key={r} className="px-3 py-1 text-xs rounded-full border bg-blue-100 border-blue-300 text-blue-800 font-bold flex items-center gap-1">
                       區域：{r}
@@ -2335,46 +2283,131 @@
                 </div>
               )}
             </div>
-          </div>
 
-          {!loading && allData.length > 0 && filteredResults.length > 0 && (
-            <div className="mt-8 mb-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-              <div className="mb-4">
-                <h3 className="text-sm font-black text-slate-800 flex items-center gap-2">
-                  <i className="fa-solid fa-comments text-brand-700"></i> 詢問 AI
-                </h3>
-                <p className="text-xs text-slate-400 mt-1">針對目前 {filteredResults.length} 筆搜尋結果提問</p>
-              </div>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <input
-                  value={askQuestion}
-                  onChange={(e) => setAskQuestion(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && !askLoading && handleAsk()}
-                  placeholder="例如：這些方案中哪個最適合中小企業？"
-                  className="flex-1 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 outline-none focus:border-brand-400"
-                />
-                <button onClick={handleAsk} disabled={askLoading || !askQuestion.trim()}
-                  className="bg-brand-500 hover:bg-brand-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-on-brand px-6 py-3 rounded-xl text-sm font-black transition-colors flex items-center justify-center gap-2">
-                  {askLoading && <i className="fa-solid fa-circle-notch fa-spin"></i>}
-                  {askLoading ? "分析中..." : "送出"}
-                </button>
-              </div>
-              {askError && <p className="text-xs text-red-500 mt-3">{askError}</p>}
-              {askAnswer && (
-                <div className="mt-4 bg-white rounded-2xl border border-brand-200 shadow-md p-5">
-                  <div className="flex items-center justify-between gap-3 mb-3">
-                    <span className="bg-brand-50 text-brand-800 border border-brand-200 text-xs px-3 py-1 rounded-full font-black">AI 分析</span>
+            <div id="results-filter-panel" hidden={openPanel !== 'filters'}>
+              {openPanel === 'filters' && (
+                <div className="mt-3 border-t border-slate-200 pt-3 space-y-3">
+                  <div className="relative w-fit" id="filter-help-wrap">
+                    <button type="button"
+                      onClick={() => setShowFilterTip(prev => !prev)}
+                      className="w-9 h-9 rounded-full border border-slate-300 bg-slate-50 text-slate-600 text-sm font-bold flex items-center justify-center hover:bg-slate-100 transition-colors"
+                      aria-label="篩選說明">
+                      ?
+                    </button>
+                    {showFilterTip && (
+                      <div className="absolute left-0 top-full mt-1 w-56 bg-white border border-slate-200 rounded-lg p-3 z-50 shadow-sm text-xs text-slate-600 leading-relaxed">
+                        <div className="mb-2">
+                          <span className="text-brand-700 font-bold">同類條件多選 = OR</span><br/>
+                          例：北部＋中部 → 顯示兩地區方案
+                        </div>
+                        <div>
+                          <span className="text-blue-700 font-bold">不同類條件 = AND</span><br/>
+                          例：北部＋AI方案 → 只顯示北部的AI方案
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <div className="text-sm text-slate-700 leading-relaxed prose prose-sm max-w-none"
-                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(marked.parse(askAnswer)) }} />
-                  {askTruncated && (
-                    <p className="text-xs text-amber-800 mt-4">回答較長，未能完整顯示。可以把問題問得更具體，例如指定產業或預算。</p>
-                  )}
-                  <p className="text-xs text-slate-400 text-right mt-4">根據 {Math.min(filteredResults.length, 50)} 筆方案分析</p>
+                  {/* Region */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-slate-600 w-12 shrink-0">區域</span>
+                    {REGIONS.map(r => (
+                      <button key={r} onClick={() => toggleFilter("region", r)}
+                        className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.region.includes(r) ? "bg-blue-100 border-blue-300 text-blue-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                  {/* Trait */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-slate-600 w-12 shrink-0">特質</span>
+                    <button onClick={() => toggleFilter("isAI", true)}
+                      className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.isAI === true ? "bg-yellow-100 border-yellow-300 text-yellow-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                      <i className="fa-solid fa-bolt mr-1"></i>AI 方案
+                    </button>
+                    <button onClick={() => toggleFilter("isStartup", true)}
+                      className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.isStartup === true ? "bg-green-100 border-green-300 text-green-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                      <i className="fa-solid fa-seedling mr-1"></i>新創
+                    </button>
+                  </div>
+                  {/* Program */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-slate-600 w-12 shrink-0">來源</span>
+                    {PROGRAMS.map(p => (
+                      <React.Fragment key={p}>
+                      <button onClick={() => toggleFilter("program", p)}
+                        className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.program.includes(p) ? "bg-amber-100 border-amber-300 text-amber-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                        {p}
+                      </button>
+                      {p === "資策會產業調查" && (
+                        <FloatingHelp label="資策會產業調查來源說明" detail="源自資策會產業調查專案，非政府計畫審核名單；收錄不代表推薦或認證。" />
+                      )}
+                      </React.Fragment>
+                    ))}
+                  </div>
+                  {/* Industry Vertical */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-slate-600 w-12 shrink-0">領域</span>
+                    {INDUSTRY_VERTICALS.map(iv => (
+                      <button key={iv} onClick={() => toggleFilter("industry_vertical", iv)}
+                        className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.industry_vertical.includes(iv) ? "bg-pink-100 border-pink-300 text-pink-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                        {iv}
+                      </button>
+                    ))}
+                  </div>
+                  {/* Category */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-slate-600 w-12 shrink-0">類別</span>
+                    {CATEGORIES.map(c => (
+                      <button key={c} onClick={() => toggleFilter("category", c)}
+                        className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.category.includes(c) ? "bg-purple-100 border-purple-300 text-purple-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                        {c}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
-          )}
+            <div id="results-ask-panel" hidden={!askPanelOpen}>
+              {askPanelOpen && (
+                <div className="mt-3 border-t border-slate-200 pt-3 [overflow-wrap:anywhere]">
+                  <div className="mb-4">
+                    <h3 className="text-sm font-black text-slate-800 flex items-center gap-2">
+                      <i className="fa-solid fa-comments text-brand-700"></i> 詢問 AI
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-1">針對目前 {filteredResults.length} 筆搜尋結果提問</p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <input
+                      value={askQuestion}
+                      onChange={(e) => setAskQuestion(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && !askLoading && handleAsk()}
+                      placeholder="例如：這些方案中哪個最適合中小企業？"
+                      className="flex-1 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 outline-none focus:border-brand-400"
+                    />
+                    <button onClick={handleAsk} disabled={askLoading || !askQuestion.trim()}
+                      className="bg-brand-500 hover:bg-brand-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-on-brand px-6 py-3 rounded-xl text-sm font-black transition-colors flex items-center justify-center gap-2">
+                      {askLoading && <i className="fa-solid fa-circle-notch fa-spin"></i>}
+                      {askLoading ? "分析中..." : "送出"}
+                    </button>
+                  </div>
+                  {askError && <p className="text-xs text-red-500 mt-3">{askError}</p>}
+                  {askAnswer && (
+                    <div className="mt-4 bg-white rounded-2xl border border-brand-200 shadow-md p-5">
+                      <div className="flex items-center justify-between gap-3 mb-3">
+                        <span className="bg-brand-50 text-brand-800 border border-brand-200 text-xs px-3 py-1 rounded-full font-black">AI 分析</span>
+                      </div>
+                      <div className="text-sm text-slate-700 leading-relaxed prose prose-sm max-w-none"
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(marked.parse(askAnswer)) }} />
+                      {askTruncated && (
+                        <p className="text-xs text-amber-800 mt-4">回答較長，未能完整顯示。可以把問題問得更具體，例如指定產業或預算。</p>
+                      )}
+                      <p className="text-xs text-slate-600 text-right mt-4">根據 {Math.min(filteredResults.length, 50)} 筆方案分析</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
 
           {/* Result count + sort */}
           <div className="mb-4 flex justify-between items-center px-1">
