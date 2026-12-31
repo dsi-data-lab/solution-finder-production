@@ -12,8 +12,8 @@ const source = readFileSync(new URL('supabase/functions/sf-mcp/index.ts', root),
 // Load the actual Edge Function with its exact SDK/Zod versions, without OAuth/serve or any network/database.
 const testSource = source.split('Deno.serve(')[0]
   .replace(/^import .*\n/gm, (line) => {
-    if (line.includes('npm:@modelcontextprotocol/server@2.0.0')) return `import { McpServer } from '${import.meta.resolve('@modelcontextprotocol/server')}'\n`
-    if (line.includes('npm:zod@4.6.5')) return `import { z } from '${import.meta.resolve('zod')}'\n`
+    if (line.includes('npm:@modelcontextprotocol/server@2.3.1')) return `import { McpServer } from '${import.meta.resolve('@modelcontextprotocol/server')}'\n`
+    if (line.includes('npm:zod@4.6.7')) return `import { z } from '${import.meta.resolve('zod')}'\n`
     return ''
   })
 const { createSfServer, isMissingSolutionName: mcpIsMissingSolutionName, displaySolutionName: mcpDisplaySolutionName, solutionNamePlaceholders } = await import(`data:text/javascript;base64,${Buffer.from(stripTypeScriptTypes(testSource + '\nexport { isMissingSolutionName, displaySolutionName, solutionNamePlaceholders }')).toString('base64')}`)
