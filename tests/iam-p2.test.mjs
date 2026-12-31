@@ -521,6 +521,14 @@ test('restricted sources match main 2675eb5 exactly after only explicitly permit
     expected = expected.replace('if (!requireAuth(req, res)) return;', name === 'solutions' ? 'if (!(await requireAuth(req, res))) return;' : 'const auth = await requireAuth(req, res); if (!auth) return;');
     // PR #329 (866aecc) intentionally updated only the ask.js model id.
     if (name === 'ask') expected = expected.replace("model: 'claude-sonnet-4-5',", "model: 'claude-sonnet-5-5',");
+    // 2026-12-31 M2: allow only the two prompt edits, token limit and truncation flag.
+    if (name === 'ask') {
+      expected = expected
+        .replace("當使用者查詢帶有特定產業時，回答開頭先點出該產業在此需求下的特有重點：", "當使用者查詢帶有特定產業時，回答中要點出該產業在此需求下的特有重點：")
+        .replace("1. 先用 1-2 句說明該產業在此需求下的特有關注點。\n2. 再從方案資料中推薦可用方案，包含適用理由。\n3. 最後提出下一步建議。", "1. 先從方案資料中推薦可用方案，最多 5 個，每個方案用 1-2 句說明適用理由。\n2. 再用 1-2 句說明該產業在此需求下的特有關注點。\n3. 最後提出下一步建議。")
+        .replace("max_tokens: 1000,", "max_tokens: 2000,")
+        .replace("return res.status(200).json({ answer });", "return res.status(200).json({ answer, truncated: data.stop_reason === 'max_tokens' });");
+    }
     // 2026-12-30: usage rows also record model and token counts; `ai: response` is the only permitted addition.
     if (name !== 'solutions') {
       expected = expected.replace("import { requireAuth } from '../_lib/auth.js';", "import { requireAuth } from '../_lib/auth.js';\nimport { recordUsage } from '../_lib/usage.js';")

@@ -65,7 +65,7 @@ export default async function handler(req, res) {
 如果問題超出資料範圍，請說明資料中找不到相關資訊。
 
 【產業關注點對照】
-當使用者查詢帶有特定產業時，回答開頭先點出該產業在此需求下的特有重點：
+當使用者查詢帶有特定產業時，回答中要點出該產業在此需求下的特有重點：
 
 資訊安全：
 - 金融業：法遵合規（個資法、金管會規範）、交易安全、客戶個資保護
@@ -84,8 +84,8 @@ export default async function handler(req, res) {
 - B2C（餐飲、零售、電商）：社群、會員經營、回購
 
 回答結構：
-1. 先用 1-2 句說明該產業在此需求下的特有關注點。
-2. 再從方案資料中推薦可用方案，包含適用理由。
+1. 先從方案資料中推薦可用方案，最多 5 個，每個方案用 1-2 句說明適用理由。
+2. 再用 1-2 句說明該產業在此需求下的特有關注點。
 3. 最後提出下一步建議。
 不得因找不到產業專屬方案而拒答；仍需從通用方案中挑選並說明適用理由。`;
 
@@ -98,7 +98,7 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model: 'claude-sonnet-5-5',
-        max_tokens: 1000,
+        max_tokens: 2000,
         system: systemPrompt,
         messages: [
           {
@@ -129,7 +129,7 @@ export default async function handler(req, res) {
       answerLength: answer.length,
     });
 
-    return res.status(200).json({ answer });
+    return res.status(200).json({ answer, truncated: data.stop_reason === 'max_tokens' });
   } catch (err) {
     console.error('Ask API error:', err);
     return res.status(500).json({ error: err.message });

@@ -76,7 +76,7 @@ export function fileName(keyword, ext, date = new Date()) {
   const pad = n => String(n).padStart(2, '0');
   const clean = String(keyword || '全部').replace(/[\\/:*?"<>|\u0000-\u001F\u007F]/g, '').trim()
     .replace(/[. ]+$/g, '').slice(0, 80) || '全部';
-  return `資服產業資料庫查詢結果_${clean}_${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}.${ext}`;
+  return `ConsulGent查詢結果_${clean}_${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}.${ext}`;
 }
 export function previewSummary(count, baseCount, merge) {
   const merged = baseCount - count;
@@ -91,8 +91,8 @@ export function queryMeta(filters, sortBy, count, baseCount, merge, onlyNormal, 
   return [
     describeQuery(filters, sortBy),
     `輸出時間：${time}　${merge ? `產品：${nf(count)} 項（由 ${nf(baseCount)} 筆上架紀錄合併）` : `筆數：${nf(count)} 筆`}${statusNote}`,
-    merge ? '資料來源：資服產業資料庫（各政府計畫平台公開上架名單）；同公司、同名的產品已合併為一列，來源平台以頓號列出'
-      : '資料來源：資服產業資料庫（各政府計畫平台公開上架名單）；同一產品上架多個平台時，各平台分別計為一筆',
+    merge ? '資料來源：ConsulGent 資服產業資料庫（各政府計畫平台公開上架名單）；同公司、同名的產品已合併為一列，來源平台以頓號列出'
+      : '資料來源：ConsulGent 資服產業資料庫（各政府計畫平台公開上架名單）；同一產品上架多個平台時，各平台分別計為一筆',
   ];
 }
 
@@ -115,7 +115,7 @@ export async function buildDOCX(rows, cols, meta, signal) {
   });
   const children = [];
   if (meta.length) {
-    children.push(paragraph('資服產業資料庫 查詢結果', { size: 28, bold: true }));
+    children.push(paragraph('ConsulGent 資服產業資料庫 查詢結果', { size: 28, bold: true }));
     children.push(...meta.map(line => paragraph(line, { color: '4B5563' })), paragraph(''));
   }
   children.push(new Table({
@@ -164,35 +164,99 @@ export function checkCanvas(canvas, page) {
   if (ink <= 5) throw new PDFPageError(page, '內容空白');
   return image;
 }
+const validHeight = value => Number.isFinite(value) && value > 0;
+
+// Each page is a half-open range suitable for rows.slice(start, end).
+export function paginateRows(rowHeights, { pageHeight, headHeight, firstExtra, footHeight }) {
+  const measured = [pageHeight, headHeight, footHeight].every(validHeight)
+    && (firstExtra === 0 || validHeight(firstExtra)) && rowHeights.every(validHeight);
+  const pages = [];
+  let start = 0;
+  do {
+    let end = Math.min(start + PAGE_ROWS, rowHeights.length);
+    if (measured && start < rowHeights.length) {
+      const available = pageHeight - headHeight - footHeight - (start === 0 ? firstExtra : 0);
+      // Keep even an oversized first row intact and advance by at least one row.
+      let used = rowHeights[start];
+      end = start + 1;
+      while (end < rowHeights.length && used + rowHeights[end] <= available) {
+        used += rowHeights[end++];
+      }
+    }
+    pages.push({ start, end });
+    start = end;
+  } while (start < rowHeights.length);
+  return pages;
+}
+
+function measurePages(host, count, pageHeight, hasIntro) {
+  const heightOf = node => node?.getBoundingClientRect?.()?.height;
+  const nodes = host.querySelectorAll?.('tbody tr');
+  const heights = nodes?.length === count ? Array.from(nodes, heightOf) : Array(count).fill(0);
+  const head = heightOf(host.querySelector?.('thead'));
+  const foot = heightOf(host.lastElementChild);
+  const intro = heightOf(host.firstElementChild);
+  const firstExtra = validHeight(intro) ? intro + 14 : undefined;
+  // Include host padding, the collapsed table border and the two vertical margins.
+  return paginateRows(heights, {
+    pageHeight,
+    headHeight: validHeight(head) ? head + 18 + 1 : 0,
+    firstExtra: hasIntro ? firstExtra : 0,
+    footHeight: validHeight(foot) ? foot + 10 + 18 : 0,
+  });
+}
+
+function preparePages(host, rows, cols, meta, pageHeight) {
+  const intro = meta.length ? `<div style="border-left:3px solid #1D9E75;padding-left:10px;margin-bottom:14px;color:#4b5563"><strong style="display:block;font-size:16px;color:#1f2933">ConsulGent 資服產業資料庫 查詢結果</strong>${meta.map(escapeHTML).join('<br>')}</div>` : '';
+  const header = `<table style="border-collapse:collapse;width:100%;table-layout:fixed"><thead><tr>${cols.map(col => `<th style="padding:7px;border:1px solid #dce8e2;text-align:left;color:#0D6E52;background:#EEF7F3">${escapeHTML(col.label)}</th>`).join('')}</tr></thead><tbody>`;
+  const body = rows.map(row => `<tr>${cols.map(col => `<td style="padding:7px;border:1px solid #e3e8e6;vertical-align:top;white-space:pre-wrap">${escapeHTML(row[col.key])}</td>`).join('')}</tr>`);
+  const renderPage = (start, end, page, total) => (page === 1 ? intro : '')
+    + header + body.slice(start, end).join('') + '</tbody></table>'
+    + `<div style="margin-top:10px;color:#6b7280;text-align:right;font-size:11px">第 ${page}／${total} 頁</div>`;
+  host.innerHTML = renderPage(0, rows.length, 1, 1);
+  const pages = measurePages(host, rows.length, pageHeight, !!intro);
+  return { pages, renderPage };
+}
+
 export async function buildPDF(rows, cols, meta, onProgress, signal) {
   await Promise.all([loadScript('canvas'), loadScript('pdf')]);
   checkAborted(signal);
   if (document.fonts?.ready) await document.fonts.ready;
   checkAborted(signal);
+  const hostWidth = 1120;
   const host = document.createElement('div');
   host.setAttribute('aria-hidden', 'true');
-  host.style.cssText = 'position:fixed;left:-20000px;top:0;width:1120px;padding:18px;box-sizing:border-box;background:#fff;color:#1f2933;font:13px "Microsoft JhengHei",sans-serif;overflow-wrap:anywhere;';
+  host.style.cssText = `position:fixed;left:-20000px;top:0;width:${hostWidth}px;padding:18px;box-sizing:border-box;background:#fff;color:#1f2933;font:13px "Microsoft JhengHei",sans-serif;overflow-wrap:anywhere;`;
   document.body.append(host);
   const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
   const width = pdf.internal.pageSize.getWidth(), height = pdf.internal.pageSize.getHeight(), margin = 24;
-  const total = Math.max(1, Math.ceil(rows.length / PAGE_ROWS));
+  const pageHeight = (height - 2 * margin) / ((width - 2 * margin) / hostWidth);
   try {
+    let pages, renderPage;
+    try {
+      ({ pages, renderPage } = preparePages(host, rows, cols, meta, pageHeight));
+    } catch (error) {
+      if (error.name === 'AbortError' || error instanceof PDFPageError) throw error;
+      throw new PDFPageError(1, '畫面轉圖失敗');
+    }
+    const total = pages.length;
     for (let i = 0; i < total; i++) {
       checkAborted(signal);
       onProgress?.(i + 1, total);
       let canvas;
       try {
-        const chunk = rows.slice(i * PAGE_ROWS, (i + 1) * PAGE_ROWS);
-        host.innerHTML = (i === 0 && meta.length ? `<div style="border-left:3px solid #1D9E75;padding-left:10px;margin-bottom:14px;color:#4b5563"><strong style="display:block;font-size:16px;color:#1f2933">資服產業資料庫 查詢結果</strong>${meta.map(escapeHTML).join('<br>')}</div>` : '')
-          + `<table style="border-collapse:collapse;width:100%;table-layout:fixed"><thead><tr>${cols.map(col => `<th style="padding:7px;border:1px solid #dce8e2;text-align:left;color:#0D6E52;background:#EEF7F3">${escapeHTML(col.label)}</th>`).join('')}</tr></thead><tbody>${chunk.map(row => `<tr>${cols.map(col => `<td style="padding:7px;border:1px solid #e3e8e6;vertical-align:top;white-space:pre-wrap">${escapeHTML(row[col.key])}</td>`).join('')}</tr>`).join('')}</tbody></table>`
-          + `<div style="margin-top:10px;color:#6b7280;text-align:right;font-size:11px">第 ${i + 1}／${total} 頁</div>`;
+        const { start, end } = pages[i];
+        host.innerHTML = renderPage(start, end, i + 1, total);
         // Yield so the progress message paints before each individual page is rasterized.
         await new Promise(resolve => setTimeout(resolve, 0));
         checkAborted(signal);
         canvas = await window.html2canvas(host, { scale: 2, backgroundColor: '#ffffff', logging: false });
         checkAborted(signal);
         const image = checkCanvas(canvas, i + 1);
-        const ratio = Math.min((width - 2 * margin) / canvas.width, (height - 2 * margin) / canvas.height);
+        let ratio = (width - 2 * margin) / canvas.width;
+        if (end - start === 1 && canvas.height * ratio > height - 2 * margin) {
+          ratio = (height - 2 * margin) / canvas.height;
+        }
         if (i) pdf.addPage();
         pdf.addImage(image, 'JPEG', margin, margin, canvas.width * ratio, canvas.height * ratio);
       } catch (error) {

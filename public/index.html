@@ -694,6 +694,7 @@
       const [compareNotice, setCompareNotice] = useState("");
       const [askQuestion, setAskQuestion] = useState("");
       const [askAnswer, setAskAnswer] = useState("");
+      const [askTruncated, setAskTruncated] = useState(false);
       const [askLoading, setAskLoading] = useState(false);
       const [askError, setAskError] = useState("");
       const [roiModal, setROIModal] = useState(null);
@@ -1534,6 +1535,7 @@
         setAskQuestion("");
         setAskError("");
         setAskAnswer("");
+        setAskTruncated(false);
         try {
           const payload = {
             question,
@@ -1550,6 +1552,7 @@
             setAskError(data.error || "發生錯誤");
           } else {
             setAskAnswer(data.answer);
+            setAskTruncated(data.truncated === true);
           }
         } catch (err) {
           setAskError(err.message || "發生錯誤");
@@ -2364,6 +2367,9 @@
                   </div>
                   <div className="text-sm text-slate-700 leading-relaxed prose prose-sm max-w-none"
                     dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(marked.parse(askAnswer)) }} />
+                  {askTruncated && (
+                    <p className="text-xs text-amber-800 mt-4">回答較長，未能完整顯示。可以把問題問得更具體，例如指定產業或預算。</p>
+                  )}
                   <p className="text-xs text-slate-400 text-right mt-4">根據 {Math.min(filteredResults.length, 50)} 筆方案分析</p>
                 </div>
               )}
