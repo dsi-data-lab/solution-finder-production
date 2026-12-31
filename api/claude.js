@@ -99,7 +99,7 @@ export default async function handler(req, res) {
       }),
     });
 
-    await recordUsage(req, auth, 'ai_search', { endpoint: 'claude', ok: response.ok, status: response.status });
+    await recordUsage(req, auth, 'ai_search', { endpoint: 'claude', ok: response.ok, status: response.status, ai: response });
     if (!response.ok) {
       const errorData = await response.text();
       console.error('Claude API error:', response.status, errorData);

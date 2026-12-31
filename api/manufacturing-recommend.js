@@ -96,7 +96,7 @@ ${JSON.stringify(compactSolutions)}
       }),
     });
 
-    await recordUsage(req, auth, 'ai_manufacturing', { endpoint: 'manufacturing-recommend', ok: response.ok, status: response.status });
+    await recordUsage(req, auth, 'ai_manufacturing', { endpoint: 'manufacturing-recommend', ok: response.ok, status: response.status, ai: response });
     if (!response.ok) {
       const errorText = await response.text();
       console.error('Manufacturing recommend API error:', response.status, errorText);

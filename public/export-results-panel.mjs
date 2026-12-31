@@ -261,7 +261,16 @@ const CSS = `
 `;
 let closeActive = null;
 
-function open({ results = [], filters = {}, sortBy = 'relevance' }) {
+// 檔案成功產生後記一次下載；只送格式、項數、入口。失敗不影響下載，也不提示使用者。
+export function logExport(format, rows, source = 'results') {
+  try {
+    return fetch('/api/feedback?action=export-log', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', keepalive: true,
+      body: JSON.stringify({ format, rows, source }),
+    }).catch(() => {});
+  } catch { return undefined; }
+}
+function open({ results = [], filters = {}, sortBy = 'relevance', source = 'results' }) {
   closeActive?.();
   const trigger = document.activeElement, snapshot = results.map(row => ({ ...row }));
   const query = structuredClone(filters);
@@ -424,6 +433,7 @@ function open({ results = [], filters = {}, sortBy = 'relevance' }) {
           }, controller.signal);
       checkAborted(controller.signal);
       download(blob, fileName(query.keyword, state.format));
+      logExport(state.format, rows.length, source);
       resultMessage = `已下載 ${state.format === 'docx' ? 'Word' : state.format.toUpperCase()}（${nf(rows.length)} 項）`;
     } catch (error) {
       if (error.name === 'AbortError') return;
