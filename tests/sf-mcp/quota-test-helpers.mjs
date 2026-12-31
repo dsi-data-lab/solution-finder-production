@@ -5,8 +5,8 @@ import { stripTypeScriptTypes } from 'node:module'
 export const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
 const testSource = read('supabase/functions/sf-mcp/index.ts').replace(/\r\n/g, '\n').split('Deno.serve(')[0]
   .replace(/^import .*\n/gm, line => {
-    if (line.includes('npm:@modelcontextprotocol/server@2.0.0')) return `import { McpServer } from '${import.meta.resolve('@modelcontextprotocol/server')}'\n`
-    if (line.includes('npm:zod@4.6.5')) return `import { z } from '${import.meta.resolve('zod')}'\n`
+    if (line.includes('npm:@modelcontextprotocol/server@2.3.1')) return `import { McpServer } from '${import.meta.resolve('@modelcontextprotocol/server')}'\n`
+    if (line.includes('npm:zod@4.6.7')) return `import { z } from '${import.meta.resolve('zod')}'\n`
     return ''
   })
 const js = stripTypeScriptTypes(testSource + '\nexport { priceRange }')
