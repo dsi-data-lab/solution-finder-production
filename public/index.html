@@ -702,7 +702,6 @@
       useEffect(() => {
         if (activePage === "home") setOpenPanel(null);
       }, [activePage]);
-      const [showFilterTip, setShowFilterTip] = useState(false);
       const [databaseStats, setDatabaseStats] = useState(null);
       const [homeStats, setHomeStats] = useState(null);
       const listTopRef = useRef(null);
@@ -1353,15 +1352,6 @@
 
       // 篩選變動時回到第1頁
       useEffect(() => { setCurrentPage(1); }, [filters, sortBy]);
-
-      useEffect(() => {
-        const handler = (e) => {
-          const wrap = document.getElementById("filter-help-wrap");
-          if (wrap && !wrap.contains(e.target)) setShowFilterTip(false);
-        };
-        document.addEventListener("click", handler);
-        return () => document.removeEventListener("click", handler);
-      }, []);
 
       const goToPage = (page) => {
         setCurrentPage(page);
@@ -2287,26 +2277,7 @@
             <div id="results-filter-panel" hidden={openPanel !== 'filters'}>
               {openPanel === 'filters' && (
                 <div className="mt-3 border-t border-slate-200 pt-3 space-y-3">
-                  <div className="relative w-fit" id="filter-help-wrap">
-                    <button type="button"
-                      onClick={() => setShowFilterTip(prev => !prev)}
-                      className="w-9 h-9 rounded-full border border-slate-300 bg-slate-50 text-slate-600 text-sm font-bold flex items-center justify-center hover:bg-slate-100 transition-colors"
-                      aria-label="篩選說明">
-                      ?
-                    </button>
-                    {showFilterTip && (
-                      <div className="absolute left-0 top-full mt-1 w-56 bg-white border border-slate-200 rounded-lg p-3 z-50 shadow-sm text-xs text-slate-600 leading-relaxed">
-                        <div className="mb-2">
-                          <span className="text-brand-700 font-bold">同類條件多選 = OR</span><br/>
-                          例：北部＋中部 → 顯示兩地區方案
-                        </div>
-                        <div>
-                          <span className="text-blue-700 font-bold">不同類條件 = AND</span><br/>
-                          例：北部＋AI方案 → 只顯示北部的AI方案
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  <p className="text-xs text-slate-600">同類條件可複選（符合任一即可）；不同類條件要同時符合。</p>
                   {/* Region */}
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs text-slate-600 w-12 shrink-0">區域</span>
@@ -2332,17 +2303,21 @@
                   {/* Program */}
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs text-slate-600 w-12 shrink-0">來源</span>
-                    {PROGRAMS.map(p => (
-                      <React.Fragment key={p}>
-                      <button onClick={() => toggleFilter("program", p)}
-                        className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.program.includes(p) ? "bg-amber-100 border-amber-300 text-amber-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
-                        {p}
-                      </button>
-                      {p === "資策會產業調查" && (
-                        <FloatingHelp label="資策會產業調查來源說明" detail="源自資策會產業調查專案，非政府計畫審核名單；收錄不代表推薦或認證。" />
-                      )}
-                      </React.Fragment>
-                    ))}
+                    {PROGRAMS.map(p => {
+                      const button = (
+                        <button key={p} onClick={() => toggleFilter("program", p)}
+                          className={`px-3 py-1 text-xs rounded-full border transition-all ${filters.program.includes(p) ? "bg-amber-100 border-amber-300 text-amber-800 font-bold" : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                          {p}
+                        </button>
+                      );
+                      if (p !== "資策會產業調查") return button;
+                      return (
+                        <div key={p} className="inline-flex items-center gap-2 shrink-0">
+                          {button}
+                          <FloatingHelp label="資策會產業調查來源說明" detail="源自資策會產業調查專案，非政府計畫審核名單；收錄不代表推薦或認證。" />
+                        </div>
+                      );
+                    })}
                   </div>
                   {/* Industry Vertical */}
                   <div className="flex flex-wrap items-center gap-2">

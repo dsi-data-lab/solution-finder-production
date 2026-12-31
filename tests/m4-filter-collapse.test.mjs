@@ -59,10 +59,17 @@ test('M4 已套用 stays above the panels with all chip removal actions and a ma
 
 test('M4 only renders the filter help and five groups when filters are open', () => {
   assert.match(filters, /^<div id="results-filter-panel" hidden=\{openPanel !== 'filters'\}>\s*\{openPanel === 'filters' && \(/);
-  assert.match(filters, /id="filter-help-wrap"[\s\S]*setShowFilterTip\(prev => !prev\)[\s\S]*\{showFilterTip && \([\s\S]*\{\/\* Region/);
+  assert.match(filters, /openPanel === 'filters' && \(\s*<div[^>]*>\s*<p className="text-xs text-slate-600">同類條件可複選（符合任一即可）；不同類條件要同時符合。<\/p>\s*\{\/\* Region \*\/\}/);
+  assert.doesNotMatch(html, /filter-help-wrap|showFilterTip|setShowFilterTip/);
   assert.deepEqual([...filters.matchAll(/<span [^>]*>(區域|特質|來源|領域|類別)<\/span>/g)].map(m => m[1]),
     ['區域', '特質', '來源', '領域', '類別']);
   assert.match(filters, /CATEGORIES\.map[\s\S]*?\)\}\s*<\/div>\s*<\/div>\s*\)\}\s*<\/div>\s*$/);
+});
+
+test('M4 keeps 資策會產業調查 and its help together when source buttons wrap', () => {
+  const sources = between(filters, '{/* Program */}', '{/* Industry Vertical */}');
+  assert.match(sources, /const button = \(\s*<button key=\{p\} onClick=\{\(\) => toggleFilter\("program", p\)\}[\s\S]*?>\s*\{p\}\s*<\/button>\s*\);/);
+  assert.match(sources, /if \(p !== "資策會產業調查"\) return button;\s*return \(\s*<div key=\{p\} className="inline-flex items-center gap-2 shrink-0">\s*\{button\}\s*<FloatingHelp label="資策會產業調查來源說明" [^>]*\/>\s*<\/div>/);
 });
 
 test('M4 only renders AI for an open, available panel and signals a saved answer when closed', () => {
