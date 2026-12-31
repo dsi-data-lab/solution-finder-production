@@ -355,6 +355,14 @@ test('P2.1 protected sources byte-match d9f1529 and config adds exactly one sign
     let baseline = readBaseline('d9f1529', path).toString('utf8');
     // PR #329 (866aecc) intentionally updated only the ask.js model id.
     if (path === 'api/ask.js') baseline = baseline.replace("model: 'claude-sonnet-4-5',", "model: 'claude-sonnet-5-5',");
+    // 2026-12-31 M2: allow only the two prompt edits, token limit and truncation flag.
+    if (path === 'api/ask.js') {
+      baseline = baseline
+        .replace("當使用者查詢帶有特定產業時，回答開頭先點出該產業在此需求下的特有重點：", "當使用者查詢帶有特定產業時，回答中要點出該產業在此需求下的特有重點：")
+        .replace("1. 先用 1-2 句說明該產業在此需求下的特有關注點。\n2. 再從方案資料中推薦可用方案，包含適用理由。\n3. 最後提出下一步建議。", "1. 先從方案資料中推薦可用方案，最多 5 個，每個方案用 1-2 句說明適用理由。\n2. 再用 1-2 句說明該產業在此需求下的特有關注點。\n3. 最後提出下一步建議。")
+        .replace("max_tokens: 1000,", "max_tokens: 2000,")
+        .replace("return res.status(200).json({ answer });", "return res.status(200).json({ answer, truncated: data.stop_reason === 'max_tokens' });");
+    }
     // 2026-12-30: `ai: response` lets recordUsage store model and token counts; nothing else may change.
     if (path === 'api/ask.js' || path === 'api/claude.js') baseline = baseline.replace('status: response.status });', 'status: response.status, ai: response });');
     // PR #8 (2026-12-21) intentionally replaced the separate companies fetch with a solutions→companies embed.

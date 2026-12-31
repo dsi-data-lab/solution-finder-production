@@ -121,7 +121,7 @@ for (const api of Object.keys(handlers)) {
           ? 'SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not configured' : 'Storage write failed' });
       } else {
         assert.equal(res.statusCode, 200);
-        assert.deepEqual(res.body, api === 'ask' ? { answer } : api === 'claude' ? searchResult : { ok: true });
+        assert.deepEqual(res.body, api === 'ask' ? { answer, truncated: false } : api === 'claude' ? searchResult : { ok: true });
       }
       assert.equal(calls.filter(call => call.endpoint.includes('anthropic')).length, api === 'feedback' ? 0 : 1);
       const usageErrors = logs.filter(log => log.includes('table=usage_logs '));
